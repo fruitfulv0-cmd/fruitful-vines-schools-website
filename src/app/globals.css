@@ -18,17 +18,17 @@
 .dark {
   --bg-grad-1: radial-gradient(circle at 100% 0%, rgba(91, 43, 126, 0.3), transparent 44%);
   --bg-grad-2: radial-gradient(circle at 0% 100%, rgba(147, 51, 234, 0.2), transparent 38%);
-  --bg-base: #020617;
+  --bg-base: #050E1D;
 }
 
 html {
   scroll-behavior: smooth;
+  color-scheme: light dark;
 }
 
 body {
   font-family: "Plus Jakarta Sans", sans-serif;
-  background-image: var(--bg-grad-1), var(--bg-grad-2);
-  background-color: var(--bg-base);
+  /* background managed by utility classes in layout.tsx to prevent conflicts */
 }
 
 .font-display {
@@ -36,8 +36,15 @@ body {
 }
 
 @keyframes float-up {
-  0% { opacity: 0; transform: translateY(18px); }
-  100% { opacity: 1; transform: translateY(0); }
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @layer utilities {

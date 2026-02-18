@@ -48,11 +48,11 @@ export default function HeroSection() {
           </p>
           <div className="mt-5 grid grid-cols-2 gap-3 text-center">
             <div className="rounded-xl bg-background-light p-4 dark:bg-slate-800">
-              <p className="font-display text-2xl font-bold text-primary">4</p>
+              <p className="font-display text-2xl font-bold text-primary dark:text-primary-darkMode">4</p>
               <p className="text-xs font-medium text-muted-light dark:text-gray-300">Campuses</p>
             </div>
             <div className="rounded-xl bg-background-light p-4 dark:bg-slate-800">
-              <p className="font-display text-2xl font-bold text-primary">15+</p>
+              <p className="font-display text-2xl font-bold text-primary dark:text-primary-darkMode">12+</p>
               <p className="text-xs font-medium text-muted-light dark:text-gray-300">Years</p>
             </div>
           </div>

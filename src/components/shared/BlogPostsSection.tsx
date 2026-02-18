@@ -25,7 +25,7 @@ export default function BlogPostsSection() {
       <div className="section-shell">
         <div className="mb-8 flex items-end justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">From Our Blog</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary dark:text-primary-darkMode">From Our Blog</p>
             <h2 className="mt-2 font-display text-3xl font-bold text-navy dark:text-white md:text-4xl">Latest Updates</h2>
           </div>
           <Link href="/blog" className="hidden text-sm font-semibold text-navy hover:text-primary dark:text-white dark:hover:text-secondary md:inline">
@@ -42,7 +42,7 @@ export default function BlogPostsSection() {
               <div className="p-5">
                 <span className="rounded-full bg-secondary/20 px-3 py-1 text-xs font-semibold text-navy dark:text-white">{post.tag}</span>
                 <h3 className="mt-3 font-display text-lg font-bold text-navy dark:text-white">{post.title}</h3>
-                <Link href="/blog" className="mt-5 inline-block text-sm font-semibold text-primary hover:text-navy dark:hover:text-secondary">
+                <Link href="/blog" className="mt-5 inline-block text-sm font-semibold text-primary hover:text-navy dark:text-primary-darkMode dark:hover:text-secondary">
                   Read more
                 </Link>
               </div>

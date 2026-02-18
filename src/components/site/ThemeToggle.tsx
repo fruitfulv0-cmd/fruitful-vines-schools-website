@@ -11,7 +11,14 @@ export default function ThemeToggle() {
     const html = document.documentElement;
     const saved = localStorage.getItem("theme");
     const dark = saved === "dark";
-    html.classList.toggle("dark", dark);
+    console.log("[ThemeToggle] Initial mount. Saved:", saved, "Start dark:", dark);
+
+    if (dark) {
+      html.classList.add("dark");
+    } else {
+      html.classList.remove("dark");
+    }
+
     setIsDark(dark);
     setMounted(true);
   }, []);
@@ -19,8 +26,16 @@ export default function ThemeToggle() {
   function toggleTheme() {
     const html = document.documentElement;
     const next = !isDark;
-    html.classList.toggle("dark", next);
-    localStorage.setItem("theme", next ? "dark" : "light");
+    console.log("[ThemeToggle] Toggling. Next state dark?:", next);
+
+    if (next) {
+      html.classList.add("dark");
+      localStorage.setItem("theme", "dark");
+    } else {
+      html.classList.remove("dark");
+      localStorage.setItem("theme", "light");
+    }
+
     setIsDark(next);
   }
 

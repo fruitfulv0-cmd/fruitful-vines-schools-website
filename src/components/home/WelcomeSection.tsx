@@ -5,7 +5,7 @@ export default function WelcomeSection() {
     <section className="pb-20 pt-8">
       <div className="section-shell grid gap-8 lg:grid-cols-[1.2fr_1fr]">
         <div className="rounded-3xl bg-white p-7 shadow-lg md:p-10 dark:bg-slate-900">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Welcome Message</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary dark:text-primary-darkMode">Welcome Message</p>
           <h2 className="mt-2 font-display text-3xl font-bold text-navy dark:text-white md:text-4xl">A School Built On Purpose</h2>
           <div className="mt-6 space-y-4 text-[15px] leading-relaxed text-muted-light dark:text-gray-300">
             <p>
