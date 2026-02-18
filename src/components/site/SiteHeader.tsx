@@ -36,7 +36,7 @@ export default function SiteHeader() {
         <Link href="/" className="flex items-center gap-3">
           <div className="relative h-12 w-12 overflow-hidden rounded-full border border-primary/15 bg-white shadow-sm">
             <Image
-              src="/assets/logos/Fruitful-Logo-1-300x240.png"
+              src="/assets/logos/Fruitful-Logo-2-300x240.png"
               alt="Fruitful Vines logo"
               fill
               className="object-contain p-1"
