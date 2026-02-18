@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Fruitful Vines School</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;family=Open+Sans:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet"/>
+<script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#800080", // Purple from brand
+              secondary: "#FFD700", // Gold accent
+              "primary-dark": "#4a004a",
+              "background-light": "#FAFAFA",
+              "background-dark": "#121212",
+              "surface-light": "#FFFFFF",
+              "surface-dark": "#1E1E1E",
+              "text-light": "#333333",
+              "text-dark": "#E0E0E0",
+              "brand-blue": "#2563EB",
+              "brand-green": "#16A34A",
+              "brand-red": "#DC2626",
+              "brand-yellow": "#CA8A04",
+            },
+            fontFamily: {
+              display: ["Montserrat", "sans-serif"],
+              body: ["Open Sans", "sans-serif"],
+            },
+            borderRadius: {
+              DEFAULT: "0.5rem",
+              'xl': '1rem',
+              '2xl': '1.5rem',
+            },
+          },
+        },
+      };
+    </script>
+<style>
+        .hero-overlay {
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.4));
+        }
+        .text-shadow {
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark font-body antialiased transition-colors duration-300">
+<nav class="sticky top-0 z-50 bg-white/95 dark:bg-surface-dark/95 backdrop-blur shadow-sm border-b border-gray-100 dark:border-gray-800">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="flex justify-between h-20 items-center">
+<div class="flex items-center">
+<div class="flex-shrink-0 flex items-center gap-2">
+<div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold text-xl">F</div>
+<span class="font-display font-bold text-xl text-primary dark:text-white">Fruitful Vines</span>
+</div>
+</div>
+<div class="hidden md:flex space-x-8 items-center">
+<a class="font-medium text-gray-700 dark:text-gray-300 hover:text-primary dark:hover:text-primary transition" href="#">Home</a>
+<a class="font-medium text-gray-700 dark:text-gray-300 hover:text-primary dark:hover:text-primary transition" href="#">About Us</a>
+<a class="font-medium text-gray-700 dark:text-gray-300 hover:text-primary dark:hover:text-primary transition" href="#">Schools</a>
+<a class="font-medium text-gray-700 dark:text-gray-300 hover:text-primary dark:hover:text-primary transition" href="#">Gallery</a>
+<a class="font-medium text-gray-700 dark:text-gray-300 hover:text-primary dark:hover:text-primary transition" href="#">Contact</a>
+<a class="bg-primary hover:bg-opacity-90 text-white px-5 py-2 rounded-full font-semibold transition shadow-md" href="#">School Portal</a>
+</div>
+<div class="md:hidden flex items-center">
+<button class="text-gray-600 dark:text-gray-300 hover:text-primary focus:outline-none">
+<span class="material-icons-outlined text-3xl">menu</span>
+</button>
+</div>
+</div>
+</div>
+</nav>
+<header class="relative h-[600px] flex items-center justify-center text-white overflow-hidden">
+<div class="absolute inset-0 z-0">
+<img alt="School Building Background" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBDcoSlcApAbSSsXCqueqKXm-olUD4hoVkSnbpfCAfzxGkqk_TaycRDmb5KRAWdvcDlTVrvNRi3LW1_y1Sq8o5GtVPmvxtLRaVnF0kWlcad4-CWwI1v1aSmx8AqlXRB80L7qKwnY16O5gwELf_hgIk2lOA2MjeKnWMLHfVCNih11G31sBKDXXop5dgNjPrZg2qJ-UGS2CW8GBVg6fs2ZlautXPHztvw5HrwHsWfo9n8GQgVoioXIJTlU9vRIZKU76WAP7yEev3w4yu6"/>
+<div class="absolute inset-0 hero-overlay"></div>
+</div>
+<div class="relative z-10 text-center px-4 max-w-4xl mx-auto">
+<h1 class="font-display font-bold text-4xl md:text-6xl mb-6 leading-tight text-shadow">
+                Welcome to <br/><span class="text-secondary">Fruitful Vines School</span>
+</h1>
+<p class="text-lg md:text-xl mb-8 max-w-2xl mx-auto font-light text-gray-100">
+                A citadel of learning that provides world-class and all-round education with emphasis on academic and moral excellence. Raising great positive change agents.
+            </p>
+<div class="flex flex-col sm:flex-row gap-4 justify-center">
+<a class="bg-primary hover:bg-purple-700 text-white px-8 py-3.5 rounded-full font-bold text-lg transition shadow-lg flex items-center justify-center gap-2" href="#">
+<span>Apply Now</span>
+<span class="material-icons-outlined text-sm">arrow_forward</span>
+</a>
+<a class="bg-transparent border-2 border-white hover:bg-white hover:text-primary text-white px-8 py-3.5 rounded-full font-bold text-lg transition shadow-lg backdrop-blur-sm" href="#">
+                    Portal Login
+                </a>
+</div>
+</div>
+<div class="absolute bottom-0 left-0 w-full h-16 bg-gradient-to-t from-background-light dark:from-background-dark to-transparent z-10"></div>
+</header>
+<section class="py-16 -mt-16 relative z-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+<div class="bg-brand-blue rounded-2xl shadow-xl overflow-hidden group hover:-translate-y-2 transition duration-300 flex flex-col h-full">
+<div class="p-6 text-white flex-1">
+<h3 class="font-display font-bold text-2xl mb-3">Crèche</h3>
+<p class="text-blue-100 text-sm mb-4">Fruitful Vines Crèche is a fun, secure and friendly pre-school environment for children.</p>
+</div>
+<div class="h-40 overflow-hidden relative">
+<img alt="Creche activities" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCeyPwsW0APkQtuUNIoi3aa8M3KfjIHbCbzzNydvQMLNuxYqMdg-A7UtjcJMOp1YaRRls_dwxBF4ctEH6mHhWCLDxjQX23GL9siCI0-kvMI4OxmDbKWFex3wk4XlYnLDPiQpbN10SCKRjI-7GRr6Fny9yufV9tGjc_Wla7wxWZW7qFIqkbxxPb_bLA2O87MC-nKd8WAaIWf0I7ULngS7rBkEjlSENVZg25QLhpDbV261rAeNbCAs6SkRtNnOYk9mX204DU4DEPd6x1q"/>
+<div class="absolute inset-0 bg-gradient-to-t from-brand-blue/80 to-transparent"></div>
+</div>
+</div>
+<div class="bg-brand-green rounded-2xl shadow-xl overflow-hidden group hover:-translate-y-2 transition duration-300 flex flex-col h-full">
+<div class="p-6 text-white flex-1">
+<h3 class="font-display font-bold text-2xl mb-3">Nursery</h3>
+<p class="text-green-100 text-sm mb-4">Our Nursery enables a smooth transition from home to school by employing play-way methods.</p>
+</div>
+<div class="h-40 overflow-hidden relative">
+<img alt="Nursery classroom" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuApzR56tyQgw346MRxmSyinPV3KRXJGW1Cfz3vDdOhq7wJeX7DZ7FtfcNsUID7zYZ2kI3QYoPEf6lGexxowb1GiPJ8QbkBxHHbUNdoDTNnUBZ9KEwk0EKg_XkP2Dni3U1yP6_AOzYi-EPghSZJcIBEDT4B7IvyxXofjSTLqc21roGCoqKdjdqY1GO5aoWWnYKFIaeXXBZeHHnEylKIHSo6h23dXIPX8cXkoIIhGkPfRefVvV10kgHY5ShTlOd7nFMOu-kH7ZccOM7Cx"/>
+<div class="absolute inset-0 bg-gradient-to-t from-brand-green/80 to-transparent"></div>
+</div>
+</div>
+<div class="bg-brand-red rounded-2xl shadow-xl overflow-hidden group hover:-translate-y-2 transition duration-300 flex flex-col h-full">
+<div class="p-6 text-white flex-1">
+<h3 class="font-display font-bold text-2xl mb-3">Primary</h3>
+<p class="text-red-100 text-sm mb-4">Our Primary School offers a wide range of experiences, activities and opportunities to the pupils.</p>
+</div>
+<div class="h-40 overflow-hidden relative">
+<img alt="Primary students" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBRHq2EwAPCbrQhsGM3n3YcokkymxeCDJHP6Csrh55E3qyPtNWK3EBL2_mx6C2Zgo75Oczwwv8PVpAICsn-SFt32SY0LI1Lf8KMhgJS3NHR5YUQCCoNoAeHS-6WKBxy7sP-QQ2-dvH-B8YtbSDgpKaPj_bWEK5pQoGgBkBUYl3PHzhami4vNYJxPJA2B6x07USal5xvTG1WkYKQNYf7GSDVYu2PE0G7nnidDpmWP97b_e5RnZx0Wd2kUGsxn_C0XeBh8yywy21bRmL0"/>
+<div class="absolute inset-0 bg-gradient-to-t from-brand-red/80 to-transparent"></div>
+</div>
+</div>
+<div class="bg-brand-yellow rounded-2xl shadow-xl overflow-hidden group hover:-translate-y-2 transition duration-300 flex flex-col h-full">
+<div class="p-6 text-white flex-1">
+<h3 class="font-display font-bold text-2xl mb-3">College</h3>
+<p class="text-yellow-100 text-sm mb-4">Fruitful Vines provides a balanced and comprehensive educational curriculum for students.</p>
+</div>
+<div class="h-40 overflow-hidden relative">
+<img alt="College students" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB4BqHvG-WcVJBCzaa9s2tJByYptJK_j9kEuO9g30h8i8qAmeMzN_tv06gxVd_ueFuHpJltquJTNvdJPsx9kc1exD11A-JVBLBhOsB9i7NF2my7RJAc3kJT7TAA3qCwhIUheh18V8Yt8mHDgxrEpak2yvI9c31VPbnaqMBxbpxk0soOiwhiKrqT-HQU2j4xd_5TbNEnjh-vRVzp341OHNpnysDzx6iRIvhY7i6pIEBS4CbtR4bdb6BG1jUA-qJ8xlze95UF7_vp-mrc"/>
+<div class="absolute inset-0 bg-gradient-to-t from-brand-yellow/80 to-transparent"></div>
+</div>
+</div>
+</div>
+</section>
+<section class="py-16 md:py-24 bg-white dark:bg-surface-dark">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="flex flex-col lg:flex-row gap-12 items-start">
+<div class="lg:w-2/3">
+<div class="inline-block border-b-4 border-primary pb-2 mb-6">
+<h2 class="text-3xl md:text-4xl font-display font-bold text-gray-900 dark:text-white">Welcome</h2>
+</div>
+<div class="prose dark:prose-invert max-w-none text-gray-600 dark:text-gray-300 leading-relaxed space-y-4">
+<p>Welcome to Fruitful Vines Schools, a citadel of learning founded to raise great positive change agents. We are an outstanding Christian school that provides world-class and all-round education with emphasis on academic and moral excellence. We focus on helping students and pupils to reach their full academic potentials while developing them in good morals using biblical principles.</p>
+<p>The structure of our Schools allows for each child to be treated with special care. The members of our academic faculty are carefully selected by the School Governing Board and comprise the finest of teachers with sound academic background and relevant teaching experience.</p>
+<p>Assistance is given to students and pupils not only to achieve great academic heights, but also to grow physically, socially and spiritually in a happy and secure environment. Our state-of-the-art facilities include spacious classrooms, audio-visual teaching and e-learning facilities, specialized laboratories, and more.</p>
+<div class="mt-8 pt-6 border-t border-gray-100 dark:border-gray-800">
+<p class="font-display font-bold text-lg text-primary dark:text-white">OLUKANNI Titilayo Josephine</p>
+<p class="text-sm text-gray-500 dark:text-gray-400">Head of Schools, Fruitful Vines School.</p>
+</div>
+</div>
+</div>
+<div class="lg:w-1/3 flex flex-col items-center justify-center space-y-8">
+<div class="p-6 bg-gray-50 dark:bg-gray-800 rounded-2xl shadow-inner w-full flex flex-col items-center">
+<div class="w-32 h-32 bg-white rounded-full flex items-center justify-center shadow mb-4">
+<span class="material-icons-outlined text-6xl text-primary">school</span>
+</div>
+<h4 class="font-display font-bold text-center text-gray-800 dark:text-white">Fruitful Vines Preparatory</h4>
+</div>
+<div class="p-6 bg-gray-50 dark:bg-gray-800 rounded-2xl shadow-inner w-full flex flex-col items-center">
+<div class="w-32 h-32 bg-white rounded-full flex items-center justify-center shadow mb-4">
+<span class="material-icons-outlined text-6xl text-primary">local_library</span>
+</div>
+<h4 class="font-display font-bold text-center text-gray-800 dark:text-white">Fruitful Vines College</h4>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="py-20 bg-primary text-white relative overflow-hidden">
+<div class="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none"></div>
+<div class="absolute bottom-0 left-0 w-96 h-96 bg-secondary opacity-5 rounded-full blur-3xl -ml-24 -mb-24 pointer-events-none"></div>
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+<div class="text-center mb-16">
+<h2 class="text-3xl md:text-4xl font-display font-bold mb-4">At Fruitful Vines School</h2>
+<p class="text-purple-200 uppercase tracking-widest text-sm font-semibold">Benefits For You</p>
+<div class="w-16 h-1 bg-secondary mx-auto mt-4 rounded-full"></div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 text-center">
+<div class="group">
+<div class="w-16 h-16 mx-auto bg-white/10 group-hover:bg-white/20 rounded-full flex items-center justify-center mb-4 transition duration-300">
+<span class="material-icons-outlined text-3xl text-white">favorite_border</span>
+</div>
+<h3 class="font-bold text-lg mb-2">Safe Environment</h3>
+<p class="text-sm text-purple-100 leading-relaxed opacity-80">Our top priority is to provide your child with a safe and secure environment.</p>
+</div>
+<div class="group">
+<div class="w-16 h-16 mx-auto bg-white/10 group-hover:bg-white/20 rounded-full flex items-center justify-center mb-4 transition duration-300">
+<span class="material-icons-outlined text-3xl text-white">people_outline</span>
+</div>
+<h3 class="font-bold text-lg mb-2">Qualified Teachers</h3>
+<p class="text-sm text-purple-100 leading-relaxed opacity-80">Our staff teachers are qualified, passionate and caring.</p>
+</div>
+<div class="group">
+<div class="w-16 h-16 mx-auto bg-white/10 group-hover:bg-white/20 rounded-full flex items-center justify-center mb-4 transition duration-300">
+<span class="material-icons-outlined text-3xl text-white">menu_book</span>
+</div>
+<h3 class="font-bold text-lg mb-2">Sound Education</h3>
+<p class="text-sm text-purple-100 leading-relaxed opacity-80">We offer a broad and balanced education with caring and happy environment.</p>
+</div>
+<div class="group">
+<div class="w-16 h-16 mx-auto bg-white/10 group-hover:bg-white/20 rounded-full flex items-center justify-center mb-4 transition duration-300">
+<span class="material-icons-outlined text-3xl text-white">flash_on</span>
+</div>
+<h3 class="font-bold text-lg mb-2">Equipment &amp; Facilities</h3>
+<p class="text-sm text-purple-100 leading-relaxed opacity-80">We have top-notch equipment and facilities conducive for learning.</p>
+</div>
+<div class="group">
+<div class="w-16 h-16 mx-auto bg-white/10 group-hover:bg-white/20 rounded-full flex items-center justify-center mb-4 transition duration-300">
+<span class="material-icons-outlined text-3xl text-white">church</span>
+</div>
+<h3 class="font-bold text-lg mb-2">Godly Heritage</h3>
+<p class="text-sm text-purple-100 leading-relaxed opacity-80">Every child entrusted to our care is committed to instilling godly values.</p>
+</div>
+</div>
+</div>
+</section>
+<section class="py-20 bg-background-light dark:bg-background-dark">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="text-center mb-12">
+<h2 class="text-3xl md:text-4xl font-display font-bold text-gray-900 dark:text-white mb-2">Our Schools</h2>
+<p class="text-gray-500 dark:text-gray-400 uppercase text-xs tracking-wider">What We Offer</p>
+<div class="w-12 h-1 bg-brand-yellow mx-auto mt-4 rounded-full"></div>
+</div>
+<div class="flex flex-col lg:flex-row gap-8 bg-white dark:bg-surface-dark rounded-3xl shadow-sm overflow-hidden p-8">
+<div class="lg:w-1/3 flex flex-col gap-3">
+<button class="flex items-center gap-3 px-6 py-4 rounded-xl bg-brand-blue text-white shadow-md transition-all">
+<span class="material-icons-outlined">child_care</span>
+<span class="font-bold">Crèche</span>
+</button>
+<button class="flex items-center gap-3 px-6 py-4 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all">
+<span class="material-icons-outlined text-brand-yellow">toys</span>
+<span class="font-semibold">Nursery</span>
+</button>
+<button class="flex items-center gap-3 px-6 py-4 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all">
+<span class="material-icons-outlined text-brand-yellow">backpack</span>
+<span class="font-semibold">Primary</span>
+</button>
+<button class="flex items-center gap-3 px-6 py-4 rounded-xl bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-all">
+<span class="material-icons-outlined text-brand-yellow">school</span>
+<span class="font-semibold">College</span>
+</button>
+</div>
+<div class="lg:w-2/3 flex flex-col md:flex-row gap-8 items-start animate-fade-in-up">
+<img alt="Crèche room" class="w-full md:w-1/2 rounded-2xl shadow-lg object-cover h-64" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMe6wvHyI9QpsCFcPwC-BNZyTNOGD3PmteAe-q8DjIyfqNTyGwvQ8cORv-uRHhWTtrYrxZsodhWOCdF3xSp1n9mOtvK8_DDT2UY0ZUr2hrhXNRuUFFQhB4WYpAetO56s_TWRqjhJI_SOqiyL-r8B4Z7Uyd6Nxha1ip1ngIzGG_dLCpyocHhENMPGLjnPKMaacrBL5YW0CfDt1YIhWOKqDjiaB8FDuIa95-3Auk7bSAHPvvHPerMd-H_LxR0bteoI8IcGvoyxMOqDJJ"/>
+<div class="flex-1">
+<h3 class="text-2xl font-display font-bold text-gray-900 dark:text-white mb-4">Crèche</h3>
+<p class="text-gray-600 dark:text-gray-400 mb-6 leading-relaxed">We give each child special care with utmost attention, providing a home away from home experience.</p>
+<ul class="space-y-3 mb-8">
+<li class="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-400">
+<span class="material-icons-outlined text-brand-yellow text-base">check_circle</span>
+                                Fun and educational activities in our daily plan
+                            </li>
+<li class="flex items-start gap-2 text-sm text-gray-600 dark:text-gray-400">
+<span class="material-icons-outlined text-brand-yellow text-base">check_circle</span>
+                                Quality services since 2014
+                            </li>
+</ul>
+<a class="inline-block bg-brand-red hover:bg-red-700 text-white font-bold py-3 px-8 rounded-full shadow-md transition-colors" href="#">Read More</a>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="py-20 bg-white dark:bg-surface-dark">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="text-center mb-12">
+<h2 class="text-3xl md:text-4xl font-display font-bold text-gray-900 dark:text-white mb-2">Our Team</h2>
+<div class="w-12 h-1 bg-brand-blue mx-auto mt-4 rounded-full"></div>
+</div>
+<div class="flex flex-col lg:flex-row gap-12 items-center">
+<div class="lg:w-1/2">
+<h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Meet our Talented Team</h3>
+<p class="text-gray-600 dark:text-gray-400 mb-4 leading-relaxed">
+                        Our team comprises experienced educators, administrators, and support staff dedicated to nurturing the potential of every student. With a combined experience of over 50 years in education, our team brings expertise, passion, and commitment to every aspect of school life.
+                    </p>
+<p class="text-gray-600 dark:text-gray-400 leading-relaxed">
+                        We believe in continuous learning and professional development to ensure we stay updated with the latest in educational practices and methodologies.
+                    </p>
+</div>
+<div class="lg:w-1/2">
+<img alt="School Staff Group Photo" class="rounded-2xl shadow-xl w-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAhZl4NJFoyVflP17YxfZLL7sK-KpOPYtGVDtuOLiJC6Phs1h-E9p38E7IA2KtYOrHencuVk308gwwNHaoQVjgdwdpi4PnjE-UuGVSXFBd2j-y3Eh8bK4wSQvKJy3dje1OSLVZjDxFM_X-sLSvv6eHFRL5705zmcfE4-WG_DV_dBy8Zct5cvu_mF4ybTl_Zxpy13uY5mT23U98EFQALJdyKg9ZZDGqoMUPXb_TBVPi9rKZxfw7z05dcIP185lGPnf53ClV1UGXtssf7"/>
+</div>
+</div>
+</div>
+</section>
+<section class="py-20 bg-gray-50 dark:bg-background-dark">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="text-center mb-12">
+<h2 class="text-3xl md:text-4xl font-display font-bold text-gray-900 dark:text-white mb-2">Latest Blog Posts</h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<div class="bg-white dark:bg-surface-dark rounded-2xl shadow-lg overflow-hidden flex flex-col hover:shadow-xl transition-shadow duration-300">
+<div class="h-48 overflow-hidden">
+<img alt="Environmental Education" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuChY8nxf_q00H7oc86ngWlwdSxh70J1o81j_3sWEQWVi6htTojBrINCU1vUTOZ1HBmEvWYLK3XX_4FBCRTGc9JM6U2TsDw0oaXkLLkic-cBrlgmvm2IEusnYOv-10RrlCFBT7YjhzXUXoYdLJZe7SXwmXMeNeEQMeE26g0h_-k8c7rWGxNfepqYc5Tg46BdxlBnOgkFsMd-1s3K30saGSrtLqa9G8bsiPU81pM0BFTzwRKzUBfWGnyX-W0u8CRqKTSeuMcBRadYRSGM"/>
+</div>
+<div class="p-6 flex-1 flex flex-col bg-green-50 dark:bg-green-900/20">
+<h3 class="font-bold text-lg mb-4 text-gray-900 dark:text-white">Environmental Education Programme</h3>
+<div class="mt-auto">
+<a class="inline-block bg-brand-blue hover:bg-blue-700 text-white text-xs font-bold py-2 px-4 rounded transition-colors" href="#">Read More</a>
+</div>
+</div>
+</div>
+<div class="bg-white dark:bg-surface-dark rounded-2xl shadow-lg overflow-hidden flex flex-col hover:shadow-xl transition-shadow duration-300">
+<div class="h-48 overflow-hidden">
+<img alt="Entrance Examination" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAa-Nbiaq0xhVpGvFV4edyEOgUxAu2d5HFjB20nBLZLnvNhA-y_MhyUFr5m9HxlxKsgsmAU0nZkZEfXdf3gRKCWq-ke1iA46caQaEf6N9oeRIaIuj0afT6eQH9-xvu5aoET3kR0RYBnbelkx5vPvyPVBjlsJGP_9_Kx6smR5lJdd9JH4VnsYXOPsOS8RBiariW5goVx8FROwLEGKgR959usn3hDqq-LGIXYCiZCWFimsmOMM9HlFLt6dgZEdOmBzLVfDDB7mlrCUudz"/>
+</div>
+<div class="p-6 flex-1 flex flex-col bg-blue-50 dark:bg-blue-900/20">
+<h3 class="font-bold text-lg mb-4 text-gray-900 dark:text-white">Fruitful Vines Entrance Examination</h3>
+<div class="mt-auto">
+<a class="inline-block bg-brand-blue hover:bg-blue-700 text-white text-xs font-bold py-2 px-4 rounded transition-colors" href="#">Read More</a>
+</div>
+</div>
+</div>
+<div class="bg-white dark:bg-surface-dark rounded-2xl shadow-lg overflow-hidden flex flex-col hover:shadow-xl transition-shadow duration-300">
+<div class="h-48 overflow-hidden">
+<img alt="BECE Result" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCE_3xe0I1_NV1CnHEYvqp7dON5beoTQ_w2XZx-FruKB9IoWGAeq2My-44kvJZT9HpDLFOn4TaFqhCTAbnAc4TNyeO1wnyHO7L0sEWBEyGgW3m154HCKcRM1JHdKvoEJniICPWXeZTSqg_WUXFAxUSAkG0PxsmhCClmCW4I8u3Z07bvw1pfjNRSY-Z0M1tcel9CvtpEoPLEuQ4QpdqFT_8abQM7KY7eIl8yJQeuJgHIerkh09fKJ8GKsKtec7EzLvf2JASlDp9FTMIj"/>
+</div>
+<div class="p-6 flex-1 flex flex-col bg-yellow-50 dark:bg-yellow-900/20">
+<h3 class="font-bold text-lg mb-4 text-gray-900 dark:text-white">BECE Result</h3>
+<div class="mt-auto">
+<a class="inline-block bg-brand-blue hover:bg-blue-700 text-white text-xs font-bold py-2 px-4 rounded transition-colors" href="#">Read More</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="py-20 bg-white dark:bg-surface-dark">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="flex flex-col md:flex-row gap-8 items-center justify-center">
+<div class="w-full md:w-1/3 flex justify-center">
+<div class="w-64 h-64 rounded-full overflow-hidden border-8 border-gray-100 dark:border-gray-800 shadow-2xl relative">
+<img alt="Students in uniform" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA6JxBvzBrBivOyM93NA5r_Vuv8GG2gq7dhaDvBmx4HWaCaeSfetjpXNLslmjYwGadJ0QZNm5YU1x9bNgRUZYmPCj-GIKsHhQ07quf_U_Zou8JWERMkxMPXEGxHuD50nfaC4HWyApN9p3cuiDaiCD2ABOPDS1BVZ-kd6unR5vz-tlBsSwq1xwLo_ZfSM1ajZ6xqbWSsYs3L8WS1KJsgsPVOI65WqnnUeWJQpcoOD0aMDS-d_ryqdsseLahtHpWGTWWhHSphGoz_uHX8"/>
+<div class="absolute bottom-4 right-4 bg-brand-blue text-white w-20 h-20 rounded-full flex items-center justify-center text-center text-xs font-bold rotate-12 shadow-lg border-2 border-white">
+                            ENROL<br/>NOW
+                        </div>
+</div>
+</div>
+<div class="w-full md:w-2/3 bg-brand-blue rounded-2xl p-8 md:p-12 text-white shadow-xl relative overflow-hidden">
+<div class="relative z-10">
+<h2 class="text-3xl font-display font-bold mb-4">Enrol Today</h2>
+<p class="mb-8 opacity-90 max-w-2xl">Fruitful Vines School offer quality and affordable programs for beginners and students. Our learning environment is hygienic, safe, and secure. We also have a comfortable Student-Teacher Ratio.</p>
+<a class="inline-block bg-brand-red hover:bg-red-700 text-white font-bold py-3 px-8 rounded transition-colors shadow-md" href="#">CONTACT US</a>
+</div>
+<div class="absolute -top-12 -right-12 w-48 h-48 bg-white opacity-10 rounded-full pointer-events-none"></div>
+</div>
+</div>
+</div>
+</section>
+<section class="py-12 bg-gray-50 dark:bg-background-dark">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="bg-[#0f4c81] rounded-2xl p-8 text-center text-white relative overflow-hidden group">
+<div class="absolute top-4 left-4 bg-white/20 p-2 rounded-lg">
+<span class="material-icons-outlined">email</span>
+</div>
+<h3 class="font-bold text-xl mt-4 mb-2">Write Us</h3>
+<p class="text-sm opacity-80">info@fruitfulvinesschools.com</p>
+</div>
+<div class="bg-[#0f4c81] rounded-2xl p-8 text-center text-white relative overflow-hidden group">
+<div class="absolute top-4 left-4 bg-white/20 p-2 rounded-lg">
+<span class="material-icons-outlined">location_on</span>
+</div>
+<h3 class="font-bold text-xl mt-4 mb-2">Visit Us</h3>
+<p class="text-sm opacity-80">Elewura Area, Off Akobo-Olorunda Road, Ibadan</p>
+</div>
+<div class="bg-[#0f4c81] rounded-2xl p-8 text-center text-white relative overflow-hidden group">
+<div class="absolute top-4 left-4 bg-white/20 p-2 rounded-lg">
+<span class="material-icons-outlined">call</span>
+</div>
+<h3 class="font-bold text-xl mt-4 mb-2">Call Us</h3>
+<p class="text-sm opacity-80">0706 044 9278 | 0816 203 1717</p>
+</div>
+</div>
+</div>
+</section>
+<footer class="bg-[#0a2e4f] text-white pt-16 pb-8">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+<div class="lg:col-span-1">
+<div class="flex items-center gap-2 mb-6">
+<div class="w-10 h-10 rounded-full bg-white flex items-center justify-center text-[#0a2e4f] font-bold text-xl">F</div>
+<span class="font-display font-bold text-xl">Fruitful Vines</span>
+</div>
+<p class="text-sm text-gray-300 mb-6 leading-relaxed">
+                        An outstanding Christian school that provides world-class and all-round education with emphasis on academic and moral excellence.
+                    </p>
+<div class="flex space-x-4">
+<a class="text-gray-400 hover:text-white transition" href="#"><i class="material-icons-outlined text-xl">facebook</i></a>
+<a class="text-gray-400 hover:text-white transition" href="#"><i class="material-icons-outlined text-xl">smart_display</i></a> 
+<a class="text-gray-400 hover:text-white transition" href="#"><i class="material-icons-outlined text-xl">camera_alt</i></a>
+</div>
+</div>
+<div>
+<h4 class="font-bold text-lg mb-6 text-brand-yellow">Quick Links</h4>
+<ul class="space-y-3 text-sm text-gray-300">
+<li><a class="hover:text-white transition" href="#">Home</a></li>
+<li><a class="hover:text-white transition" href="#">About us</a></li>
+<li><a class="hover:text-white transition" href="#">Schools</a></li>
+<li><a class="hover:text-white transition" href="#">Careers</a></li>
+<li><a class="hover:text-white transition" href="#">Blog</a></li>
+<li><a class="hover:text-white transition" href="#">Contact us</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-bold text-lg mb-6 text-brand-yellow">Contact Us</h4>
+<ul class="space-y-4 text-sm text-gray-300">
+<li class="flex items-start gap-3">
+<span class="material-icons-outlined text-brand-yellow text-lg mt-0.5">call</span>
+<span>(+234) 706 044 9278<br/>(+234) 816 203 1717</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-icons-outlined text-brand-yellow text-lg mt-0.5">email</span>
+<span>fvcollege@gmail.com</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-icons-outlined text-brand-yellow text-lg mt-0.5">location_on</span>
+<span>Elewuro Area, Off Akobo-Olorunda Road, Ibadan</span>
+</li>
+</ul>
+</div>
+<div>
+<h4 class="font-bold text-lg mb-6 text-brand-yellow">Working Hours</h4>
+<ul class="space-y-2 text-sm text-gray-300">
+<li>Monday to Friday</li>
+<li class="font-semibold text-white">Open from 9am - 6pm</li>
+<li class="mt-4 text-gray-400">Holidays/Weekends - Closed</li>
+</ul>
+</div>
+</div>
+<div class="border-t border-gray-700 pt-8 text-center text-xs text-gray-400">
+<p>© Copyright 2024. Fruitful Vines School. All rights reserved.</p>
+</div>
+</div>
+</footer>
+
+</body></html>

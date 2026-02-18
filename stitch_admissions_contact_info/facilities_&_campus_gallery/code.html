@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Facilities &amp; Campus Gallery - Fruitful Vines School</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&amp;family=Playfair+Display:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#800060", // Deep Purple/Magenta from the "At Fruitful Vines" section
+                        secondary: "#F59E0B", // Gold/Yellow accent
+                        "primary-dark": "#5a0044",
+                        "background-light": "#FAFAFA",
+                        "background-dark": "#121212",
+                        "card-light": "#FFFFFF",
+                        "card-dark": "#1E1E1E",
+                        "text-light": "#333333",
+                        "text-dark": "#E5E5E5",
+                        "footer-bg": "#0D325E", // Dark blue from footer
+                    },
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                        display: ['Playfair Display', 'serif'],
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.5rem",
+                    },
+                },
+            },
+        };
+    </script>
+<style>
+        .masonry-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            grid-auto-rows: 200px;
+            gap: 16px;
+        }.masonry-item:nth-child(3n+1) {
+            grid-row: span 2;
+        }
+        .masonry-item:nth-child(7n) {
+            grid-column: span 2;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark font-sans transition-colors duration-300">
+<nav class="bg-white dark:bg-card-dark shadow-sm sticky top-0 z-50">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="flex justify-between h-20">
+<div class="flex items-center">
+<div class="flex-shrink-0 flex items-center gap-3">
+<img alt="Fruitful Vines Logo" class="h-12 w-auto" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCbrZxyCW_-KM1yzJ3aURDdG5N_iiswhK6vZOfhTJfpYAGS4KFrnZCEXK8Z6cuDtVqq4xaYzNdDkMZwmu_kZwht6Vp-EguhzSC7ewExVQH-ZwhxMkZlK8sYb5Mx-7GwwQNLze9D8oPpUu2KdYTSjOE6PgA6dZHg1842euPIfUqeKHL03KV2aP5V0Y1N2TK3Bx8yn7bK8_5CLVc554hhkdKeCiSUtXajRegMNQFhD-I_5-WnmyrkzD80gH0_Ch8yvu0j__qkyfdopCfl"/>
+<div>
+<span class="block text-primary font-display font-bold text-lg leading-tight">Fruitful Vines</span>
+<span class="block text-gray-500 dark:text-gray-400 text-xs tracking-wider uppercase">Schools</span>
+</div>
+</div>
+</div>
+<div class="hidden md:flex items-center space-x-8">
+<a class="text-gray-700 dark:text-gray-300 hover:text-primary dark:hover:text-primary px-3 py-2 text-sm font-medium" href="#">Home</a>
+<a class="text-gray-700 dark:text-gray-300 hover:text-primary dark:hover:text-primary px-3 py-2 text-sm font-medium" href="#">About Us</a>
+<a class="text-gray-700 dark:text-gray-300 hover:text-primary dark:hover:text-primary px-3 py-2 text-sm font-medium" href="#">Schools</a>
+<a class="text-primary font-semibold px-3 py-2 text-sm" href="#">Gallery</a>
+<a class="text-gray-700 dark:text-gray-300 hover:text-primary dark:hover:text-primary px-3 py-2 text-sm font-medium" href="#">Contact Us</a>
+<a class="bg-primary text-white px-5 py-2 rounded-full text-sm font-medium hover:bg-primary-dark transition" href="#">Portal</a>
+</div>
+<div class="flex items-center md:hidden">
+<button class="text-gray-700 dark:text-gray-300 hover:text-primary p-2">
+<span class="material-icons">menu</span>
+</button>
+</div>
+</div>
+</div>
+</nav>
+<header class="bg-primary relative overflow-hidden">
+<div class="absolute inset-0 opacity-20">
+<img alt="School Background Pattern" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMPO3_MpMFpsDFCmgpVMo-tbUqj73kg3XKhpI5lkR2Uy75fm5sbc5y9EozHLUXxbOVvR4VsnPtJe33CUg0O9RGYiA6UcKLXZDrsK_QhKH6pOYe44DsbszeFtXH9zi7GJYInr64qVvQYHgxO5roRMElductvpDi_c_S5qxSnTwpiALpNZIwDklbLEiDYzogH6Ypo-sC1Ask8XfbfxXCXkS3_6EZtqzO0omAd2PLPZ-FH0be4XiYCjSkLB8D7bXs38S6CUKqXPKUs9zw"/>
+</div>
+<div class="max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+<h1 class="text-4xl md:text-5xl font-display font-bold text-white mb-4">Facilities &amp; Campus Gallery</h1>
+<p class="text-white/90 text-lg max-w-2xl mx-auto font-light">Explore the world-class environment where we nurture academic and moral excellence.</p>
+</div>
+</header>
+<section class="py-20 bg-background-light dark:bg-background-dark">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="text-center mb-16">
+<span class="text-secondary font-semibold tracking-wider uppercase text-sm">Learning Environment</span>
+<h2 class="text-3xl md:text-4xl font-display font-bold text-gray-900 dark:text-white mt-2 mb-4">Our Facilities</h2>
+<div class="w-24 h-1 bg-gradient-to-r from-primary to-secondary mx-auto rounded-full"></div>
+<p class="mt-4 max-w-2xl mx-auto text-gray-600 dark:text-gray-400">
+                    We have top-notch equipment and facilities designed to create a conducive environment for every child to thrive.
+                </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+<div class="bg-card-light dark:bg-card-dark p-8 rounded-xl shadow-lg hover:shadow-xl transition-shadow border-t-4 border-primary group">
+<div class="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mb-6 group-hover:bg-primary transition-colors">
+<span class="material-icons text-primary text-3xl group-hover:text-white transition-colors">meeting_room</span>
+</div>
+<h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">Spacious Classrooms</h3>
+<p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
+                        Well-ventilated and brightly lit classrooms designed to facilitate comfortable and effective learning for every student.
+                    </p>
+</div>
+<div class="bg-card-light dark:bg-card-dark p-8 rounded-xl shadow-lg hover:shadow-xl transition-shadow border-t-4 border-secondary group">
+<div class="w-14 h-14 bg-secondary/10 rounded-full flex items-center justify-center mb-6 group-hover:bg-secondary transition-colors">
+<span class="material-icons text-secondary text-3xl group-hover:text-white transition-colors">laptop_chromebook</span>
+</div>
+<h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">E-Learning Tech</h3>
+<p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
+                        Modern computer laboratories equipped with high-speed internet to enhance digital literacy and research.
+                    </p>
+</div>
+<div class="bg-card-light dark:bg-card-dark p-8 rounded-xl shadow-lg hover:shadow-xl transition-shadow border-t-4 border-primary group">
+<div class="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mb-6 group-hover:bg-primary transition-colors">
+<span class="material-icons text-primary text-3xl group-hover:text-white transition-colors">theater_comedy</span>
+</div>
+<h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">School Hall</h3>
+<p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
+                        A large, multi-purpose hall for assemblies, events, and creative arts performances fostering community spirit.
+                    </p>
+</div>
+<div class="bg-card-light dark:bg-card-dark p-8 rounded-xl shadow-lg hover:shadow-xl transition-shadow border-t-4 border-secondary group">
+<div class="w-14 h-14 bg-secondary/10 rounded-full flex items-center justify-center mb-6 group-hover:bg-secondary transition-colors">
+<span class="material-icons text-secondary text-3xl group-hover:text-white transition-colors">science</span>
+</div>
+<h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">Science Laboratories</h3>
+<p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
+                        Fully equipped specialized labs for Physics, Chemistry, and Biology to encourage practical scientific discovery.
+                    </p>
+</div>
+<div class="bg-card-light dark:bg-card-dark p-8 rounded-xl shadow-lg hover:shadow-xl transition-shadow border-t-4 border-primary group">
+<div class="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mb-6 group-hover:bg-primary transition-colors">
+<span class="material-icons text-primary text-3xl group-hover:text-white transition-colors">local_library</span>
+</div>
+<h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">Standard Library</h3>
+<p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
+                        A vast collection of books and resources in a quiet space that promotes reading culture and independent study.
+                    </p>
+</div>
+<div class="bg-card-light dark:bg-card-dark p-8 rounded-xl shadow-lg hover:shadow-xl transition-shadow border-t-4 border-secondary group">
+<div class="w-14 h-14 bg-secondary/10 rounded-full flex items-center justify-center mb-6 group-hover:bg-secondary transition-colors">
+<span class="material-icons text-secondary text-3xl group-hover:text-white transition-colors">directions_bus</span>
+</div>
+<h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">Transport Services</h3>
+<p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
+                        Reliable and safe school bus services covering major routes to ensure stress-free commuting for students.
+                    </p>
+</div>
+<div class="bg-card-light dark:bg-card-dark p-8 rounded-xl shadow-lg hover:shadow-xl transition-shadow border-t-4 border-primary group col-span-1 md:col-span-2 lg:col-span-2 xl:col-span-2">
+<div class="flex flex-col md:flex-row items-start md:items-center gap-6">
+<div class="w-14 h-14 bg-primary/10 rounded-full flex-shrink-0 flex items-center justify-center group-hover:bg-primary transition-colors">
+<span class="material-icons text-primary text-3xl group-hover:text-white transition-colors">sports_soccer</span>
+</div>
+<div>
+<h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Sports Facilities</h3>
+<p class="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
+                                From football pitches to playgrounds, we provide diverse recreational areas that promote physical fitness, teamwork, and healthy competition among students.
+                            </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="py-20 bg-gray-50 dark:bg-[#181818]">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="text-center mb-12">
+<h2 class="text-3xl md:text-4xl font-display font-bold text-gray-900 dark:text-white mb-6">School Gallery</h2>
+<div class="flex flex-wrap justify-center gap-4 mb-10">
+<button class="px-6 py-2 rounded-full bg-primary text-white shadow-md hover:bg-primary-dark transition text-sm font-medium">All</button>
+<button class="px-6 py-2 rounded-full bg-white dark:bg-card-dark text-gray-600 dark:text-gray-300 shadow-sm hover:shadow-md hover:text-primary dark:hover:text-primary transition text-sm font-medium">Classrooms</button>
+<button class="px-6 py-2 rounded-full bg-white dark:bg-card-dark text-gray-600 dark:text-gray-300 shadow-sm hover:shadow-md hover:text-primary dark:hover:text-primary transition text-sm font-medium">Events</button>
+<button class="px-6 py-2 rounded-full bg-white dark:bg-card-dark text-gray-600 dark:text-gray-300 shadow-sm hover:shadow-md hover:text-primary dark:hover:text-primary transition text-sm font-medium">Sports</button>
+<button class="px-6 py-2 rounded-full bg-white dark:bg-card-dark text-gray-600 dark:text-gray-300 shadow-sm hover:shadow-md hover:text-primary dark:hover:text-primary transition text-sm font-medium">Campus</button>
+</div>
+</div>
+<div class="masonry-grid pb-10">
+<div class="masonry-item relative group overflow-hidden rounded-xl">
+<img alt="Students in classroom" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCtaWp1u1QqaIyA7Gk06Gx1A81vmJkayhE227qGVVDnmTwVjbV5OSbyIgdOtG-FKfOX6Ld3u46pBw5oY8Af3zc0ALd2_-VP1zK2iQ2R-jY3KfG0XSODLA8_1B85l5d1BN_-s1FZJeYWahG9CMPpCqyl_eu6Mup16BzxDvJRoh4WA8KkEo96oExvk65Pb76Yzd4qusDWAOGpMq4pg2gsblzeWXCpgoYjRR9EwQLXa5mkSDMNGrlve1fLsUpKxp1k1f2Fp0YZKZcjs8Uz"/>
+<div class="absolute inset-0 bg-primary/0 group-hover:bg-primary/20 transition-colors duration-300"></div>
+</div>
+<div class="masonry-item relative group overflow-hidden rounded-xl">
+<img alt="Teacher explaining" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCy7iPbpL6IhRNa0RNqQ9UpjZHhrQfpjNbfCML8_jj4piEAQxXN1SXXUCwNYleQg0_FWw5OoPaZi-FLBi7Y6QWxrZZWngL8xFUbXxPnjaskkgaxLzScDu4cFBzv6XbBmzW1IAuwIZJ4C3rHqejpkSAMq315hqSA_elv5e3LAOsAdBbs4v9l4u2brVmgm_bwEl6vO4as5vsogbWaCuC4C6KxOg0cr3DmhkBUOyFNVzTlS34A7QapCfIFV0kkFtwrXMFXgz7LZ3cVIeiK"/>
+<div class="absolute inset-0 bg-primary/0 group-hover:bg-primary/20 transition-colors duration-300"></div>
+</div>
+<div class="masonry-item relative group overflow-hidden rounded-xl">
+<img alt="School Exterior Building" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAMj2oGyfJOJ3Z3NTX3AGa1gqwb9WEMXZAudAaPhrMTxCyR0j1wR4BARmZEz6itV6BFPncvY-xCBpK0rB06yTQ4qa-b7O5tuwDuONjsqAxu1O7RowUhytIdTJVt2nhV0jblt-4CqU29t8vbMflReWw45fN5wkX_ZTdnM5dgl8Pjbv5ys4a3Tk-jzNCLEm_RuMw3kcM71SNEcoL7cZGZ7dIFUmndiXvZObS5UGpcS_Lce-CyrloqVWLySFaExmM6TxNbuxeiBGUurAvl"/>
+<div class="absolute inset-0 bg-primary/0 group-hover:bg-primary/20 transition-colors duration-300"></div>
+<div class="absolute bottom-4 left-4 opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="bg-white dark:bg-card-dark text-primary px-3 py-1 rounded text-xs font-bold shadow-sm">Campus</span>
+</div>
+</div>
+<div class="masonry-item relative group overflow-hidden rounded-xl">
+<img alt="Computer Lab" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9bZTt7GreAqnD4D0CCUlJVpOOElN-uP8gVgNvYejeUeAe_LrH0JhzC8gjCr2J0AL1wcSj62eLchA3CIlON-AJySZPN4a709JqY5tCv0RzClmXhGw_LnZDP0VRYI9R7nRExbHYXN4fiS7uzetnnQm55n-ndUJh8NbXS_ckqQXDJ_lsDSR5LWlxFtU8bTH5rCqpoY7fBtDdFPOYf_z9bTQk1IqqKZ7W7Lpv3A1v4Fd09-zBqF06L8XhiW6bGT43e5tbfXW9StTD55Rv"/>
+<div class="absolute inset-0 bg-primary/0 group-hover:bg-primary/20 transition-colors duration-300"></div>
+</div>
+<div class="masonry-item relative group overflow-hidden rounded-xl">
+<img alt="Science Lab Equipment" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC5GnS7HbixgSfjY5vnuQZaPfYsRuanVHIyKgGjfLqBv8oFJ0gvH5RrMk6cnKAxfIzXMjvDbDfH7dXVGdVJwvgObIcUDAQ-QmtQfY3pJmqdcpthgHnsIiB8m_61hGIVp80GdOAyRRp_I7TDxZIfBs8eONxVodDYIAWNOVU3SHgQCi1F3YS9oVehmUrHl9ESzL6tR8C7FzMV3soCJpuaHN5imNO7PNOm0HVlVh1eYBSzHnWtA89RiohmsuIWnNPkJtCHd9V-fTVlJOf_"/>
+<div class="absolute bottom-4 left-4 opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="bg-white dark:bg-card-dark text-primary px-3 py-1 rounded text-xs font-bold shadow-sm">Labs</span>
+</div>
+</div>
+<div class="masonry-item relative group overflow-hidden rounded-xl">
+<img alt="Library Books" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDBGL2kcwtK6tBkO4HFd_qrbCvhupFGXtRxgT5Di19XAwgJ_Oi8_Sqi2uef10avY7YU8JNgcxVTJYBX7-jH0r5LFF6XE_fLvH8Rqn4Al1DYERrv09UJStDufIdJeiQ9G5K0yy6v1TNL7c52hGpxxY3M2xfRRaSsECECHvwFOnAgG9qSrMW12Q72svIV0_pR_q_aLvvk1u0vEk6GnbdWamUobeh3dHt3v-huou1EwHrLaqt4oJjXm-KK1aJkfQiX6v0EDMczQiekoR3j"/>
+<div class="absolute inset-0 bg-primary/0 group-hover:bg-primary/20 transition-colors duration-300"></div>
+</div>
+<div class="masonry-item relative group overflow-hidden rounded-xl">
+<img alt="Sports Day Event" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBnPlAqubxiG2vxnMYMbg6zjo-f1XsRERfn7e0eWskjcVA19dXWs7-EhLZl31MkI6hJho4UPxFl99rA0E5MwWkL5fKPlJQyA3iPIPLAz1v97XIDAn7aq9RwA6ONf7VbFCYMzbvVs_un0hKBDJRG1SmY3OEFF_RD5XWTkIMpDlQ6ma96ZfY1vZZ2SADQ8k7MdLl0-qmnSvo0-2ME3yjFnOMQGR361H9MuFxjW18yEZqpmvfgLoaCQbnqs6nsOu2rk6mIdt8uSRfcCHtV"/>
+<div class="absolute inset-0 bg-primary/0 group-hover:bg-primary/20 transition-colors duration-300"></div>
+<div class="absolute bottom-4 left-4 opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="bg-white dark:bg-card-dark text-primary px-3 py-1 rounded text-xs font-bold shadow-sm">Sports Day</span>
+</div>
+</div>
+<div class="masonry-item relative group overflow-hidden rounded-xl">
+<img alt="Children Reading" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDeEXF4zCf0OCexbkw1XZX5pDUQQtjP-IzKp_WpmKeIgVZU8Y3_IjfdFOvV_oyiPg7JWbvQf4nuhjIcu-qyBQzJ25RsV_1GAOKvEeqGpm5VgqGz6pkiLMYZHjufBPyY-UliCtM4S0lthtpO2amHbZg7DGUQkYEB69jy_xsaIF3YCjTVZZx8mSccF3QHa5cx59pSBGB3rKb0mijr1jf0esaMKiq1-bjm9o5YqtZ6wbzb43XI5TJ9GRUGn1ZzBwPq4O4XtuC0hqHHTtqc"/>
+<div class="absolute inset-0 bg-primary/0 group-hover:bg-primary/20 transition-colors duration-300"></div>
+</div>
+<div class="masonry-item relative group overflow-hidden rounded-xl">
+<img alt="Art Class" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDx0IwbVsbhbNRJWnpAa74y7XTcZFZBB4mhkTAmiE0hO7QA6Dz0R_lgPnTxDlk72KTBzOGC5OsVM7Gbr9bA3ktPZnANhH_lPfGo-dFZtZM8dFlhlSige-ih4a71X-OvOzPz_kLKrebf9WrWZTlwkXmabsmYUuyXOA3laGCwv34M_nSIRsAkL2Jz_Wfow00WZgzaPEF-Z3Rw0TNd0SCY2oICKDd0VOHt_jlt3RS2-ozclmnJdgTjuq7J1r8RhFjD7-uJ0Jy9ZeSUfOz6"/>
+<div class="absolute inset-0 bg-primary/0 group-hover:bg-primary/20 transition-colors duration-300"></div>
+</div>
+<div class="masonry-item relative group overflow-hidden rounded-xl">
+<img alt="Assembly Hall" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAy-DjkzJRCIHZPoK3kbSxdNJaNXgTKGiHKuypouDZ7Tq2zXwkRGDl8NMRjLtKUVZY14Jt244IOaIm-AiZeXuOG3KbPo_nsTBmL4G7AXqQW6nd8iWPxRCpnDamBjI4a-h_TZtugfRUPh2mMEL3unqEP6E7lZaRAdXB7RksQ89-8w0J0URyemGNOar4im5yBlZae47KYp23fljElBSMXuSqXmItj3lHVJsP93yB8tFplQddqoL4lU7jnCKBrHQZy86h_ldVVeIzUyUv3"/>
+<div class="absolute inset-0 bg-primary/0 group-hover:bg-primary/20 transition-colors duration-300"></div>
+</div>
+<div class="masonry-item relative group overflow-hidden rounded-xl">
+<img alt="School Bus" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBRZf2_W_AkE_l_867NZqpNchpaSpMtc-R6aiFkjbMM-g5pSw4jOiLMqO_xKM_7OU6JJPMo_xPIsV0IagvQ1pB6O4NLgFsARSPuXhNst9t8Q15DRdPGDvMNNRvWfPPqMs-nJnIpGkvaAhz44gQNjRnVABmVB-IDw8lJJba_MFZV8BZ_s3FYsFtlPYFQIekNbDQdcZmCKWnKHLYqw39rZSd1m164CH2dkf7HbUQm70MtEAAC7Rm8L7g02BKhnznTez2LzRKykCZUsK9x"/>
+<div class="absolute bottom-4 left-4 opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="bg-white dark:bg-card-dark text-primary px-3 py-1 rounded text-xs font-bold shadow-sm">Transport</span>
+</div>
+</div>
+<div class="masonry-item relative group overflow-hidden rounded-xl">
+<img alt="Playground" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCc4ePJTF7u2MqgktkFpO-ZFqS3fhE1uXzYBYjdEGAq7csDns_a624nzdUCLtnOLXBzwjC44cnDCNMw23CFBtaeJr4m3qbhCKqr8XNsXOhhHERczXi2eoSB5L_qAfNGASc3sgEWcF_Gu48HXF1WXnydRv3rQQcEyzn9lwzvE12zU7AjtqF5xf0-s17-kMN9BLOfeQy6FxUAWLT4rXzHlD4FJVAV5GGN8DMhusd4Sb9tKs2cMvyvX9YeN22Dt6iWm43bJzwH5Z6EdyYp"/>
+<div class="absolute inset-0 bg-primary/0 group-hover:bg-primary/20 transition-colors duration-300"></div>
+</div>
+</div>
+<div class="text-center mt-8">
+<button class="px-8 py-3 bg-transparent border-2 border-primary text-primary hover:bg-primary hover:text-white dark:text-white dark:border-white dark:hover:bg-white dark:hover:text-primary transition font-semibold rounded-md">View More Photos</button>
+</div>
+</div>
+</section>
+<footer class="bg-footer-bg text-white pt-16 pb-8">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+<div class="space-y-4">
+<div class="flex items-center gap-3 mb-4">
+<img alt="Fruitful Vines Logo" class="h-16 w-auto bg-white rounded-full p-1" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAT1xpiNgHb2wztBQ103bPeIDHEhTiGd05-3jPiJ-quZb0w6ZsVy48T32LLvBg-X3jIc1-xZvVgr4fGgU2NJwWMiR2ZP6PSIbozriOc8bGOJI7oWEBWtwMs6R2WhyAsbtJHUjqbtGhjXLe_S4P_SMiLNuceNNuAHk_SNNFTPvPVmc0BnsGKmVHGAPChQQ3qdpTPzKDxk3Yh-S4d9Q55isL9jH_8sOEJ8_iNd8CznsGre3Wx__iyoySjVh7V17UU01x4gNXmw88LbZs2"/>
+</div>
+<p class="text-sm text-gray-300 leading-relaxed">
+                        An outstanding Christian school that provides world-class and all-round education with emphasis on academic and moral excellence.
+                    </p>
+<div class="flex space-x-4 pt-2">
+<a class="text-white hover:text-secondary transition" href="#"><span class="material-icons text-xl">facebook</span></a>
+<a class="text-white hover:text-secondary transition" href="#"><span class="material-icons text-xl">smart_display</span></a> 
+<a class="text-white hover:text-secondary transition" href="#"><span class="material-icons text-xl">alternate_email</span></a>
+</div>
+</div>
+<div>
+<h4 class="text-lg font-bold mb-6 text-white border-l-4 border-secondary pl-3">Quick Links</h4>
+<ul class="space-y-3 text-sm text-gray-300">
+<li><a class="hover:text-secondary hover:pl-2 transition-all duration-300" href="#">Home</a></li>
+<li><a class="hover:text-secondary hover:pl-2 transition-all duration-300" href="#">About Us</a></li>
+<li><a class="hover:text-secondary hover:pl-2 transition-all duration-300" href="#">Schools</a></li>
+<li><a class="hover:text-secondary hover:pl-2 transition-all duration-300" href="#">Careers</a></li>
+<li><a class="hover:text-secondary hover:pl-2 transition-all duration-300" href="#">Blog</a></li>
+<li><a class="hover:text-secondary hover:pl-2 transition-all duration-300" href="#">Contact Us</a></li>
+</ul>
+</div>
+<div>
+<h4 class="text-lg font-bold mb-6 text-white border-l-4 border-secondary pl-3">Contact Us</h4>
+<ul class="space-y-4 text-sm text-gray-300">
+<li class="flex items-start gap-3">
+<span class="material-icons text-secondary text-lg mt-0.5">phone</span>
+<span>(+234) 706 044 9278 | (+234) 816 203 1717</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-icons text-secondary text-lg mt-0.5">email</span>
+<span>fvcollege@gmail.com</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-icons text-secondary text-lg mt-0.5">location_on</span>
+<span>Elewura Area, Off Akobo-Olorunda Road, Ibadan</span>
+</li>
+</ul>
+</div>
+<div>
+<h4 class="text-lg font-bold mb-6 text-white border-l-4 border-secondary pl-3">Working Hours</h4>
+<ul class="space-y-3 text-sm text-gray-300">
+<li class="flex justify-between">
+<span>Monday to Friday</span>
+</li>
+<li class="flex justify-between">
+<span>Open from 8am - 6pm</span>
+</li>
+<li class="flex justify-between text-secondary">
+<span>Holidays/Weekends - Closed</span>
+</li>
+</ul>
+</div>
+</div>
+<div class="border-t border-gray-700 pt-8 text-center text-xs text-gray-400">
+<p>Copyright 2024. Fruitful Vines School. All rights reserved.</p>
+</div>
+</div>
+</footer>
+
+</body></html>

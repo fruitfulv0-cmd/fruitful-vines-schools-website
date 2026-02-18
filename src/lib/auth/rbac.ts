@@ -1,0 +1,32 @@
+import { auth } from "./config";
+import { redirect } from "next/navigation";
+
+export type Role = "admin" | "teacher" | "student" | "parent";
+
+/**
+ * Server-side guard: redirects if user is not authenticated
+ * or does not have one of the required roles.
+ */
+export async function requireAuth(allowedRoles?: Role[]) {
+  const session = await auth();
+  if (!session?.user) redirect("/admin/login");
+
+  if (allowedRoles && !allowedRoles.includes(session.user.role as Role)) {
+    redirect("/unauthorized");
+  }
+
+  return session;
+}
+
+/** Returns the current session or null (no redirect) */
+export async function getSession() {
+  return auth();
+}
+
+/** Check if session has any of the given roles */
+export function hasRole(
+  sessionRole: Role | undefined,
+  allowed: Role[]
+): boolean {
+  return !!sessionRole && allowed.includes(sessionRole);
+}
