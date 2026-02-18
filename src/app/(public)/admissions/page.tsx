@@ -1,87 +1,54 @@
-import Link from "next/link";
-import ContactForm from "@/components/marketing/ContactForm";
-import AdmissionsSteps from "@/components/marketing/AdmissionsSteps";
 import type { Metadata } from "next";
+import AdmissionsSteps from "@/components/marketing/AdmissionsSteps";
+import ContactForm from "@/components/marketing/ContactForm";
 
 export const metadata: Metadata = {
   title: "Admissions & Contact",
   description:
-    "Join Fruitful Vines Schools. Learn about our admissions process and get in touch with our team.",
+    "Apply to Fruitful Vines Schools and connect with the admissions team.",
 };
+
+const DOCS = [
+  "Completed application form",
+  "Birth certificate copy",
+  "Two recent passport photographs",
+  "Previous academic report (if applicable)",
+];
 
 export default function AdmissionsPage() {
   return (
     <>
-      {/* Hero banner */}
-      <div className="relative bg-navy dark:bg-gray-800 py-16 lg:py-24 overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <svg className="h-full w-full" preserveAspectRatio="none" viewBox="0 0 100 100">
-            <path fill="#D4AF37" d="M0 100 C 20 0 50 0 100 100 Z" />
-          </svg>
-        </div>
-        <div className="container mx-auto px-4 relative z-10 text-center">
-          <h1 className="text-4xl md:text-5xl font-display font-bold text-white mb-4">
-            Admissions &amp; Contact
-          </h1>
-          <p className="text-gray-300 max-w-2xl mx-auto text-lg">
-            Join our community of excellence. We are excited to guide you
-            through the process of becoming part of the Fruitful Vines family.
+      <section className="relative overflow-hidden py-20 text-white">
+        <div className="absolute inset-0 -z-20 bg-gradient-to-br from-navy to-primary" />
+        <div className="section-shell text-center">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-secondary">Admissions</p>
+          <h1 className="mt-2 font-display text-4xl font-extrabold md:text-5xl">Join Fruitful Vines Schools</h1>
+          <p className="mx-auto mt-4 max-w-2xl text-sm text-white/85 md:text-base">
+            We keep our admissions process simple, transparent, and parent-friendly.
           </p>
         </div>
-      </div>
+      </section>
 
-      <main className="container mx-auto px-4 py-12 lg:py-20">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20">
-          {/* Left: Admissions process */}
-          <div className="space-y-12">
-            <AdmissionsSteps />
+      <main className="section-shell py-14">
+        <div className="grid gap-8 lg:grid-cols-2">
+          <div className="space-y-8">
+            <div className="rounded-3xl bg-white p-7 shadow-lg">
+              <AdmissionsSteps />
+            </div>
 
-            {/* Required documents */}
-            <div className="bg-blue-50 dark:bg-gray-800/50 p-6 rounded-xl border border-blue-100 dark:border-gray-700">
-              <h4 className="font-bold text-navy dark:text-white mb-4 flex items-center gap-2">
-                <span className="text-primary">📋</span> Required Documents
-              </h4>
-              <ul className="space-y-3">
-                {[
-                  "Completed Application Form",
-                  "Copy of Birth Certificate",
-                  "2 Recent Passport Photographs",
-                  "Last Academic Report (if applicable)",
-                ].map((doc) => (
-                  <li key={doc} className="flex items-start text-sm text-gray-700 dark:text-gray-300">
-                    <span className="text-green-500 mr-2">✓</span>
-                    <span>{doc}</span>
+            <div className="rounded-3xl bg-white p-7 shadow-lg">
+              <h3 className="font-display text-2xl font-bold text-navy">Required Documents</h3>
+              <ul className="mt-4 space-y-2">
+                {DOCS.map((doc) => (
+                  <li key={doc} className="text-sm text-muted-light">
+                    <span className="mr-2 text-secondary">●</span>
+                    {doc}
                   </li>
                 ))}
               </ul>
             </div>
-
-            {/* Download buttons */}
-            <div className="flex flex-col sm:flex-row gap-4">
-              <a
-                href="/files/application-form.pdf"
-                className="flex-1 bg-navy dark:bg-gray-700 hover:bg-primary text-white px-6 py-4 rounded-xl flex items-center justify-center gap-3 transition-colors shadow-lg"
-              >
-                <span>⬇</span>
-                <div className="text-left">
-                  <div className="text-xs text-gray-300 uppercase font-semibold tracking-wider">Download</div>
-                  <div className="font-bold">Application Form</div>
-                </div>
-              </a>
-              <a
-                href="/files/prospectus.pdf"
-                className="flex-1 bg-white dark:bg-gray-800 border-2 border-navy dark:border-gray-600 hover:border-primary text-navy dark:text-white px-6 py-4 rounded-xl flex items-center justify-center gap-3 transition-all shadow-sm hover:shadow-md"
-              >
-                <span className="text-primary">📖</span>
-                <div className="text-left">
-                  <div className="text-xs text-gray-500 dark:text-gray-400 uppercase font-semibold tracking-wider">View Our</div>
-                  <div className="font-bold">School Prospectus</div>
-                </div>
-              </a>
-            </div>
           </div>
 
-          {/* Right: Contact form */}
           <ContactForm />
         </div>
       </main>

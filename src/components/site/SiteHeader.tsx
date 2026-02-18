@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useRef } from "react";
+import Image from "next/image";
+import { useState } from "react";
 import { Menu, X, ChevronDown } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 const ABOUT_DROPDOWN = [
   { href: "/about", label: "About Us" },
@@ -13,113 +14,97 @@ const ABOUT_DROPDOWN = [
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
-  { label: "About Us", dropdown: ABOUT_DROPDOWN },
   { href: "/schools", label: "Our Schools" },
   { href: "/facilities", label: "Facilities" },
   { href: "/admissions", label: "Admissions" },
   { href: "/blog", label: "Blog" },
   { href: "/contact", label: "Contact" },
-] as const;
+];
 
 export default function SiteHeader() {
+  const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [mobileAboutOpen, setMobileAboutOpen] = useState(false);
-  const pathname = usePathname();
-  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const isAboutActive = pathname.startsWith("/about");
 
   return (
-    <header className="bg-white dark:bg-gray-900 shadow-sm sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-0 flex justify-between items-center h-20">
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-2 flex-shrink-0">
-          <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white font-bold font-display text-xl">
-            F
+    <header className="sticky top-0 z-50 border-b border-white/70 bg-white/90 backdrop-blur-md">
+      <div className="section-shell flex h-20 items-center justify-between">
+        <Link href="/" className="flex items-center gap-3">
+          <div className="relative h-12 w-12 overflow-hidden rounded-full border border-primary/15 bg-white shadow-sm">
+            <Image
+              src="/assets/logos/Fruitful-Logo-1-300x240.png"
+              alt="Fruitful Vines logo"
+              fill
+              className="object-contain p-1"
+              priority
+            />
           </div>
-          <span className="font-display font-bold text-xl text-primary dark:text-white">
-            Fruitful Vines
-          </span>
+          <div>
+            <p className="font-display text-lg font-bold leading-tight text-navy">Fruitful Vines</p>
+            <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-light">Schools</p>
+          </div>
         </Link>
 
-        {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center space-x-1 text-sm font-medium">
+        <nav className="hidden items-center gap-1 md:flex">
           <Link
             href="/"
             className={cn(
-              "px-3 py-2 rounded-md transition-colors",
-              pathname === "/"
-                ? "text-primary font-semibold"
-                : "text-gray-700 dark:text-gray-300 hover:text-primary dark:hover:text-secondary"
+              "rounded-full px-4 py-2 text-sm font-semibold transition",
+              pathname === "/" ? "bg-navy text-white" : "text-navy hover:bg-navy/10"
             )}
           >
             Home
           </Link>
 
-          {/* About Us Dropdown */}
           <div
             className="relative"
-            ref={dropdownRef}
             onMouseEnter={() => setAboutOpen(true)}
             onMouseLeave={() => setAboutOpen(false)}
           >
             <button
               className={cn(
-                "flex items-center gap-1 px-3 py-2 rounded-md transition-colors",
-                isAboutActive
-                  ? "text-primary font-semibold"
-                  : "text-gray-700 dark:text-gray-300 hover:text-primary dark:hover:text-secondary"
+                "inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm font-semibold transition",
+                isAboutActive ? "bg-navy text-white" : "text-navy hover:bg-navy/10"
               )}
-              aria-haspopup="true"
               aria-expanded={aboutOpen}
+              aria-haspopup="true"
             >
-              About Us
-              <ChevronDown
-                size={14}
-                className={cn("transition-transform duration-200", aboutOpen ? "rotate-180" : "")}
-              />
+              About
+              <ChevronDown size={14} className={cn("transition", aboutOpen && "rotate-180")} />
             </button>
-
-            {/* Dropdown panel */}
-            <div
-              className={cn(
-                "absolute top-full left-0 mt-1 w-44 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 overflow-hidden transition-all duration-200 origin-top",
-                aboutOpen ? "opacity-100 scale-y-100 pointer-events-auto" : "opacity-0 scale-y-95 pointer-events-none"
-              )}
-            >
-              {ABOUT_DROPDOWN.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "block px-4 py-3 text-sm transition-colors",
-                    pathname === item.href
-                      ? "bg-primary/5 text-primary font-semibold"
-                      : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 hover:text-primary"
-                  )}
-                >
-                  {item.label}
-                </Link>
-              ))}
+            <div className="absolute left-0 top-full w-44 pt-1">
+              <div
+                className={cn(
+                  "rounded-xl border border-gray-100 bg-white p-1 shadow-xl transition",
+                  aboutOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
+                )}
+              >
+                {ABOUT_DROPDOWN.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={cn(
+                      "block rounded-lg px-3 py-2 text-sm font-medium transition",
+                      pathname === item.href ? "bg-navy text-white" : "text-navy hover:bg-navy/5"
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
             </div>
           </div>
 
-          {[
-            { href: "/schools", label: "Our Schools" },
-            { href: "/facilities", label: "Facilities" },
-            { href: "/admissions", label: "Admissions" },
-            { href: "/blog", label: "Blog" },
-            { href: "/contact", label: "Contact" },
-          ].map((link) => (
+          {NAV_LINKS.slice(1).map((link) => (
             <Link
               key={link.href}
               href={link.href}
               className={cn(
-                "px-3 py-2 rounded-md transition-colors",
-                pathname === link.href
-                  ? "text-primary font-semibold"
-                  : "text-gray-700 dark:text-gray-300 hover:text-primary dark:hover:text-secondary"
+                "rounded-full px-4 py-2 text-sm font-semibold transition",
+                pathname === link.href ? "bg-navy text-white" : "text-navy hover:bg-navy/10"
               )}
             >
               {link.label}
@@ -127,98 +112,65 @@ export default function SiteHeader() {
           ))}
         </nav>
 
-        {/* CTA */}
-        <div className="hidden md:flex items-center gap-3">
-          <Link
-            href="/portal"
-            className="bg-primary hover:bg-primary-light text-white px-5 py-2 rounded-full text-sm font-medium transition-all shadow-md"
-          >
+        <div className="hidden md:block">
+          <Link href="/portal/login" className="brand-btn-primary px-5 py-2.5 text-sm">
             School Portal
           </Link>
         </div>
 
-        {/* Mobile toggle */}
         <button
-          className="md:hidden p-2 rounded-lg text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800"
-          onClick={() => setMobileOpen(!mobileOpen)}
+          className="rounded-lg border border-navy/15 p-2 text-navy md:hidden"
+          onClick={() => setMobileOpen((v) => !v)}
           aria-label="Toggle menu"
         >
           {mobileOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
       </div>
 
-      {/* Mobile menu */}
-      <div
-        className={cn(
-          "md:hidden overflow-hidden transition-all duration-300",
-          mobileOpen ? "max-h-screen pb-4" : "max-h-0"
-        )}
-      >
-        <nav className="max-w-7xl mx-auto px-4 flex flex-col gap-1">
-          <Link
-            href="/"
-            className="py-2.5 text-gray-700 dark:text-gray-300 hover:text-primary font-medium border-b border-gray-100 dark:border-gray-800"
-            onClick={() => setMobileOpen(false)}
-          >
-            Home
-          </Link>
-
-          {/* About accordion */}
-          <div className="border-b border-gray-100 dark:border-gray-800">
+      <div className={cn("overflow-hidden transition-all md:hidden", mobileOpen ? "max-h-[36rem]" : "max-h-0")}>
+        <div className="section-shell border-t border-gray-100 py-4">
+          <div className="flex flex-col gap-1">
+            <Link href="/" className="rounded-lg px-3 py-2 font-medium text-navy" onClick={() => setMobileOpen(false)}>
+              Home
+            </Link>
             <button
-              className="w-full flex items-center justify-between py-2.5 text-gray-700 dark:text-gray-300 font-medium"
-              onClick={() => setMobileAboutOpen(!mobileAboutOpen)}
+              className="flex items-center justify-between rounded-lg px-3 py-2 font-medium text-navy"
+              onClick={() => setMobileAboutOpen((v) => !v)}
             >
-              <span>About Us</span>
-              <ChevronDown
-                size={16}
-                className={cn("transition-transform duration-200", mobileAboutOpen ? "rotate-180" : "")}
-              />
+              About
+              <ChevronDown size={16} className={cn("transition", mobileAboutOpen && "rotate-180")} />
             </button>
-            <div
-              className={cn(
-                "overflow-hidden transition-all duration-200",
-                mobileAboutOpen ? "max-h-40" : "max-h-0"
-              )}
-            >
+            <div className={cn("overflow-hidden pl-3 transition-all", mobileAboutOpen ? "max-h-24" : "max-h-0")}>
               {ABOUT_DROPDOWN.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="block pl-4 py-2 text-sm text-gray-600 dark:text-gray-400 hover:text-primary"
+                  className="block py-1.5 text-sm text-muted-light"
                   onClick={() => setMobileOpen(false)}
                 >
                   {item.label}
                 </Link>
               ))}
             </div>
-          </div>
-
-          {[
-            { href: "/schools", label: "Our Schools" },
-            { href: "/facilities", label: "Facilities" },
-            { href: "/admissions", label: "Admissions" },
-            { href: "/blog", label: "Blog" },
-            { href: "/contact", label: "Contact" },
-          ].map((link) => (
+            {NAV_LINKS.slice(1).map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="rounded-lg px-3 py-2 font-medium text-navy"
+                onClick={() => setMobileOpen(false)}
+              >
+                {link.label}
+              </Link>
+            ))}
             <Link
-              key={link.href}
-              href={link.href}
-              className="py-2.5 text-gray-700 dark:text-gray-300 hover:text-primary font-medium border-b border-gray-100 dark:border-gray-800"
+              href="/portal/login"
+              className="mt-2 rounded-lg bg-navy px-3 py-2 text-center font-semibold text-white"
               onClick={() => setMobileOpen(false)}
             >
-              {link.label}
+              School Portal
             </Link>
-          ))}
-
-          <Link
-            href="/portal"
-            className="mt-2 bg-primary text-white px-5 py-2.5 rounded-full text-center font-medium"
-            onClick={() => setMobileOpen(false)}
-          >
-            School Portal
-          </Link>
-        </nav>
+          </div>
+        </div>
       </div>
     </header>
   );

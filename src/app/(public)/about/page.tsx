@@ -1,52 +1,61 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
 
-export const metadata: Metadata = { title: "About Us" };
+export const metadata: Metadata = {
+  title: "About Us",
+  description: "Learn about the mission and values of Fruitful Vines Schools.",
+};
+
+const VALUES = [
+  {
+    title: "Excellence",
+    body: "We pursue high standards in teaching, learning outcomes, and student conduct.",
+  },
+  {
+    title: "Integrity",
+    body: "We shape students to be principled, accountable, and trustworthy in all settings.",
+  },
+  {
+    title: "Service",
+    body: "We nurture compassionate learners who lead and serve their communities.",
+  },
+];
 
 export default function AboutPage() {
   return (
     <>
-      <div className="bg-navy dark:bg-gray-900 py-16 text-center">
-        <div className="container mx-auto px-4">
-          <h1 className="text-4xl md:text-5xl font-display font-bold text-white mb-4">About Us</h1>
-          <p className="text-gray-300 max-w-2xl mx-auto text-lg">
-            Over 15 years of nurturing excellence in education.
-          </p>
-        </div>
-      </div>
-
-      <section className="container mx-auto px-4 py-16 max-w-4xl">
-        <div className="grid md:grid-cols-2 gap-12 items-center mb-16">
-          <div>
-            <h2 className="text-3xl font-display font-bold text-navy dark:text-white mb-4">
-              Our Mission
-            </h2>
-            <div className="h-1 w-16 bg-secondary rounded-full mb-6" />
-            <p className="text-gray-600 dark:text-gray-400 leading-relaxed mb-4">
-              Fruitful Vines Schools is committed to providing holistic, value-based education
-              that develops the full potential of every child — spiritually, academically,
-              and socially.
+      <section className="section-shell py-16">
+        <div className="grid gap-7 lg:grid-cols-[1.2fr_1fr]">
+          <div className="rounded-3xl bg-white p-8 shadow-lg md:p-10">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">About Fruitful Vines</p>
+            <h1 className="mt-2 font-display text-4xl font-extrabold text-navy">Growing Minds, Shaping Character</h1>
+            <p className="mt-5 text-sm leading-relaxed text-muted-light">
+              Fruitful Vines Schools provides holistic education that combines faith, strong academics,
+              leadership development, and practical life skills. We are committed to helping every child
+              discover purpose and graduate with confidence.
             </p>
-            <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-              From our humble beginnings, we have grown into a trusted institution serving
-              families across Ibadan, Nigeria.
+            <p className="mt-4 text-sm leading-relaxed text-muted-light">
+              Our leadership team and teachers work closely with parents to build a strong learning culture
+              centered on discipline, curiosity, and measurable growth.
             </p>
+            <Link href="/about/our-team" className="brand-btn-primary mt-7">
+              Meet Our Team
+            </Link>
           </div>
-          <div className="bg-primary/5 dark:bg-primary/10 rounded-2xl p-8 text-center border border-primary/20">
-            <div className="text-5xl font-display font-bold text-primary mb-2">15+</div>
-            <div className="text-navy dark:text-white font-semibold">Years of Excellence</div>
+          <div className="relative min-h-[320px] overflow-hidden rounded-3xl shadow-lg">
+            <Image src="/assets/images/gallery/g-45.png" alt="Fruitful Vines students" fill className="object-cover" />
           </div>
         </div>
+      </section>
 
-        <div className="grid md:grid-cols-3 gap-6">
-          {[
-            { title: "Vision", body: "To be the foremost institution producing well-rounded leaders in Nigeria and beyond." },
-            { title: "Core Values", body: "Integrity, Excellence, Discipline, Innovation, and Community." },
-            { title: "Approach", body: "Child-centered learning with a blend of Nigerian culture and global best practices." },
-          ].map((card) => (
-            <div key={card.title} className="bg-white dark:bg-surface-dark rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-gray-700">
-              <h3 className="font-bold text-navy dark:text-white mb-3">{card.title}</h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400">{card.body}</p>
-            </div>
+      <section className="section-shell pb-16">
+        <div className="grid gap-4 md:grid-cols-3">
+          {VALUES.map((value) => (
+            <article key={value.title} className="rounded-2xl bg-white p-6 shadow-lg">
+              <h2 className="font-display text-2xl font-bold text-navy">{value.title}</h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted-light">{value.body}</p>
+            </article>
           ))}
         </div>
       </section>

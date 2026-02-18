@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,300;400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap");
 @import url("https://fonts.googleapis.com/icon?family=Material+Icons+Outlined");
 
@@ -7,9 +7,9 @@
 @tailwind utilities;
 
 :root {
-  --primary: #7b1f69;
-  --secondary: #d4af37;
-  --navy: #0a2540;
+  --primary: #5b2b7e;
+  --secondary: #d7a928;
+  --navy: #0b1f3a;
 }
 
 html {
@@ -17,20 +17,57 @@ html {
 }
 
 body {
-  font-family: "Inter", sans-serif;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(215, 169, 40, 0.12), transparent 38%),
+    radial-gradient(circle at 0% 100%, rgba(91, 43, 126, 0.1), transparent 34%),
+    #f6f8fb;
 }
 
 .font-display {
-  font-family: "Outfit", sans-serif;
+  font-family: "Sora", sans-serif;
+}
+
+@keyframes float-up {
+  0% { opacity: 0; transform: translateY(18px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@layer utilities {
+  .animate-float-up {
+    animation: float-up 700ms ease-out both;
+  }
+}
+
+@layer components {
+  .section-shell {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .glass-card {
+    @apply bg-white/85 backdrop-blur border border-white/80 shadow-lg rounded-2xl;
+  }
+
+  .brand-btn {
+    @apply inline-flex items-center justify-center rounded-full px-6 py-3 font-semibold transition;
+  }
+
+  .brand-btn-primary {
+    @apply brand-btn bg-navy text-white hover:bg-primary;
+  }
+
+  .brand-btn-ghost {
+    @apply brand-btn border border-white/70 text-white hover:bg-white hover:text-navy;
+  }
 }
 
 /* Notion-rendered content styles */
 .notion-content h1 {
-  @apply text-3xl font-bold text-navy dark:text-white mt-8 mb-4;
+  @apply text-3xl font-bold text-navy mt-8 mb-4;
 }
 
 .notion-content h2 {
-  @apply text-2xl font-semibold text-navy dark:text-white mt-6 mb-3;
+  @apply text-2xl font-semibold text-navy mt-6 mb-3;
 }
 
 .notion-content h3 {
@@ -38,23 +75,23 @@ body {
 }
 
 .notion-content p {
-  @apply text-gray-700 dark:text-gray-300 leading-relaxed mb-4;
+  @apply text-gray-700 leading-relaxed mb-4;
 }
 
 .notion-content ul {
-  @apply list-disc pl-6 mb-4 space-y-1 text-gray-700 dark:text-gray-300;
+  @apply list-disc pl-6 mb-4 space-y-1 text-gray-700;
 }
 
 .notion-content ol {
-  @apply list-decimal pl-6 mb-4 space-y-1 text-gray-700 dark:text-gray-300;
+  @apply list-decimal pl-6 mb-4 space-y-1 text-gray-700;
 }
 
 .notion-content blockquote {
-  @apply border-l-4 border-primary pl-4 italic text-gray-600 dark:text-gray-400 my-4;
+  @apply border-l-4 border-primary pl-4 italic text-gray-600 my-4;
 }
 
 .notion-content code {
-  @apply bg-gray-100 dark:bg-gray-800 rounded px-1 py-0.5 font-mono text-sm;
+  @apply bg-gray-100 rounded px-1 py-0.5 font-mono text-sm;
 }
 
 .notion-content pre {

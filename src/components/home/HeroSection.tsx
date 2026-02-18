@@ -2,53 +2,62 @@ import Link from "next/link";
 import Image from "next/image";
 
 export default function HeroSection() {
-    return (
-        <header className="relative h-[600px] flex items-center justify-center text-white overflow-hidden">
-            {/* Background image + overlay */}
-            <div className="absolute inset-0 z-0">
-                <Image
-                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuBDcoSlcApAbSSsXCqueqKXm-olUD4hoVkSnbpfCAfzxGkqk_TaycRDmb5KRAWdvcDlTVrvNRi3LW1_y1Sq8o5GtVPmvxtLRaVnF0kWlcad4-CWwI1v1aSmx8AqlXRB80L7qKwnY16O5gwELf_hgIk2lOA2MjeKnWMLHfVCNih11G31sBKDXXop5dgNjPrZg2qJ-UGS2CW8GBVg6fs2ZlautXPHztvw5HrwHsWfo9n8GQgVoioXIJTlU9vRIZKU76WAP7yEev3w4yu6"
-                    alt="School Building"
-                    fill
-                    className="object-cover"
-                    priority
-                    unoptimized
-                />
-                <div className="absolute inset-0" style={{ background: "linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.4))" }} />
-            </div>
+  return (
+    <header className="relative overflow-hidden pb-20 pt-16 text-white md:pb-28 md:pt-24">
+      <div className="absolute inset-0 -z-20 bg-gradient-to-br from-navy via-[#1b365f] to-primary" />
+      <div className="absolute inset-0 -z-10 opacity-25">
+        <Image
+          src="/assets/images/gallery/g-48.png"
+          alt="Fruitful Vines students"
+          fill
+          className="object-cover"
+          priority
+        />
+      </div>
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#071226]/85 via-[#071226]/45 to-transparent" />
 
-            {/* Content */}
-            <div className="relative z-10 text-center px-4 max-w-4xl mx-auto">
-                <h1
-                    className="font-display font-bold text-4xl md:text-6xl mb-6 leading-tight"
-                    style={{ textShadow: "2px 2px 4px rgba(0,0,0,0.5)" }}
-                >
-                    Welcome to <br />
-                    <span className="text-secondary">Fruitful Vines School</span>
-                </h1>
-                <p className="text-lg md:text-xl mb-8 max-w-2xl mx-auto font-light text-text-dark/90">
-                    A citadel of learning that provides world-class and all-round education with emphasis on
-                    academic and moral excellence. Raising great positive change agents.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                    <Link
-                        href="/admissions"
-                        className="bg-primary hover:bg-purple-700 text-white px-8 py-3.5 rounded-full font-bold text-lg transition shadow-lg flex items-center justify-center gap-2"
-                    >
-                        <span>Apply Now</span>
-                        <span className="material-icons-outlined text-sm">arrow_forward</span>
-                    </Link>
-                    <Link
-                        href="/portal/login"
-                        className="bg-transparent border-2 border-white hover:bg-white hover:text-primary text-white px-8 py-3.5 rounded-full font-bold text-lg transition shadow-lg backdrop-blur-sm"
-                    >
-                        Portal Login
-                    </Link>
-                </div>
-            </div>
+      <div className="section-shell grid items-end gap-10 lg:grid-cols-[1.3fr_1fr]">
+        <div className="animate-float-up">
+          <p className="mb-4 inline-flex rounded-full border border-white/35 px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-white/90">
+            Raising positive change agents
+          </p>
+          <h1 className="font-display text-4xl font-extrabold leading-tight md:text-6xl">
+            A Future-Ready School For
+            <span className="block text-secondary">Crèche To College</span>
+          </h1>
+          <p className="mt-6 max-w-2xl text-base text-white/85 md:text-lg">
+            Fruitful Vines Schools combines academic excellence, Christian values,
+            and modern facilities to help every child grow intellectually, socially, and spiritually.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/admissions" className="brand-btn-primary bg-secondary text-navy hover:bg-white">
+              Start Admission
+            </Link>
+            <Link href="/portal/login" className="brand-btn-ghost">
+              Portal Login
+            </Link>
+          </div>
+        </div>
 
-            {/* Bottom fade */}
-            <div className="absolute bottom-0 left-0 w-full h-16 bg-gradient-to-t from-background-light dark:from-background-dark to-transparent z-10" />
-        </header>
-    );
+        <div className="glass-card animate-float-up p-5 [animation-delay:180ms]">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-light">2026 Admission Window</p>
+          <h2 className="mt-3 font-display text-2xl font-bold text-navy">Secure a Place Early</h2>
+          <p className="mt-3 text-sm leading-relaxed text-muted-light">
+            Applications are open for all levels. Book a campus visit and speak directly
+            with our admissions team.
+          </p>
+          <div className="mt-5 grid grid-cols-2 gap-3 text-center">
+            <div className="rounded-xl bg-background-light p-4">
+              <p className="font-display text-2xl font-bold text-primary">4</p>
+              <p className="text-xs font-medium text-muted-light">Campuses</p>
+            </div>
+            <div className="rounded-xl bg-background-light p-4">
+              <p className="font-display text-2xl font-bold text-primary">15+</p>
+              <p className="text-xs font-medium text-muted-light">Years</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
 }

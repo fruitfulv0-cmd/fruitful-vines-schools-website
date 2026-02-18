@@ -1,79 +1,81 @@
+import Image from "next/image";
 import Link from "next/link";
 import { MapPin, Phone, Mail } from "lucide-react";
 
+const QUICK_LINKS = [
+  { href: "/about", label: "About" },
+  { href: "/schools", label: "Our Schools" },
+  { href: "/facilities", label: "Facilities" },
+  { href: "/admissions", label: "Admissions" },
+  { href: "/blog", label: "Blog" },
+  { href: "/contact", label: "Contact" },
+];
+
 export default function SiteFooter() {
   return (
-    <footer className="bg-navy dark:bg-gray-900 text-white">
-      <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-          {/* Brand */}
+    <footer className="mt-16 bg-navy text-white">
+      <div className="section-shell py-14">
+        <div className="grid gap-10 md:grid-cols-3">
           <div>
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-9 h-9 bg-primary rounded-full flex items-center justify-center text-white font-bold text-lg">
-                F
+            <div className="mb-4 flex items-center gap-3">
+              <div className="relative h-12 w-12 overflow-hidden rounded-full border border-white/30 bg-white">
+                <Image
+                  src="/assets/logos/Fruitful-Logo-2-300x240.png"
+                  alt="Fruitful Vines logo"
+                  fill
+                  className="object-contain p-1"
+                />
               </div>
-              <span className="text-lg font-bold">Fruitful Vines Schools</span>
+              <div>
+                <p className="font-display text-lg font-bold">Fruitful Vines Schools</p>
+                <p className="text-xs uppercase tracking-[0.15em] text-gray-300">Crèche to College</p>
+              </div>
             </div>
-            <p className="text-gray-400 text-sm leading-relaxed">
-              Nurturing excellence from Crèche to College in Ibadan, Nigeria. We
-              are committed to holistic education and character development.
+            <p className="max-w-sm text-sm leading-relaxed text-gray-300">
+              A faith-driven learning community in Ibadan focused on academic excellence,
+              character formation, and future-ready students.
             </p>
           </div>
 
-          {/* Quick links */}
           <div>
-            <h4 className="font-semibold text-secondary mb-4 uppercase text-xs tracking-wider">
-              Quick Links
-            </h4>
-            <ul className="space-y-2 text-sm">
-              {[
-                { href: "/about", label: "About Us" },
-                { href: "/schools", label: "Our Schools" },
-                { href: "/admissions", label: "Admissions" },
-                { href: "/blog", label: "Blog & News" },
-                { href: "/contact", label: "Contact" },
-                { href: "/portal", label: "Student Portal" },
-              ].map((l) => (
-                <li key={l.href}>
-                  <Link
-                    href={l.href}
-                    className="text-gray-400 hover:text-secondary transition-colors"
-                  >
-                    {l.label}
+            <h4 className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-secondary">Navigate</h4>
+            <ul className="space-y-2">
+              {QUICK_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="text-sm text-gray-300 transition hover:text-white">
+                    {link.label}
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link href="/portal/login" className="text-sm text-gray-300 transition hover:text-white">
+                  Student Portal
+                </Link>
+              </li>
             </ul>
           </div>
 
-          {/* Contact */}
           <div>
-            <h4 className="font-semibold text-secondary mb-4 uppercase text-xs tracking-wider">
-              Contact Us
-            </h4>
-            <ul className="space-y-3 text-sm text-gray-400">
-              <li className="flex items-start gap-2">
-                <MapPin size={16} className="mt-0.5 text-primary flex-shrink-0" />
-                <span>
-                  Elewuro Area, Off Akobo-Olorunda Road,
-                  <br />
-                  Ibadan, Oyo State.
-                </span>
-              </li>
-              <li className="flex items-center gap-2">
-                <Phone size={16} className="text-primary flex-shrink-0" />
-                <span>(+234) 706 044 9278 | 0816 203 1717</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <Mail size={16} className="text-primary flex-shrink-0" />
-                <span>info@fruitfulvines.com</span>
-              </li>
-            </ul>
+            <h4 className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-secondary">Contact</h4>
+            <div className="space-y-4 text-sm text-gray-300">
+              <p className="flex items-start gap-2">
+                <MapPin size={16} className="mt-0.5 text-secondary" />
+                Elewuro Area, Off Akobo-Olorunda Road, Ibadan, Oyo State.
+              </p>
+              <p className="flex items-start gap-2">
+                <Phone size={16} className="mt-0.5 text-secondary" />
+                (+234) 706 044 9278, 0816 203 1717
+              </p>
+              <p className="flex items-start gap-2">
+                <Mail size={16} className="mt-0.5 text-secondary" />
+                info@fruitfulvines.com
+              </p>
+            </div>
           </div>
         </div>
 
-        <div className="border-t border-gray-700 mt-10 pt-6 text-center text-sm text-gray-500">
-          <p>© {new Date().getFullYear()} Fruitful Vines Schools. All rights reserved.</p>
+        <div className="mt-10 border-t border-white/15 pt-5 text-center text-xs text-gray-400">
+          © {new Date().getFullYear()} Fruitful Vines Schools. All rights reserved.
         </div>
       </div>
     </footer>
