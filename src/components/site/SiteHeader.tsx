@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import ThemeToggle from "./ThemeToggle";
 
 const ABOUT_DROPDOWN = [
   { href: "/about", label: "About Us" },
@@ -30,7 +31,7 @@ export default function SiteHeader() {
   const isAboutActive = pathname.startsWith("/about");
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/70 bg-white/90 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-primary/15 bg-white/90 backdrop-blur-md dark:border-white/10 dark:bg-slate-950/90">
       <div className="section-shell flex h-20 items-center justify-between">
         <Link href="/" className="flex items-center gap-3">
           <div className="relative h-12 w-12 overflow-hidden rounded-full border border-primary/15 bg-white shadow-sm">
@@ -43,7 +44,7 @@ export default function SiteHeader() {
             />
           </div>
           <div>
-            <p className="font-display text-lg font-bold leading-tight text-navy">Fruitful Vines</p>
+            <p className="font-display text-lg font-bold leading-tight text-navy dark:text-white">Fruitful Vines</p>
             <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-light">Schools</p>
           </div>
         </Link>
@@ -53,7 +54,7 @@ export default function SiteHeader() {
             href="/"
             className={cn(
               "rounded-full px-4 py-2 text-sm font-semibold transition",
-              pathname === "/" ? "bg-navy text-white" : "text-navy hover:bg-navy/10"
+              pathname === "/" ? "bg-navy text-white" : "text-navy hover:bg-navy/10 dark:text-white dark:hover:bg-white/10"
             )}
           >
             Home
@@ -67,7 +68,7 @@ export default function SiteHeader() {
             <button
               className={cn(
                 "inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm font-semibold transition",
-                isAboutActive ? "bg-navy text-white" : "text-navy hover:bg-navy/10"
+                isAboutActive ? "bg-navy text-white" : "text-navy hover:bg-navy/10 dark:text-white dark:hover:bg-white/10"
               )}
               aria-expanded={aboutOpen}
               aria-haspopup="true"
@@ -78,7 +79,7 @@ export default function SiteHeader() {
             <div className="absolute left-0 top-full w-44 pt-1">
               <div
                 className={cn(
-                  "rounded-xl border border-gray-100 bg-white p-1 shadow-xl transition",
+                  "rounded-xl border border-primary/15 bg-white p-1 shadow-xl transition dark:border-white/10 dark:bg-slate-900",
                   aboutOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
                 )}
               >
@@ -88,7 +89,7 @@ export default function SiteHeader() {
                     href={item.href}
                     className={cn(
                       "block rounded-lg px-3 py-2 text-sm font-medium transition",
-                      pathname === item.href ? "bg-navy text-white" : "text-navy hover:bg-navy/5"
+                      pathname === item.href ? "bg-navy text-white" : "text-navy hover:bg-navy/5 dark:text-white dark:hover:bg-white/10"
                     )}
                   >
                     {item.label}
@@ -104,13 +105,17 @@ export default function SiteHeader() {
               href={link.href}
               className={cn(
                 "rounded-full px-4 py-2 text-sm font-semibold transition",
-                pathname === link.href ? "bg-navy text-white" : "text-navy hover:bg-navy/10"
+                pathname === link.href ? "bg-navy text-white" : "text-navy hover:bg-navy/10 dark:text-white dark:hover:bg-white/10"
               )}
             >
               {link.label}
             </Link>
           ))}
         </nav>
+
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+        </div>
 
         <div className="hidden md:block">
           <Link href="/portal/login" className="brand-btn-primary px-5 py-2.5 text-sm">
@@ -119,7 +124,7 @@ export default function SiteHeader() {
         </div>
 
         <button
-          className="rounded-lg border border-navy/15 p-2 text-navy md:hidden"
+          className="rounded-lg border border-navy/15 p-2 text-navy dark:border-white/20 dark:text-white md:hidden"
           onClick={() => setMobileOpen((v) => !v)}
           aria-label="Toggle menu"
         >
@@ -128,13 +133,13 @@ export default function SiteHeader() {
       </div>
 
       <div className={cn("overflow-hidden transition-all md:hidden", mobileOpen ? "max-h-[36rem]" : "max-h-0")}>
-        <div className="section-shell border-t border-gray-100 py-4">
+        <div className="section-shell border-t border-gray-100 py-4 dark:border-white/10">
           <div className="flex flex-col gap-1">
-            <Link href="/" className="rounded-lg px-3 py-2 font-medium text-navy" onClick={() => setMobileOpen(false)}>
+            <Link href="/" className="rounded-lg px-3 py-2 font-medium text-navy dark:text-white" onClick={() => setMobileOpen(false)}>
               Home
             </Link>
             <button
-              className="flex items-center justify-between rounded-lg px-3 py-2 font-medium text-navy"
+              className="flex items-center justify-between rounded-lg px-3 py-2 font-medium text-navy dark:text-white"
               onClick={() => setMobileAboutOpen((v) => !v)}
             >
               About
@@ -145,7 +150,7 @@ export default function SiteHeader() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="block py-1.5 text-sm text-muted-light"
+                  className="block py-1.5 text-sm text-muted-light dark:text-gray-300"
                   onClick={() => setMobileOpen(false)}
                 >
                   {item.label}
@@ -156,7 +161,7 @@ export default function SiteHeader() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="rounded-lg px-3 py-2 font-medium text-navy"
+                className="rounded-lg px-3 py-2 font-medium text-navy dark:text-white"
                 onClick={() => setMobileOpen(false)}
               >
                 {link.label}

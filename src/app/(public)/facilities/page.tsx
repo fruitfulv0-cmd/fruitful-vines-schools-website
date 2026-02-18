@@ -21,10 +21,10 @@ export default function FacilitiesPage() {
   return (
     <>
       <section className="section-shell py-16">
-        <div className="rounded-3xl bg-white p-8 shadow-lg md:p-10">
+        <div className="rounded-3xl bg-white p-8 shadow-lg md:p-10 dark:bg-slate-900">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Campus Experience</p>
-          <h1 className="mt-2 font-display text-4xl font-extrabold text-navy">Facilities & Gallery</h1>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-light">
+          <h1 className="mt-2 font-display text-4xl font-extrabold text-navy dark:text-white">Facilities & Gallery</h1>
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-light dark:text-gray-300">
             From classrooms and labs to collaborative spaces and play areas, our environment is
             designed for focused learning and healthy development.
           </p>

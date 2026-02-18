@@ -26,12 +26,12 @@ export default function ContactStrip() {
           {CONTACT_ITEMS.map((item) => {
             const Icon = item.icon;
             return (
-              <article key={item.title} className="rounded-2xl bg-white p-6 shadow-lg">
-                <div className="mb-4 inline-flex rounded-xl bg-navy/10 p-2.5 text-navy">
+              <article key={item.title} className="rounded-2xl bg-white p-6 shadow-lg dark:bg-slate-900">
+                <div className="mb-4 inline-flex rounded-xl bg-navy/10 p-2.5 text-navy dark:bg-white/10 dark:text-white">
                   <Icon size={18} />
                 </div>
-                <h3 className="font-display text-xl font-bold text-navy">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-light">{item.text}</p>
+                <h3 className="font-display text-xl font-bold text-navy dark:text-white">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-light dark:text-gray-300">{item.text}</p>
               </article>
             );
           })}

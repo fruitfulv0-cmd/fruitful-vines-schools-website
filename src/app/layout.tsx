@@ -17,7 +17,14 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark font-sans antialiased transition-colors duration-300">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('theme');var d=t==='dark';document.documentElement.classList.toggle('dark',d);}catch(e){document.documentElement.classList.remove('dark');}})();`,
+          }}
+        />
+      </head>
+      <body className="bg-background-light text-text-light font-sans antialiased transition-colors duration-300 dark:bg-background-dark dark:text-text-dark">
         {children}
       </body>
     </html>

@@ -13,12 +13,12 @@ const QUICK_LINKS = [
 
 export default function SiteFooter() {
   return (
-    <footer className="mt-16 bg-navy text-white">
+    <footer className="mt-16 border-t border-navy/10 bg-white text-navy dark:border-white/10 dark:bg-navy dark:text-white">
       <div className="section-shell py-14">
         <div className="grid gap-10 md:grid-cols-3">
           <div>
             <div className="mb-4 flex items-center gap-3">
-              <div className="relative h-12 w-12 overflow-hidden rounded-full border border-white/30 bg-white">
+              <div className="relative h-12 w-12 overflow-hidden rounded-full border border-navy/20 bg-white dark:border-white/30">
                 <Image
                   src="/assets/logos/Fruitful-Logo-2-300x240.png"
                   alt="Fruitful Vines logo"
@@ -28,27 +28,27 @@ export default function SiteFooter() {
               </div>
               <div>
                 <p className="font-display text-lg font-bold">Fruitful Vines Schools</p>
-                <p className="text-xs uppercase tracking-[0.15em] text-gray-300">Crèche to College</p>
+                <p className="text-xs uppercase tracking-[0.15em] text-muted-light dark:text-gray-300">Crèche to College</p>
               </div>
             </div>
-            <p className="max-w-sm text-sm leading-relaxed text-gray-300">
+            <p className="max-w-sm text-sm leading-relaxed text-muted-light dark:text-gray-300">
               A faith-driven learning community in Ibadan focused on academic excellence,
               character formation, and future-ready students.
             </p>
           </div>
 
           <div>
-            <h4 className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-secondary">Navigate</h4>
+            <h4 className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-primary dark:text-secondary">Navigate</h4>
             <ul className="space-y-2">
               {QUICK_LINKS.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="text-sm text-gray-300 transition hover:text-white">
+                  <Link href={link.href} className="text-sm text-muted-light transition hover:text-navy dark:text-gray-300 dark:hover:text-white">
                     {link.label}
                   </Link>
                 </li>
               ))}
               <li>
-                <Link href="/portal/login" className="text-sm text-gray-300 transition hover:text-white">
+                <Link href="/portal/login" className="text-sm text-muted-light transition hover:text-navy dark:text-gray-300 dark:hover:text-white">
                   Student Portal
                 </Link>
               </li>
@@ -56,25 +56,25 @@ export default function SiteFooter() {
           </div>
 
           <div>
-            <h4 className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-secondary">Contact</h4>
-            <div className="space-y-4 text-sm text-gray-300">
+            <h4 className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-primary dark:text-secondary">Contact</h4>
+            <div className="space-y-4 text-sm text-muted-light dark:text-gray-300">
               <p className="flex items-start gap-2">
-                <MapPin size={16} className="mt-0.5 text-secondary" />
+                <MapPin size={16} className="mt-0.5 text-primary dark:text-secondary" />
                 Elewuro Area, Off Akobo-Olorunda Road, Ibadan, Oyo State.
               </p>
               <p className="flex items-start gap-2">
-                <Phone size={16} className="mt-0.5 text-secondary" />
+                <Phone size={16} className="mt-0.5 text-primary dark:text-secondary" />
                 (+234) 706 044 9278, 0816 203 1717
               </p>
               <p className="flex items-start gap-2">
-                <Mail size={16} className="mt-0.5 text-secondary" />
+                <Mail size={16} className="mt-0.5 text-primary dark:text-secondary" />
                 info@fruitfulvines.com
               </p>
             </div>
           </div>
         </div>
 
-        <div className="mt-10 border-t border-white/15 pt-5 text-center text-xs text-gray-400">
+        <div className="mt-10 border-t border-navy/10 pt-5 text-center text-xs text-muted-light dark:border-white/15 dark:text-gray-400">
           © {new Date().getFullYear()} Fruitful Vines Schools. All rights reserved.
         </div>
       </div>

@@ -10,6 +10,15 @@
   --primary: #5b2b7e;
   --secondary: #d7a928;
   --navy: #0b1f3a;
+  --bg-grad-1: radial-gradient(circle at 100% 0%, rgba(91, 43, 126, 0.08), transparent 46%);
+  --bg-grad-2: radial-gradient(circle at 0% 100%, rgba(124, 58, 237, 0.06), transparent 42%);
+  --bg-base: #ffffff;
+}
+
+.dark {
+  --bg-grad-1: radial-gradient(circle at 100% 0%, rgba(91, 43, 126, 0.3), transparent 44%);
+  --bg-grad-2: radial-gradient(circle at 0% 100%, rgba(147, 51, 234, 0.2), transparent 38%);
+  --bg-base: #020617;
 }
 
 html {
@@ -18,10 +27,8 @@ html {
 
 body {
   font-family: "Plus Jakarta Sans", sans-serif;
-  background:
-    radial-gradient(circle at 100% 0%, rgba(215, 169, 40, 0.12), transparent 38%),
-    radial-gradient(circle at 0% 100%, rgba(91, 43, 126, 0.1), transparent 34%),
-    #f6f8fb;
+  background-image: var(--bg-grad-1), var(--bg-grad-2);
+  background-color: var(--bg-base);
 }
 
 .font-display {

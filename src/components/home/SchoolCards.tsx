@@ -34,7 +34,7 @@ export default function SchoolCards() {
         {CARDS.map((card, index) => (
           <article
             key={card.name}
-            className="group relative overflow-hidden rounded-2xl border border-white/80 bg-white shadow-lg transition hover:-translate-y-1.5"
+            className="group relative overflow-hidden rounded-2xl bg-white shadow-lg transition hover:-translate-y-1.5 dark:border-white/10 dark:bg-slate-900"
             style={{ animationDelay: `${100 + index * 80}ms` }}
           >
             <div className="relative h-44">
@@ -42,7 +42,7 @@ export default function SchoolCards() {
               <div className={`absolute inset-0 bg-gradient-to-t ${card.tone}`} />
               <h3 className="absolute bottom-4 left-4 font-display text-2xl font-bold text-white">{card.name}</h3>
             </div>
-            <p className="p-5 text-sm leading-relaxed text-muted-light">{card.desc}</p>
+            <p className="p-5 text-sm leading-relaxed text-muted-light dark:text-gray-300">{card.desc}</p>
           </article>
         ))}
       </div>
