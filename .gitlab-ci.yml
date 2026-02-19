@@ -1,0 +1,30 @@
+stages:
+  - build
+  - deploy
+
+variables:
+  IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+
+build:
+  stage: build
+  tags: [self-hosted]
+  script:
+    - docker build -f docker/web.Dockerfile -t $IMAGE_TAG .
+    - docker tag $IMAGE_TAG $CI_REGISTRY_IMAGE:latest
+    - docker push $IMAGE_TAG
+    - docker push $CI_REGISTRY_IMAGE:latest
+  only:
+    - main
+
+deploy:
+  stage: deploy
+  tags: [self-hosted]
+  environment: production
+  script:
+    - cd /srv/fruitful-vines
+    - git pull origin main
+    - docker compose up -d --build
+    - docker compose exec -T web bun run db:migrate
+    - docker compose exec -T web bun run db:seed
+  only:
+    - main
