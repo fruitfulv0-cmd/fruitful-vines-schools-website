@@ -1,0 +1,306 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  admin
+  teacher
+  student
+  parent
+}
+
+enum UploadMethod {
+  MANUAL
+  CSV
+}
+
+enum AnnouncementAudience {
+  ALL
+  TEACHERS
+  STUDENTS
+  PARENTS
+}
+
+model User {
+  id            String   @id @default(uuid()) @db.Uuid
+  email         String   @unique
+  passwordHash  String   @map("password_hash")
+  role          Role     @default(student)
+  firstName     String   @map("first_name")
+  lastName      String   @map("last_name")
+  phone         String?
+  isActive      Boolean  @default(true) @map("is_active")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  studentProfile StudentProfile?
+  teacherProfile TeacherProfile?
+  parentProfile  ParentProfile?
+
+  accounts      Account[]
+  sessions      Session[]
+  auditLogs     AuditLog[]           @relation("AuditActor")
+  resultUploads ResultBatchUpload[]
+  announcements Announcement[]       @relation("AnnouncementAuthor")
+
+  @@map("users")
+}
+
+model StudentProfile {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String   @unique @map("user_id") @db.Uuid
+  fullName         String   @map("full_name")
+  admissionNumber  String   @unique @map("admission_number")
+  classId          String?  @map("class_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  classRoom       Classroom?     @relation(fields: [classId], references: [id], onDelete: SetNull)
+  parentLinks     ParentStudentLink[]
+  results         Result[]
+
+  @@map("student_profiles")
+}
+
+model TeacherProfile {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @unique @map("user_id") @db.Uuid
+  fullName    String   @map("full_name")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user        User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assignments TeacherClassAssignment[]
+
+  @@map("teacher_profiles")
+}
+
+model ParentProfile {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @unique @map("user_id") @db.Uuid
+  fullName    String   @map("full_name")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user        User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  children    ParentStudentLink[]
+
+  @@map("parent_profiles")
+}
+
+model ParentStudentLink {
+  id               String @id @default(uuid()) @db.Uuid
+  parentProfileId  String @map("parent_profile_id") @db.Uuid
+  studentProfileId String @map("student_profile_id") @db.Uuid
+
+  parentProfile  ParentProfile  @relation(fields: [parentProfileId], references: [id], onDelete: Cascade)
+  studentProfile StudentProfile @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([parentProfileId, studentProfileId])
+  @@map("parent_student_links")
+}
+
+model AcademicSession {
+  id         String   @id @default(uuid()) @db.Uuid
+  name       String   @unique
+  startDate  DateTime @map("start_date") @db.Date
+  endDate    DateTime @map("end_date") @db.Date
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  terms      Term[]
+  results    Result[]
+  uploads    ResultBatchUpload[]
+
+  @@map("academic_sessions")
+}
+
+model Term {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String
+  sessionId   String   @map("session_id") @db.Uuid
+  startDate   DateTime @map("start_date") @db.Date
+  endDate     DateTime @map("end_date") @db.Date
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  session     AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  results     Result[]
+  uploads     ResultBatchUpload[]
+
+  @@unique([name, sessionId])
+  @@map("terms")
+}
+
+model Classroom {
+  id         String   @id @default(uuid()) @db.Uuid
+  name       String   @unique
+  level      String
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  students    StudentProfile[]
+  subjects    Subject[]
+  assignments TeacherClassAssignment[]
+  results     Result[]
+  uploads     ResultBatchUpload[]
+
+  @@map("classes")
+}
+
+model Subject {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  classId   String   @map("class_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  classRoom Classroom @relation(fields: [classId], references: [id], onDelete: Cascade)
+  results   Result[]
+  uploads   ResultBatchUpload[]
+
+  @@unique([name, classId])
+  @@map("subjects")
+}
+
+model TeacherClassAssignment {
+  id               String @id @default(uuid()) @db.Uuid
+  teacherProfileId String @map("teacher_profile_id") @db.Uuid
+  classId          String @map("class_id") @db.Uuid
+
+  teacherProfile TeacherProfile @relation(fields: [teacherProfileId], references: [id], onDelete: Cascade)
+  classRoom      Classroom      @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  @@unique([teacherProfileId, classId])
+  @@map("teacher_class_assignments")
+}
+
+model Result {
+  id               String   @id @default(uuid()) @db.Uuid
+  studentProfileId String   @map("student_profile_id") @db.Uuid
+  subjectId        String   @map("subject_id") @db.Uuid
+  classId          String   @map("class_id") @db.Uuid
+  termId           String   @map("term_id") @db.Uuid
+  sessionId        String   @map("session_id") @db.Uuid
+  score            Decimal  @db.Decimal(5, 2)
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  studentProfile StudentProfile  @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  subject        Subject         @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  classRoom      Classroom       @relation(fields: [classId], references: [id], onDelete: Cascade)
+  term           Term            @relation(fields: [termId], references: [id], onDelete: Cascade)
+  session        AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([studentProfileId, subjectId, classId, termId, sessionId])
+  @@map("results")
+}
+
+model ResultBatchUpload {
+  id               String      @id @default(uuid()) @db.Uuid
+  uploaderUserId   String      @map("uploader_user_id") @db.Uuid
+  classId          String      @map("class_id") @db.Uuid
+  subjectId        String      @map("subject_id") @db.Uuid
+  termId           String      @map("term_id") @db.Uuid
+  sessionId        String      @map("session_id") @db.Uuid
+  method           UploadMethod
+  originalFilename String      @map("original_filename")
+  createdAt        DateTime    @default(now()) @map("created_at")
+
+  uploader User            @relation(fields: [uploaderUserId], references: [id], onDelete: Cascade)
+  classRoom Classroom      @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subject  Subject         @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  term     Term            @relation(fields: [termId], references: [id], onDelete: Cascade)
+  session  AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@map("result_batch_uploads")
+}
+
+model Announcement {
+  id         String                @id @default(uuid()) @db.Uuid
+  title      String
+  body       String
+  audience   AnnouncementAudience? @default(ALL)
+  authorId   String?               @map("author_id") @db.Uuid
+  createdAt  DateTime              @default(now()) @map("created_at")
+
+  author User? @relation("AnnouncementAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@map("announcements")
+}
+
+model AuditLog {
+  id           String   @id @default(uuid()) @db.Uuid
+  actorUserId  String?  @map("actor_user_id") @db.Uuid
+  action       String
+  metadataJson Json?    @map("metadata_json")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  actor User? @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@map("audit_logs")
+}
+
+model BlogPostCache {
+  id           String    @id @default(uuid()) @db.Uuid
+  notionPageId String    @unique @map("notion_page_id")
+  slug         String    @unique
+  title        String
+  excerpt      String?
+  coverUrl     String?   @map("cover_url")
+  tags         String[]
+  author       String?
+  publishedAt  DateTime? @map("published_at")
+  lastSyncedAt DateTime  @default(now()) @map("last_synced_at")
+
+  @@map("blog_post_cache")
+}
+
+model FileRecord {
+  id         String   @id @default(uuid()) @db.Uuid
+  r2Key      String   @unique @map("r2_key")
+  filename   String
+  mimeType   String?  @map("mime_type")
+  uploadedBy String?  @map("uploaded_by") @db.Uuid
+  entityType String?  @map("entity_type")
+  entityId   String?  @map("entity_id") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@map("files")
+}
+
+model Account {
+  userId            String  @map("user_id") @db.Uuid
+  type              String
+  provider          String
+  providerAccountId String  @map("provider_account_id")
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  sessionToken String   @id @map("session_token")
+  userId       String   @map("user_id") @db.Uuid
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@id([identifier, token])
+  @@map("verification_tokens")
+}

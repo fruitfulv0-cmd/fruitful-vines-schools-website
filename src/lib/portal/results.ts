@@ -1,0 +1,105 @@
+import { prisma } from "@/lib/prisma";
+import type { Role } from "@/lib/auth/rbac";
+
+export async function getStudentProfileByUser(userId: string) {
+  return prisma.studentProfile.findUnique({ where: { userId } });
+}
+
+export async function getParentProfileByUser(userId: string) {
+  return prisma.parentProfile.findUnique({ where: { userId } });
+}
+
+export async function canAccessStudentResults(params: {
+  role: Role;
+  userId: string;
+  studentProfileId: string;
+}) {
+  if (params.role === "admin") return true;
+
+  if (params.role === "student") {
+    const student = await prisma.studentProfile.findUnique({ where: { userId: params.userId } });
+    return student?.id === params.studentProfileId;
+  }
+
+  if (params.role === "parent") {
+    const parent = await prisma.parentProfile.findUnique({ where: { userId: params.userId } });
+    if (!parent) return false;
+    const link = await prisma.parentStudentLink.findFirst({
+      where: { parentProfileId: parent.id, studentProfileId: params.studentProfileId },
+    });
+    return !!link;
+  }
+
+  return false;
+}
+
+export function summarizeScores(scores: number[]) {
+  if (scores.length === 0) return { total: 0, average: 0 };
+  const total = scores.reduce((sum, n) => sum + n, 0);
+  return { total, average: total / scores.length };
+}
+
+export async function getAccessibleStudentIdsForUser(role: Role, userId: string): Promise<string[]> {
+  if (role === "admin") {
+    const students = await prisma.studentProfile.findMany({ select: { id: true } });
+    return students.map((student) => student.id);
+  }
+
+  if (role === "student") {
+    const student = await prisma.studentProfile.findUnique({
+      where: { userId },
+      select: { id: true },
+    });
+    return student ? [student.id] : [];
+  }
+
+  if (role === "parent") {
+    const parent = await prisma.parentProfile.findUnique({
+      where: { userId },
+      select: { id: true },
+    });
+    if (!parent) return [];
+    const links = await prisma.parentStudentLink.findMany({
+      where: { parentProfileId: parent.id },
+      select: { studentProfileId: true },
+    });
+    return links.map((link) => link.studentProfileId);
+  }
+
+  return [];
+}
+
+export async function getResultsForStudent(params: {
+  studentProfileId: string;
+  sessionId?: string;
+  termId?: string;
+}) {
+  const where: {
+    studentProfileId: string;
+    sessionId?: string;
+    termId?: string;
+  } = { studentProfileId: params.studentProfileId };
+
+  if (params.sessionId) where.sessionId = params.sessionId;
+  if (params.termId) where.termId = params.termId;
+
+  const rows = await prisma.result.findMany({
+    where,
+    include: {
+      subject: true,
+      classRoom: true,
+      term: true,
+      session: true,
+      studentProfile: true,
+    },
+    orderBy: [{ subject: { name: "asc" } }],
+  });
+
+  const scores = rows.map((row) => Number(row.score));
+  const summary = summarizeScores(scores);
+
+  return {
+    rows,
+    summary,
+  };
+}

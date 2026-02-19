@@ -17,7 +17,7 @@ const config: Config = {
         navy: "#0B1F3A",
         "primary-light": "#73439c",
         "primary-darkMode": "#D8B4FE",
-        "background-light": "#F6F8FB",
+        "background-light": "#FFFFFF",
         "background-dark": "#050E1D",
         "surface-light": "#FFFFFF",
         "surface-dark": "#0B1F3A",
