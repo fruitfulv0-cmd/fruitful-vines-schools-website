@@ -1,4 +1,4 @@
-import { query } from "@/lib/db/pool";
+import { prisma } from "@/lib/prisma";
 import { Users, GraduationCap, Briefcase, CreditCard } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -6,19 +6,20 @@ export const metadata: Metadata = { title: "Dashboard" };
 
 async function getStats() {
   try {
-    const [students, teachers, users, payments] = await Promise.all([
-      query<{ count: string }>("SELECT COUNT(*) as count FROM students"),
-      query<{ count: string }>("SELECT COUNT(*) as count FROM teachers"),
-      query<{ count: string }>("SELECT COUNT(*) as count FROM users WHERE is_active = TRUE"),
-      query<{ total: string }>("SELECT COALESCE(SUM(amount_paid),0) as total FROM payments WHERE paid_at >= NOW() - INTERVAL '30 days'"),
+    const [studentCount, teacherCount, userCount] = await Promise.all([
+      prisma.studentProfile.count(),
+      prisma.teacherProfile.count(),
+      prisma.user.count({ where: { isActive: true } }),
     ]);
+
     return {
-      students: Number(students[0]?.count ?? 0),
-      teachers: Number(teachers[0]?.count ?? 0),
-      users: Number(users[0]?.count ?? 0),
-      revenue: Number(payments[0]?.total ?? 0),
+      students: studentCount,
+      teachers: teacherCount,
+      users: userCount,
+      revenue: 0, // Payment model not yet implemented in Schema
     };
-  } catch {
+  } catch (error) {
+    console.error("Failed to fetch admin stats:", error);
     return { students: 0, teachers: 0, users: 0, revenue: 0 };
   }
 }

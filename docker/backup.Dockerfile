@@ -6,4 +6,4 @@ WORKDIR /scripts
 COPY scripts/backup.sh /scripts/backup.sh
 RUN chmod +x /scripts/backup.sh
 
-CMD ["/bin/bash", "-lc", "while true; do /scripts/backup.sh; sleep ${BACKUP_INTERVAL_SECONDS:-86400}; done"]
+CMD ["/bin/bash", "-lc", "/scripts/backup.sh"]

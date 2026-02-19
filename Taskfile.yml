@@ -1,0 +1,57 @@
+version: "3"
+
+tasks:
+  up:dev:
+    desc: Start development stack
+    cmds:
+      - docker compose -f docker-compose.dev.yml up -d
+
+  up:prod:
+    desc: Start production stack
+    cmds:
+      - docker compose -f docker-compose.prod.yml up -d
+
+  stop:dev:
+    desc: Stop development containers (keep volumes/network)
+    cmds:
+      - docker compose -f docker-compose.dev.yml stop
+
+  stop:prod:
+    desc: Stop production containers (keep volumes/network)
+    cmds:
+      - docker compose -f docker-compose.prod.yml stop
+
+  down:dev:
+    desc: Stop and remove development containers/network
+    cmds:
+      - docker compose -f docker-compose.dev.yml down
+
+  down:prod:
+    desc: Stop and remove production containers/network
+    cmds:
+      - docker compose -f docker-compose.prod.yml down
+
+  build:dev:
+    desc: Build development images using docker-compose.dev.yml
+    cmds:
+      - docker compose -f docker-compose.dev.yml build
+
+  build:prod:
+    desc: Build production images using docker-compose.prod.yml
+    cmds:
+      - docker compose -f docker-compose.prod.yml build
+
+  build:dev:no-cache:
+    desc: Build development images without Docker cache
+    cmds:
+      - docker compose -f docker-compose.dev.yml build --no-cache
+
+  build:prod:no-cache:
+    desc: Build production images without Docker cache
+    cmds:
+      - docker compose -f docker-compose.prod.yml build --no-cache
+
+  db:studio:
+    desc: Start Prisma Studio
+    cmds:
+      - DATABASE_URL=postgresql://fvuser:fvpassword@localhost:5432/fruitfulvines?schema=public bunx prisma studio

@@ -1,118 +1,180 @@
-import Link from "next/link";
-import RoleShell from "@/components/portal/RoleShell";
-import ResultTable from "@/components/portal/ResultTable";
-import { requireRole } from "@/lib/auth/rbac";
-import { getResultsForStudent } from "@/lib/portal/results";
+import { auth } from "@/lib/auth/config";
 import { prisma } from "@/lib/prisma";
+import { redirect } from "next/navigation";
+import { FileText, Calendar } from "lucide-react";
 
-interface Props {
-  searchParams: Promise<{
-    sessionId?: string;
-    termId?: string;
-  }>;
-}
+export default async function StudentResultsPage() {
+  const session = await auth();
 
-export default async function StudentResultsPage({ searchParams }: Props) {
-  const session = await requireRole("student");
-  const filters = await searchParams;
-
-  const studentProfile = await prisma.studentProfile.findUnique({
-    where: { userId: session.user.id },
-    include: { classRoom: true },
-  });
-
-  if (!studentProfile) {
-    return (
-      <RoleShell role="student" title="My Results">
-        <p className="text-sm text-muted-light dark:text-gray-300">
-          Your student profile is not configured yet. Contact an administrator.
-        </p>
-      </RoleShell>
-    );
+  if (!session?.user || session.user.role !== "student") {
+    redirect("/portal/login");
   }
 
-  const sessions = await prisma.academicSession.findMany({ orderBy: { startDate: "desc" } });
-  const selectedSessionId = filters.sessionId ?? sessions[0]?.id;
+  // Fetch all results for the student
+  const results = await prisma.result.findMany({
+    where: {
+      studentProfile: {
+        userId: session.user.id,
+      },
+    },
+    include: {
+      subject: true,
+      term: true,
+      session: true,
+    },
+    orderBy: [
+      { session: { startDate: "desc" } },
+      { term: { startDate: "desc" } },
+      { subject: { name: "asc" } },
+    ],
+  });
 
-  const terms = selectedSessionId
-    ? await prisma.term.findMany({
-      where: { sessionId: selectedSessionId },
-      orderBy: { startDate: "asc" },
-    })
-    : [];
-  const selectedTermId = filters.termId ?? terms[0]?.id;
+  // Group results by Session -> Term
+  type GroupedResults = {
+    sessionName: string;
+    terms: {
+      termName: string;
+      results: typeof results;
+    }[];
+  };
 
-  const { rows, summary } =
-    selectedSessionId && selectedTermId
-      ? await getResultsForStudent({
-        studentProfileId: studentProfile.id,
-        sessionId: selectedSessionId,
-        termId: selectedTermId,
-      })
-      : { rows: [], summary: { total: 0, average: 0 } };
+  const grouped: GroupedResults[] = [];
+
+  results.forEach((result) => {
+    let sessionGroup = grouped.find((g) => g.sessionName === result.session.name);
+    if (!sessionGroup) {
+      sessionGroup = { sessionName: result.session.name, terms: [] };
+      grouped.push(sessionGroup);
+    }
+
+    let termGroup = sessionGroup.terms.find((t) => t.termName === result.term.name);
+    if (!termGroup) {
+      termGroup = { termName: result.term.name, results: [] };
+      sessionGroup.terms.push(termGroup);
+    }
+
+    termGroup.results.push(result);
+  });
 
   return (
-    <RoleShell role="student" title="My Results">
-      <form method="GET" className="grid gap-3 rounded-xl border border-gray-200 p-4 dark:border-white/15 sm:grid-cols-3">
-        <select name="sessionId" defaultValue={selectedSessionId} className="rounded border border-gray-300 px-3 py-2 text-sm" required>
-          <option value="">Select session</option>
-          {sessions.map((sessionRow) => (
-            <option key={sessionRow.id} value={sessionRow.id}>
-              {sessionRow.name}
-            </option>
-          ))}
-        </select>
-        <select name="termId" defaultValue={selectedTermId} className="rounded border border-gray-300 px-3 py-2 text-sm" required>
-          <option value="">Select term</option>
-          {terms.map((term) => (
-            <option key={term.id} value={term.id}>
-              {term.name}
-            </option>
-          ))}
-        </select>
-        <button className="brand-btn-primary w-fit">Apply Filter</button>
-      </form>
+    <div className="max-w-4xl mx-auto">
+      <h1 className="text-2xl font-display font-bold text-text-light dark:text-text-dark mb-2">
+        My Results
+      </h1>
+      <p className="text-muted-light dark:text-muted-dark mb-8">
+        Academic performance history
+      </p>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-gray-200 p-4 dark:border-white/15">
-          <p className="text-xs uppercase tracking-[0.18em] text-muted-light dark:text-gray-300">Student</p>
-          <p className="mt-2 font-semibold text-navy dark:text-white">{studentProfile.fullName}</p>
-        </div>
-        <div className="rounded-xl border border-gray-200 p-4 dark:border-white/15">
-          <p className="text-xs uppercase tracking-[0.18em] text-muted-light dark:text-gray-300">Total</p>
-          <p className="mt-2 text-2xl font-bold text-navy dark:text-white">{summary.total.toFixed(2)}</p>
-        </div>
-        <div className="rounded-xl border border-gray-200 p-4 dark:border-white/15">
-          <p className="text-xs uppercase tracking-[0.18em] text-muted-light dark:text-gray-300">Average</p>
-          <p className="mt-2 text-2xl font-bold text-navy dark:text-white">{summary.average.toFixed(2)}</p>
-        </div>
-      </div>
+      <div className="space-y-8">
+        {grouped.map((sessionGroup) => (
+          <div key={sessionGroup.sessionName} className="space-y-6">
+            <h2 className="text-xl font-bold text-gray-400 border-b border-gray-200 dark:border-gray-700 pb-2 flex items-center gap-2">
+              <Calendar size={20} />
+              {sessionGroup.sessionName} Session
+            </h2>
 
-      <div className="mt-6 flex items-center justify-between gap-3">
-        <h2 className="font-display text-lg font-semibold text-navy dark:text-white">Per-Subject Scores</h2>
-        {selectedSessionId && selectedTermId && rows.length > 0 && (
-          <Link
-            href={`/api/results/pdf?studentId=${studentProfile.id}&sessionId=${selectedSessionId}&termId=${selectedTermId}`}
-            className="rounded bg-navy px-3 py-2 text-sm font-semibold text-white"
-          >
-            Download PDF
-          </Link>
+            {sessionGroup.terms.map((termGroup) => {
+              // Calculate average
+              const totalScore = termGroup.results.reduce((acc, r) => acc + Number(r.score), 0);
+              const average = termGroup.results.length > 0 ? (totalScore / termGroup.results.length).toFixed(1) : 0;
+
+              return (
+                <div
+                  key={termGroup.termName}
+                  className="bg-white dark:bg-surface-dark rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden"
+                >
+                  <div className="bg-gray-50 dark:bg-gray-800/50 px-6 py-4 flex justify-between items-center border-b border-gray-100 dark:border-gray-700">
+                    <h3 className="font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                      <FileText size={18} className="text-primary" />
+                      {termGroup.termName}
+                    </h3>
+                    <div className="text-sm">
+                      <span className="text-gray-500 mr-2">Average:</span>
+                      <span className="font-bold text-gray-900 dark:text-white bg-white dark:bg-gray-700 px-2 py-1 rounded-md shadow-sm">
+                        {average}%
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="bg-white dark:bg-surface-dark border-b border-gray-100 dark:border-gray-700">
+                          <th className="text-left py-3 px-6 font-semibold text-gray-500 w-1/2">
+                            Subject
+                          </th>
+                          <th className="text-center py-3 px-6 font-semibold text-gray-500">
+                            Score
+                          </th>
+                          <th className="text-center py-3 px-6 font-semibold text-gray-500">
+                            Grade
+                          </th>
+                          <th className="text-center py-3 px-6 font-semibold text-gray-500">
+                            Remark
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+                        {termGroup.results.map((result) => {
+                          const score = Number(result.score);
+                          let grade = "F";
+                          let remark = "Fail";
+                          // Grading system (Standard WAEC/NECO style often used)
+                          if (score >= 70) { grade = "A"; remark = "Excellent"; }
+                          else if (score >= 60) { grade = "B"; remark = "Very Good"; }
+                          else if (score >= 50) { grade = "C"; remark = "Credit"; }
+                          else if (score >= 45) { grade = "D"; remark = "Pass"; }
+                          else if (score >= 40) { grade = "E"; remark = "Fair"; }
+
+                          return (
+                            <tr
+                              key={result.id}
+                              className="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
+                            >
+                              <td className="py-3 px-6 font-medium text-gray-900 dark:text-white">
+                                {result.subject.name}
+                              </td>
+                              <td className="py-3 px-6 text-center text-gray-900 dark:text-white font-mono">
+                                {score}
+                              </td>
+                              <td className="py-3 px-6 text-center">
+                                <span
+                                  className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${grade === "A"
+                                      ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
+                                      : grade === "F"
+                                        ? "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
+                                        : "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300"
+                                    }`}
+                                >
+                                  {grade}
+                                </span>
+                              </td>
+                              <td className="py-3 px-6 text-center text-gray-500">
+                                {remark}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ))}
+
+        {grouped.length === 0 && (
+          <div className="text-center py-20 bg-gray-50 dark:bg-gray-800/50 rounded-2xl border border-dashed border-gray-300 dark:border-gray-700">
+            <h3 className="text-lg font-medium text-gray-900 dark:text-white">
+              No results found
+            </h3>
+            <p className="text-gray-500 mt-2">
+              Results will appear here once they are uploaded by your teachers.
+            </p>
+          </div>
         )}
       </div>
-
-      {rows.length === 0 ? (
-        <p className="mt-4 text-sm text-muted-light dark:text-gray-300">No results found for the selected session and term.</p>
-      ) : (
-        <div className="mt-4">
-          <ResultTable
-            rows={rows.map((row) => ({
-              id: row.id,
-              subjectName: row.subject.name,
-              score: Number(row.score),
-            }))}
-          />
-        </div>
-      )}
-    </RoleShell>
+    </div>
   );
 }

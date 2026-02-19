@@ -14,7 +14,10 @@ const loginSchema = z.object({
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(prisma) as Adapter,
-  session: { strategy: "jwt" },
+  session: {
+    strategy: "jwt",
+    maxAge: Number(process.env.SESSION_MAX_AGE_SECONDS) || 3600, // 1 hour default
+  },
 
   pages: {
     signIn: "/portal/login",
@@ -37,28 +40,34 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const ip = request?.headers?.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
         const key = `${email.toLowerCase()}:${ip}`;
 
-        if (isLimited(key)) return null;
+        if (await isLimited(key)) return null;
 
-        const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
-        if (!user || !user.isActive) {
-          recordFailure(key);
+        try {
+          const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
+          if (!user || !user.isActive) {
+            await recordFailure(key);
+            return null;
+          }
+
+          const valid = await bcrypt.compare(password, user.passwordHash);
+          if (!valid) {
+            await recordFailure(key);
+            return null;
+          }
+
+          await clearFailures(key);
+
+          return {
+            id: user.id,
+            email: user.email,
+            name: `${user.firstName} ${user.lastName}`,
+            role: user.role,
+          };
+        } catch (error) {
+          console.error("[auth][authorize] database lookup failed", error);
+          await recordFailure(key);
           return null;
         }
-
-        const valid = await bcrypt.compare(password, user.passwordHash);
-        if (!valid) {
-          recordFailure(key);
-          return null;
-        }
-
-        clearFailures(key);
-
-        return {
-          id: user.id,
-          email: user.email,
-          name: `${user.firstName} ${user.lastName}`,
-          role: user.role,
-        };
       },
     }),
   ],

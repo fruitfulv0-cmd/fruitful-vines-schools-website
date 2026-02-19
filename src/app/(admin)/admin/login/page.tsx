@@ -15,16 +15,28 @@ export default function AdminLoginPage() {
     e.preventDefault();
     setError("");
     setLoading(true);
+
     const res = await signIn("credentials", {
       email: form.email,
       password: form.password,
       redirect: false,
     });
-    setLoading(false);
+
     if (res?.ok) {
-      router.push("/admin");
+      // Check role to prevent non-admins from getting stuck in a redirect loop
+      const sessionRes = await fetch("/api/auth/session");
+      const session = await sessionRes.json();
+
+      if (session?.user?.role === "admin") {
+        router.push("/admin");
+        router.refresh();
+      } else {
+        setError("Access denied. You are not an administrator.");
+        setLoading(false);
+      }
     } else {
       setError("Invalid email or password. Please try again.");
+      setLoading(false);
     }
   }
 

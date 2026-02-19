@@ -47,6 +47,26 @@ export default function AdmissionsPage() {
                 ))}
               </ul>
             </div>
+
+            <div className="rounded-3xl bg-navy p-8 text-white shadow-xl dark:bg-slate-800">
+              <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h3 className="font-display text-2xl font-bold">Ready to Join?</h3>
+                  <p className="mt-1 text-sm text-white/70">
+                    Download our application form to begin the process.
+                  </p>
+                </div>
+                <a
+                  href="#"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-secondary px-6 py-3.5 text-sm font-bold text-navy transition hover:bg-secondary/90 shadow-lg"
+                >
+                  <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                  Download Application Form
+                </a>
+              </div>
+            </div>
           </div>
 
           <ContactForm />

@@ -30,6 +30,30 @@ export async function canAccessStudentResults(params: {
     return !!link;
   }
 
+  if (params.role === "teacher") {
+    const teacher = await prisma.teacherProfile.findUnique({
+      where: { userId: params.userId },
+      select: { id: true },
+    });
+    if (!teacher) return false;
+
+    const student = await prisma.studentProfile.findUnique({
+      where: { id: params.studentProfileId },
+      select: { classId: true },
+    });
+    if (!student?.classId) return false;
+
+    const assignment = await prisma.teacherClassAssignment.findFirst({
+      where: {
+        teacherProfileId: teacher.id,
+        classId: student.classId,
+      },
+      select: { id: true },
+    });
+
+    return !!assignment;
+  }
+
   return false;
 }
 

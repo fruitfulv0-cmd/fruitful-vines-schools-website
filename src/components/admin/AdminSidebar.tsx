@@ -6,12 +6,19 @@ import {
   LayoutDashboard,
   Users,
   GraduationCap,
-  Briefcase,
+  Calendar,
+  Settings,
   BookOpen,
-  ClipboardCheck,
-  BarChart3,
+  FileText,
   CreditCard,
+  BarChart3,
+  CalendarRange,
+  TableProperties,
+  Scale,
   Bell,
+  Search,
+  Briefcase,
+  ClipboardCheck,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -25,6 +32,10 @@ const NAV = [
   { href: "/admin/results", label: "Results", icon: BarChart3 },
   { href: "/admin/fees", label: "Fees", icon: CreditCard },
   { href: "/admin/announcements", label: "Announcements", icon: Bell },
+  { href: "/admin/explorer", label: "Data Explorer", icon: Search }, // Added Data Explorer
+  { href: "/admin/sessions", label: "Sessions & Terms", icon: CalendarRange },
+  { href: "/admin/timetable", label: "Timetable", icon: TableProperties },
+  { href: "/admin/grading", label: "Grading System", icon: Scale },
 ];
 
 export default function AdminSidebar() {

@@ -123,13 +123,16 @@ export default function SiteHeader() {
           </Link>
         </div>
 
-        <button
-          className="rounded-lg border border-navy/15 p-2 text-navy dark:border-white/20 dark:text-white md:hidden"
-          onClick={() => setMobileOpen((v) => !v)}
-          aria-label="Toggle menu"
-        >
-          {mobileOpen ? <X size={22} /> : <Menu size={22} />}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle />
+          <button
+            className="rounded-lg border border-navy/15 p-2 text-navy dark:border-white/20 dark:text-white"
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-label="Toggle menu"
+          >
+            {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
       </div>
 
       <div className={cn("overflow-hidden transition-all md:hidden", mobileOpen ? "max-h-[36rem]" : "max-h-0")}>
@@ -174,9 +177,13 @@ export default function SiteHeader() {
             >
               School Portal
             </Link>
+            <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-4 dark:border-white/10">
+              <span className="text-sm font-medium text-navy dark:text-white">Switch Theme</span>
+              <ThemeToggle />
+            </div>
           </div>
         </div>
       </div>
-    </header>
+    </header >
   );
 }

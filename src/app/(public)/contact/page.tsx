@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 const ITEMS = [
   {
     title: "Visit",
-    text: "Elewuro Area, Off Akobo-Olorunda Road, Ibadan.",
+    text: "Elewuro Area, Off Akobo-Olorunda Road, Ibadan, Oyo State.",
     icon: MapPin,
   },
   {

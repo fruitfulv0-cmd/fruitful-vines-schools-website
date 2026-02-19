@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import BlogGrid from "@/components/blog/BlogGrid";
-import { getPublishedPosts } from "@/lib/notion/queries";
+import { listBlogCards } from "@/lib/notion/queries";
 
 export const metadata: Metadata = {
   title: "Blog & News",
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export const revalidate = 900;
 
 export default async function BlogPage() {
-  const posts = await getPublishedPosts().catch(() => []);
+  const posts = await listBlogCards().catch(() => []);
 
   return (
     <>

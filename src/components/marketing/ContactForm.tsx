@@ -191,7 +191,7 @@ export default function ContactForm() {
       {/* Map */}
       <div className="h-52 w-full bg-gray-200 dark:bg-gray-700 relative overflow-hidden">
         <iframe
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3956.270923588241!2d3.952675314775791!3d7.435246994632731!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1039ed6780000001%3A0x6b6a6c6f6f6f6f6f!2sIbadan%2C%20Nigeria!5e0!3m2!1sen!2sus!4v1620000000000!5m2!1sen!2sus"
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3956.270923588241!2d3.952675314775791!3d7.435246994632731!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1039ed458eb5b56f%3A0x6bba6617c0a91176!2sElewura%2C%20Ibadan%2C%20Nigeria!5e0!3m2!1sen!2sus!4v1710000000000!5m2!1sen!2sus"
           width="100%"
           height="100%"
           style={{ border: 0, filter: "grayscale(80%) opacity(0.85)" }}
@@ -200,7 +200,7 @@ export default function ContactForm() {
         />
         <div className="absolute bottom-4 right-4">
           <a
-            href="https://maps.google.com/?q=Elewuro+Ibadan+Nigeria"
+            href="https://maps.google.com/?q=Elewuro+Area,+Off+Akobo-Olorunda+Road,+Ibadan,+Oyo+State"
             target="_blank"
             rel="noreferrer"
             className="bg-white text-navy text-xs font-bold px-3 py-2 rounded shadow-md hover:bg-gray-100 flex items-center gap-1"

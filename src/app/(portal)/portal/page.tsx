@@ -9,20 +9,24 @@ export default async function PortalPage() {
 
   const role = session.user.role;
 
+  if (role === "admin") {
+    redirect("/admin");
+  }
+
   const PORTAL_LINKS = [
     ...(["student", "parent"].includes(role)
       ? [
-          { href: "/portal/attendance", label: "My Attendance", icon: ClipboardCheck },
-          { href: "/portal/results", label: "Results", icon: BarChart3 },
-          { href: "/portal/fees", label: "Fee Statement", icon: CreditCard },
-        ]
+        { href: "/portal/attendance", label: "My Attendance", icon: ClipboardCheck },
+        { href: "/portal/results", label: "Results", icon: BarChart3 },
+        { href: "/portal/fees", label: "Fee Statement", icon: CreditCard },
+      ]
       : []),
     ...(role === "teacher"
       ? [
-          { href: "/portal/classes", label: "My Classes", icon: GraduationCap },
-          { href: "/portal/attendance", label: "Take Attendance", icon: ClipboardCheck },
-          { href: "/portal/results", label: "Enter Results", icon: BarChart3 },
-        ]
+        { href: "/portal/classes", label: "My Classes", icon: GraduationCap },
+        { href: "/portal/attendance", label: "Take Attendance", icon: ClipboardCheck },
+        { href: "/portal/results", label: "Enter Results", icon: BarChart3 },
+      ]
       : []),
   ];
 

@@ -1,0 +1,103 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: fv_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      # Optional: put PGDATA on a subdir to avoid permission edge cases
+      PGDATA: /var/lib/postgresql/data/pgdata
+    command: >
+      postgres -c shared_buffers=256MB -c work_mem=4MB -c maintenance_work_mem=64MB -c effective_cache_size=768MB -c max_connections=100
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - internal
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+    # Optional soft limits (helpful on small VPS)
+    mem_limit: 700m
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+    container_name: fv_web
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: 3000
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - internal
+      - public
+    expose:
+      - "3000"
+    healthcheck:
+      test: [ "CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/api/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\"" ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    mem_limit: 900m
+
+  proxy:
+    image: caddy:2-alpine
+    container_name: fv_proxy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+    networks:
+      - public
+      - internal
+    mem_limit: 128m
+
+  # Prefer host cron for backups; if you insist on a container loop, keep it very light.
+  backup:
+    build:
+      context: .
+      dockerfile: docker/backup.Dockerfile
+    container_name: fv_backup
+    restart: "no"
+    env_file: .env
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+      BACKUP_PREFIX: ${BACKUP_PREFIX:-backups}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - internal
+    mem_limit: 128m
+    profiles:
+      - tools
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
+
+
+networks:
+  internal:
+    internal: true
+  public:

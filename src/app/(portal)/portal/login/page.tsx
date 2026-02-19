@@ -3,7 +3,6 @@
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import Link from "next/link";
 import { Mail, Lock, LogIn } from "lucide-react";
 
 export default function PortalLoginPage() {
@@ -16,16 +15,37 @@ export default function PortalLoginPage() {
     e.preventDefault();
     setError("");
     setLoading(true);
-    const res = await signIn("credentials", {
-      email: form.email,
-      password: form.password,
-      redirect: false,
-    });
-    setLoading(false);
-    if (res?.ok) {
-      router.push("/portal");
-    } else {
-      setError("Invalid credentials. Please try again.");
+
+    try {
+      const res = await signIn("credentials", {
+        email: form.email,
+        password: form.password,
+        redirect: false,
+      });
+
+      if (res?.ok) {
+        // Fetch session to determine role for smart redirect
+        const sessionRes = await fetch("/api/auth/session");
+        const session = await sessionRes.json();
+        const role = session?.user?.role;
+
+        if (role === "admin") {
+          router.push("/admin");
+        } else if (role === "teacher") {
+          router.push("/portal/teacher");
+        } else if (role === "student") {
+          router.push("/portal/student");
+        } else {
+          router.push("/portal");
+        }
+        router.refresh();
+      } else {
+        setError("Invalid credentials. Please try again.");
+        setLoading(false);
+      }
+    } catch (err) {
+      setError("An error occurred. Please try again.");
+      setLoading(false);
     }
   }
 
@@ -89,12 +109,6 @@ export default function PortalLoginPage() {
             </button>
           </form>
 
-          <div className="mt-6 text-center text-sm text-muted-light dark:text-muted-dark">
-            Admin?{" "}
-            <Link href="/admin/login" className="text-primary hover:underline">
-              Go to Admin Portal
-            </Link>
-          </div>
         </div>
       </div>
     </div>

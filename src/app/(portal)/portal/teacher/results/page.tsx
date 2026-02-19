@@ -1,6 +1,8 @@
 import { parse } from "csv-parse/sync";
 import { revalidatePath } from "next/cache";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
 import RoleShell from "@/components/portal/RoleShell";
 import { requireRole } from "@/lib/auth/rbac";
 import { prisma } from "@/lib/prisma";
@@ -14,6 +16,25 @@ interface Props {
     termId?: string;
     sessionId?: string;
   }>;
+}
+
+function buildResultsRedirect(params: {
+  classId?: string;
+  subjectId?: string;
+  termId?: string;
+  sessionId?: string;
+  ok?: string;
+  error?: string;
+}) {
+  const next = new URLSearchParams();
+  if (params.classId) next.set("classId", params.classId);
+  if (params.subjectId) next.set("subjectId", params.subjectId);
+  if (params.termId) next.set("termId", params.termId);
+  if (params.sessionId) next.set("sessionId", params.sessionId);
+  if (params.ok) next.set("ok", params.ok);
+  if (params.error) next.set("error", params.error);
+  const query = next.toString();
+  return `/portal/teacher/results${query ? `?${query}` : ""}`;
 }
 
 async function validateTeacherUploadContext(params: {
@@ -62,199 +83,245 @@ async function validateTeacherUploadContext(params: {
 
 async function manualUploadAction(formData: FormData) {
   "use server";
-  const session = await requireRole("teacher");
-
   const parsed = manualResultUploadSchema.safeParse({
     classId: formData.get("classId"),
     subjectId: formData.get("subjectId"),
     termId: formData.get("termId"),
     sessionId: formData.get("sessionId"),
   });
-  if (!parsed.success) throw new Error("Invalid class/subject/session/term selection.");
 
-  const context = await validateTeacherUploadContext({
-    userId: session.user.id,
-    classId: parsed.data.classId,
-    subjectId: parsed.data.subjectId,
-    termId: parsed.data.termId,
-    sessionId: parsed.data.sessionId,
-  });
+  if (!parsed.success) {
+    redirect(buildResultsRedirect({ error: "Invalid class, subject, session or term selection." }));
+  }
 
-  const studentIdSet = new Set(context.students.map((student) => student.id));
-  const prepared: Array<{ studentProfileId: string; score: number }> = [];
+  try {
+    const session = await requireRole("teacher");
 
-  for (const [key, value] of formData.entries()) {
-    if (!key.startsWith("score_")) continue;
+    const context = await validateTeacherUploadContext({
+      userId: session.user.id,
+      classId: parsed.data.classId,
+      subjectId: parsed.data.subjectId,
+      termId: parsed.data.termId,
+      sessionId: parsed.data.sessionId,
+    });
 
-    const studentId = key.replace("score_", "");
-    const raw = String(value ?? "").trim();
-    if (!raw) continue;
+    const studentIdSet = new Set(context.students.map((student) => student.id));
+    const prepared: Array<{ studentProfileId: string; score: number }> = [];
 
-    if (!studentIdSet.has(studentId)) {
-      throw new Error("Invalid student record in submitted sheet.");
+    for (const [key, value] of formData.entries()) {
+      if (!key.startsWith("score_")) continue;
+
+      const studentId = key.replace("score_", "");
+      const raw = String(value ?? "").trim();
+      if (!raw) continue;
+
+      if (!studentIdSet.has(studentId)) {
+        redirect(
+          buildResultsRedirect({
+            ...parsed.data,
+            error: "Submitted sheet includes a student outside the selected class.",
+          })
+        );
+      }
+
+      const score = Number(raw);
+      if (!Number.isFinite(score) || score < 0 || score > 100) {
+        redirect(
+          buildResultsRedirect({
+            ...parsed.data,
+            error: "Scores must be numeric values between 0 and 100.",
+          })
+        );
+      }
+
+      prepared.push({ studentProfileId: studentId, score });
     }
 
-    const score = Number(raw);
-    if (!Number.isFinite(score) || score < 0 || score > 100) {
-      throw new Error("Scores must be numeric values between 0 and 100.");
+    if (prepared.length === 0) {
+      redirect(buildResultsRedirect({ ...parsed.data, error: "No scores were provided." }));
     }
 
-    prepared.push({ studentProfileId: studentId, score });
+    const duplicates = await prisma.result.findMany({
+      where: {
+        studentProfileId: { in: prepared.map((row) => row.studentProfileId) },
+        subjectId: parsed.data.subjectId,
+        classId: parsed.data.classId,
+        termId: parsed.data.termId,
+        sessionId: parsed.data.sessionId,
+      },
+      select: { id: true, studentProfileId: true },
+    });
+
+    if (duplicates.length > 0) {
+      redirect(
+        buildResultsRedirect({
+          ...parsed.data,
+          error: "Duplicate results already exist for one or more students.",
+        })
+      );
+    }
+
+    const batch = await prisma.resultBatchUpload.create({
+      data: {
+        uploaderUserId: session.user.id,
+        classId: parsed.data.classId,
+        subjectId: parsed.data.subjectId,
+        termId: parsed.data.termId,
+        sessionId: parsed.data.sessionId,
+        method: "MANUAL",
+        originalFilename: "manual-entry",
+      },
+    });
+
+    await prisma.result.createMany({
+      data: prepared.map((row) => ({
+        studentProfileId: row.studentProfileId,
+        subjectId: parsed.data.subjectId,
+        classId: parsed.data.classId,
+        termId: parsed.data.termId,
+        sessionId: parsed.data.sessionId,
+        score: row.score,
+      })),
+    });
+
+    await logAudit({
+      actorUserId: session.user.id,
+      action: "UPLOAD_RESULTS_MANUAL",
+      metadataJson: { batchId: batch.id, created: prepared.length },
+    });
+
+    revalidatePath("/portal/teacher/results");
+    redirect(buildResultsRedirect({ ...parsed.data, ok: `Saved ${prepared.length} manual results.` }));
+  } catch (error) {
+    if (isRedirectError(error)) throw error;
+    console.error("[teacher/results] manual upload failed", error);
+    redirect(buildResultsRedirect({ ...parsed.data, error: "Manual upload failed. Please try again." }));
   }
-
-  if (prepared.length === 0) {
-    throw new Error("No scores were provided.");
-  }
-
-  const duplicates = await prisma.result.findMany({
-    where: {
-      studentProfileId: { in: prepared.map((row) => row.studentProfileId) },
-      subjectId: parsed.data.subjectId,
-      classId: parsed.data.classId,
-      termId: parsed.data.termId,
-      sessionId: parsed.data.sessionId,
-    },
-    select: { id: true, studentProfileId: true },
-  });
-
-  if (duplicates.length > 0) {
-    throw new Error("Duplicate result entries detected for one or more students.");
-  }
-
-  const batch = await prisma.resultBatchUpload.create({
-    data: {
-      uploaderUserId: session.user.id,
-      classId: parsed.data.classId,
-      subjectId: parsed.data.subjectId,
-      termId: parsed.data.termId,
-      sessionId: parsed.data.sessionId,
-      method: "MANUAL",
-      originalFilename: "manual-entry",
-    },
-  });
-
-  await prisma.result.createMany({
-    data: prepared.map((row) => ({
-      studentProfileId: row.studentProfileId,
-      subjectId: parsed.data.subjectId,
-      classId: parsed.data.classId,
-      termId: parsed.data.termId,
-      sessionId: parsed.data.sessionId,
-      score: row.score,
-    })),
-  });
-
-  await logAudit({
-    actorUserId: session.user.id,
-    action: "UPLOAD_RESULTS_MANUAL",
-    metadataJson: { batchId: batch.id, created: prepared.length },
-  });
-
-  revalidatePath("/portal/teacher/results");
 }
 
 async function csvUploadAction(formData: FormData) {
   "use server";
-  const session = await requireRole("teacher");
-
   const parsed = manualResultUploadSchema.safeParse({
     classId: formData.get("classId"),
     subjectId: formData.get("subjectId"),
     termId: formData.get("termId"),
     sessionId: formData.get("sessionId"),
   });
-  if (!parsed.success) throw new Error("Invalid class/subject/session/term selection.");
 
-  const file = formData.get("csv");
-  if (!(file instanceof File)) throw new Error("CSV file is required.");
-
-  const context = await validateTeacherUploadContext({
-    userId: session.user.id,
-    classId: parsed.data.classId,
-    subjectId: parsed.data.subjectId,
-    termId: parsed.data.termId,
-    sessionId: parsed.data.sessionId,
-  });
-
-  const byAdmission = new Map(context.students.map((student) => [student.admissionNumber, student]));
-  const text = await file.text();
-  const rows = parse(text, {
-    columns: true,
-    skip_empty_lines: true,
-    trim: true,
-  }) as Array<{ admissionNumber?: string; score?: string }>;
-
-  if (rows.length === 0) {
-    throw new Error("CSV contains no rows.");
+  if (!parsed.success) {
+    redirect(buildResultsRedirect({ error: "Invalid class, subject, session or term selection." }));
   }
 
-  const seen = new Set<string>();
-  const prepared: Array<{ studentProfileId: string; score: number; admissionNumber: string }> = [];
-
-  for (const row of rows) {
-    const admissionNumber = String(row.admissionNumber ?? "").trim();
-    const score = Number(String(row.score ?? ""));
-
-    if (!admissionNumber || !Number.isFinite(score) || score < 0 || score > 100) {
-      throw new Error("Invalid CSV format. Use admissionNumber and score (0-100).");
-    }
-    if (seen.has(admissionNumber)) {
-      throw new Error(`Duplicate admission number in CSV: ${admissionNumber}`);
-    }
-    seen.add(admissionNumber);
-
-    const student = byAdmission.get(admissionNumber);
-    if (!student) {
-      throw new Error(`Student not found in selected class: ${admissionNumber}`);
+  try {
+    const session = await requireRole("teacher");
+    const file = formData.get("csv");
+    if (!(file instanceof File)) {
+      redirect(buildResultsRedirect({ ...parsed.data, error: "CSV file is required." }));
     }
 
-    prepared.push({ studentProfileId: student.id, score, admissionNumber });
-  }
-
-  const duplicates = await prisma.result.findMany({
-    where: {
-      studentProfileId: { in: prepared.map((row) => row.studentProfileId) },
-      subjectId: parsed.data.subjectId,
-      classId: parsed.data.classId,
-      termId: parsed.data.termId,
-      sessionId: parsed.data.sessionId,
-    },
-    select: { studentProfileId: true },
-  });
-  if (duplicates.length > 0) {
-    throw new Error("Duplicate result entries already exist for one or more students.");
-  }
-
-  const batch = await prisma.resultBatchUpload.create({
-    data: {
-      uploaderUserId: session.user.id,
+    const context = await validateTeacherUploadContext({
+      userId: session.user.id,
       classId: parsed.data.classId,
       subjectId: parsed.data.subjectId,
       termId: parsed.data.termId,
       sessionId: parsed.data.sessionId,
-      method: "CSV",
-      originalFilename: file.name,
-    },
-  });
+    });
 
-  await prisma.result.createMany({
-    data: prepared.map((row) => ({
-      studentProfileId: row.studentProfileId,
-      subjectId: parsed.data.subjectId,
-      classId: parsed.data.classId,
-      termId: parsed.data.termId,
-      sessionId: parsed.data.sessionId,
-      score: row.score,
-    })),
-  });
+    const byAdmission = new Map(context.students.map((student) => [student.admissionNumber, student]));
+    const text = await file.text();
+    const rows = parse(text, {
+      columns: true,
+      skip_empty_lines: true,
+      trim: true,
+    }) as Array<{ admissionNumber?: string; score?: string }>;
 
-  await logAudit({
-    actorUserId: session.user.id,
-    action: "UPLOAD_RESULTS_CSV",
-    metadataJson: { batchId: batch.id, filename: file.name, created: prepared.length },
-  });
+    if (rows.length === 0) {
+      redirect(buildResultsRedirect({ ...parsed.data, error: "CSV contains no rows." }));
+    }
 
-  revalidatePath("/portal/teacher/results");
+    const seen = new Set<string>();
+    const prepared: Array<{ studentProfileId: string; score: number; admissionNumber: string }> = [];
+
+    for (const row of rows) {
+      const admissionNumber = String(row.admissionNumber ?? "").trim();
+      const score = Number(String(row.score ?? ""));
+
+      if (!admissionNumber || !Number.isFinite(score) || score < 0 || score > 100) {
+        redirect(
+          buildResultsRedirect({
+            ...parsed.data,
+            error: "Invalid CSV format. Use admissionNumber and score (0-100).",
+          })
+        );
+      }
+      if (seen.has(admissionNumber)) {
+        redirect(buildResultsRedirect({ ...parsed.data, error: `Duplicate admission number: ${admissionNumber}.` }));
+      }
+      seen.add(admissionNumber);
+
+      const student = byAdmission.get(admissionNumber);
+      if (!student) {
+        redirect(buildResultsRedirect({ ...parsed.data, error: `Student not found: ${admissionNumber}.` }));
+      }
+
+      prepared.push({ studentProfileId: student.id, score, admissionNumber });
+    }
+
+    const duplicates = await prisma.result.findMany({
+      where: {
+        studentProfileId: { in: prepared.map((row) => row.studentProfileId) },
+        subjectId: parsed.data.subjectId,
+        classId: parsed.data.classId,
+        termId: parsed.data.termId,
+        sessionId: parsed.data.sessionId,
+      },
+      select: { studentProfileId: true },
+    });
+    if (duplicates.length > 0) {
+      redirect(
+        buildResultsRedirect({
+          ...parsed.data,
+          error: "Duplicate result entries already exist for one or more students.",
+        })
+      );
+    }
+
+    const batch = await prisma.resultBatchUpload.create({
+      data: {
+        uploaderUserId: session.user.id,
+        classId: parsed.data.classId,
+        subjectId: parsed.data.subjectId,
+        termId: parsed.data.termId,
+        sessionId: parsed.data.sessionId,
+        method: "CSV",
+        originalFilename: file.name,
+      },
+    });
+
+    await prisma.result.createMany({
+      data: prepared.map((row) => ({
+        studentProfileId: row.studentProfileId,
+        subjectId: parsed.data.subjectId,
+        classId: parsed.data.classId,
+        termId: parsed.data.termId,
+        sessionId: parsed.data.sessionId,
+        score: row.score,
+      })),
+    });
+
+    await logAudit({
+      actorUserId: session.user.id,
+      action: "UPLOAD_RESULTS_CSV",
+      metadataJson: { batchId: batch.id, filename: file.name, created: prepared.length },
+    });
+
+    revalidatePath("/portal/teacher/results");
+    redirect(buildResultsRedirect({ ...parsed.data, ok: `Uploaded ${prepared.length} CSV results.` }));
+  } catch (error) {
+    if (isRedirectError(error)) throw error;
+    console.error("[teacher/results] csv upload failed", error);
+    redirect(buildResultsRedirect({ ...parsed.data, error: "CSV upload failed. Please try again." }));
+  }
 }
 
 export default async function TeacherResultsPage({ searchParams }: Props) {

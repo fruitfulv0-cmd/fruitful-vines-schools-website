@@ -48,9 +48,11 @@ export default function ThemeToggle() {
       type="button"
       onClick={toggleTheme}
       aria-label="Toggle theme"
-      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-navy/15 bg-white text-navy transition hover:bg-navy/5 dark:border-white/20 dark:bg-slate-900 dark:text-white dark:hover:bg-white/10"
+      className="group relative inline-flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-navy/15 bg-white text-navy transition-all hover:border-primary/30 hover:bg-navy/5 dark:border-white/20 dark:bg-slate-900 dark:text-white dark:hover:border-white/40 dark:hover:bg-white/10"
     >
-      {isDark ? <Sun size={16} /> : <Moon size={16} />}
+      <div className="flex h-4 w-4 items-center justify-center transition-transform duration-500 group-hover:rotate-[360deg]">
+        {isDark ? <Sun size={18} /> : <Moon size={18} />}
+      </div>
     </button>
   );
 }

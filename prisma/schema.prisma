@@ -48,6 +48,7 @@ model User {
   auditLogs     AuditLog[]           @relation("AuditActor")
   resultUploads ResultBatchUpload[]
   announcements Announcement[]       @relation("AnnouncementAuthor")
+  markedAttendance AttendanceRecord[]
 
   @@map("users")
 }
@@ -64,6 +65,7 @@ model StudentProfile {
   classRoom       Classroom?     @relation(fields: [classId], references: [id], onDelete: SetNull)
   parentLinks     ParentStudentLink[]
   results         Result[]
+  attendance      AttendanceRecord[]
 
   @@map("student_profiles")
 }
@@ -114,6 +116,7 @@ model AcademicSession {
   terms      Term[]
   results    Result[]
   uploads    ResultBatchUpload[]
+  attendance AttendanceRecord[]
 
   @@map("academic_sessions")
 }
@@ -129,6 +132,7 @@ model Term {
   session     AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   results     Result[]
   uploads     ResultBatchUpload[]
+  attendance  AttendanceRecord[]
 
   @@unique([name, sessionId])
   @@map("terms")
@@ -145,6 +149,8 @@ model Classroom {
   assignments TeacherClassAssignment[]
   results     Result[]
   uploads     ResultBatchUpload[]
+  attendance  AttendanceRecord[]
+  timetable   Timetable[]
 
   @@map("classes")
 }
@@ -158,6 +164,7 @@ model Subject {
   classRoom Classroom @relation(fields: [classId], references: [id], onDelete: Cascade)
   results   Result[]
   uploads   ResultBatchUpload[]
+  timetable Timetable[]
 
   @@unique([name, classId])
   @@map("subjects")
@@ -295,6 +302,74 @@ model Session {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("sessions")
+}
+
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  EXCUSED
+}
+
+enum DayOfWeek {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+model AttendanceRecord {
+  id               String           @id @default(uuid()) @db.Uuid
+  studentProfileId String           @map("student_profile_id") @db.Uuid
+  classId          String           @map("class_id") @db.Uuid
+  sessionId        String           @map("session_id") @db.Uuid
+  termId           String           @map("term_id") @db.Uuid
+  date             DateTime         @db.Date
+  status           AttendanceStatus
+  markedById       String?          @map("marked_by_id") @db.Uuid
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+
+  studentProfile StudentProfile  @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  classRoom      Classroom       @relation(fields: [classId], references: [id], onDelete: Cascade)
+  session        AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  term           Term            @relation(fields: [termId], references: [id], onDelete: Cascade)
+  markedBy       User?           @relation(fields: [markedById], references: [id], onDelete: SetNull)
+
+  @@unique([studentProfileId, date, classId])
+  @@map("attendance_records")
+}
+
+model Timetable {
+  id        String    @id @default(uuid()) @db.Uuid
+  classId   String    @map("class_id") @db.Uuid
+  subjectId String    @map("subject_id") @db.Uuid
+  dayOfWeek DayOfWeek @map("day_of_week")
+  startTime String    @map("start_time") // Format: "HH:mm"
+  endTime   String    @map("end_time")   // Format: "HH:mm"
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  classRoom Classroom @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subject   Subject   @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@map("timetables")
+}
+
+model GradeScale {
+  id        String   @id @default(uuid()) @db.Uuid
+  grade     String   @unique // A, B, C...
+  minScore  Decimal  @map("min_score") @db.Decimal(5, 2)
+  maxScore  Decimal  @map("max_score") @db.Decimal(5, 2)
+  remark    String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("grade_scales")
 }
 
 model VerificationToken {
