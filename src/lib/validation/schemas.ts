@@ -48,3 +48,76 @@ export const uploadSignSchema = z.object({
   entityType: z.string().optional(),
   entityId: z.string().uuid().optional(),
 });
+
+export const roleSchema = z.enum(["admin", "teacher", "student", "parent"]);
+
+export const createPortalUserSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(8),
+  firstName: z.string().min(1),
+  lastName: z.string().min(1),
+  role: roleSchema,
+});
+
+export const studentProfileSchema = z.object({
+  userId: z.string().uuid(),
+  fullName: z.string().min(2),
+  admissionNumber: z.string().min(2),
+  classId: z.string().uuid().optional(),
+});
+
+export const teacherProfileSchema = z.object({
+  userId: z.string().uuid(),
+  fullName: z.string().min(2),
+});
+
+export const parentProfileSchema = z.object({
+  userId: z.string().uuid(),
+  fullName: z.string().min(2),
+});
+
+export const parentStudentLinkSchema = z.object({
+  parentProfileId: z.string().uuid(),
+  studentProfileId: z.string().uuid(),
+});
+
+export const sessionSchema = z.object({
+  name: z.string().min(3),
+  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+});
+
+export const termSchema = z.object({
+  name: z.string().min(2),
+  sessionId: z.string().uuid(),
+  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+});
+
+export const classSchema = z.object({
+  name: z.string().min(2),
+  level: z.string().min(2),
+});
+
+export const subjectSchema = z.object({
+  name: z.string().min(2),
+  classId: z.string().uuid(),
+});
+
+export const teacherClassAssignmentSchema = z.object({
+  teacherProfileId: z.string().uuid(),
+  classId: z.string().uuid(),
+});
+
+export const announcementSchema = z.object({
+  title: z.string().min(3),
+  body: z.string().min(5),
+  audience: z.enum(["ALL", "TEACHERS", "STUDENTS", "PARENTS"]),
+});
+
+export const manualResultUploadSchema = z.object({
+  classId: z.string().uuid(),
+  subjectId: z.string().uuid(),
+  termId: z.string().uuid(),
+  sessionId: z.string().uuid(),
+});

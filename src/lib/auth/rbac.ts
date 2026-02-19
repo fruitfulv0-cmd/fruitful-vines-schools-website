@@ -9,10 +9,10 @@ export type Role = "admin" | "teacher" | "student" | "parent";
  */
 export async function requireAuth(allowedRoles?: Role[]) {
   const session = await auth();
-  if (!session?.user) redirect("/admin/login");
+  if (!session?.user || !session.user.role) redirect("/portal/login");
 
   if (allowedRoles && !allowedRoles.includes(session.user.role as Role)) {
-    redirect("/unauthorized");
+    redirect("/portal/unauthorized");
   }
 
   return session;
@@ -21,6 +21,10 @@ export async function requireAuth(allowedRoles?: Role[]) {
 /** Returns the current session or null (no redirect) */
 export async function getSession() {
   return auth();
+}
+
+export async function requireRole(...roles: Role[]) {
+  return requireAuth(roles);
 }
 
 /** Check if session has any of the given roles */

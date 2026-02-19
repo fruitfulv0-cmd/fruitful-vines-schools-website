@@ -1,21 +1,11 @@
-import NextAuth, { type DefaultSession } from "next-auth";
+import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import { PrismaAdapter } from "@auth/prisma-adapter";
+import type { Adapter } from "next-auth/adapters";
 import bcrypt from "bcryptjs";
-import { query } from "@/lib/db/pool";
 import { z } from "zod";
-
-// ── Type augmentations ────────────────────────────────────────────────────────
-declare module "next-auth" {
-  interface Session {
-    user: {
-      id: string;
-      role: "admin" | "teacher" | "student" | "parent";
-    } & DefaultSession["user"];
-  }
-  interface User {
-    role: "admin" | "teacher" | "student" | "parent";
-  }
-}
+import { prisma } from "@/lib/prisma";
+import { clearFailures, isLimited, recordFailure } from "@/lib/auth/rate-limit";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -23,11 +13,12 @@ const loginSchema = z.object({
 });
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  adapter: PrismaAdapter(prisma) as Adapter,
   session: { strategy: "jwt" },
 
   pages: {
-    signIn: "/admin/login",
-    error: "/admin/login",
+    signIn: "/portal/login",
+    error: "/portal/login",
   },
 
   providers: [
@@ -38,33 +29,34 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         password: { label: "Password", type: "password" },
       },
 
-      async authorize(credentials) {
+      async authorize(credentials, request) {
         const parsed = loginSchema.safeParse(credentials);
         if (!parsed.success) return null;
 
         const { email, password } = parsed.data;
+        const ip = request?.headers?.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+        const key = `${email.toLowerCase()}:${ip}`;
 
-        const rows = await query<{
-          id: string;
-          email: string;
-          password: string;
-          role: "admin" | "teacher" | "student" | "parent";
-          first_name: string;
-          last_name: string;
-        }>("SELECT * FROM users WHERE email = $1 AND is_active = TRUE LIMIT 1", [
-          email,
-        ]);
+        if (isLimited(key)) return null;
 
-        const user = rows[0];
-        if (!user) return null;
+        const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
+        if (!user || !user.isActive) {
+          recordFailure(key);
+          return null;
+        }
 
-        const valid = await bcrypt.compare(password, user.password);
-        if (!valid) return null;
+        const valid = await bcrypt.compare(password, user.passwordHash);
+        if (!valid) {
+          recordFailure(key);
+          return null;
+        }
+
+        clearFailures(key);
 
         return {
           id: user.id,
           email: user.email,
-          name: `${user.first_name} ${user.last_name}`,
+          name: `${user.firstName} ${user.lastName}`,
           role: user.role,
         };
       },
@@ -75,14 +67,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
-        token.role = user.role;
+        token.role = (user as { role?: string }).role;
       }
       return token;
     },
     async session({ session, token }) {
-      if (token) {
-        session.user.id = token.id as string;
-        session.user.role = token.role as "admin" | "teacher" | "student" | "parent";
+      if (session.user) {
+        session.user.id = String(token.id ?? "");
+        session.user.role = ((token.role as "admin" | "teacher" | "student" | "parent" | undefined) ?? "student");
       }
       return session;
     },

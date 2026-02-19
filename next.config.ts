@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   images: {
     remotePatterns: [
       { hostname: "**.notion.so" },
@@ -9,7 +10,7 @@ const nextConfig: NextConfig = {
       { hostname: "images.unsplash.com" },
     ],
   },
-  serverExternalPackages: ["pg", "bcryptjs"],
+  serverExternalPackages: ["pg", "bcryptjs", "@prisma/client"],
 };
 
 export default nextConfig;

@@ -12,3 +12,10 @@ declare module "next-auth" {
     role?: "admin" | "teacher" | "student" | "parent";
   }
 }
+
+declare module "next-auth/jwt" {
+  interface JWT {
+    id?: string;
+    role?: "admin" | "teacher" | "student" | "parent";
+  }
+}
