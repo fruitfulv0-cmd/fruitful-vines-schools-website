@@ -7,6 +7,8 @@ async function upsertUser(params: {
   role: "super_admin" | "admin" | "hod" | "teacher" | "student" | "parent";
   firstName: string;
   lastName: string;
+  twoFactorEnabled?: boolean;
+  twoFactorSecretEncrypted?: string | null;
 }) {
   const passwordHash = await bcrypt.hash(params.password, 12);
   return prisma.user.upsert({
@@ -17,6 +19,11 @@ async function upsertUser(params: {
       firstName: params.firstName,
       lastName: params.lastName,
       isActive: true,
+      twoFactorEnabled: params.twoFactorEnabled ?? false,
+      twoFactorSecret: null,
+      twoFactorSecretEncrypted: params.twoFactorSecretEncrypted ?? null,
+      twoFactorVerifiedAt: null,
+      twoFactorBackupCodesHashed: [],
     },
     create: {
       email: params.email.toLowerCase(),
@@ -25,17 +32,33 @@ async function upsertUser(params: {
       firstName: params.firstName,
       lastName: params.lastName,
       isActive: true,
+      twoFactorEnabled: params.twoFactorEnabled ?? false,
+      twoFactorSecret: null,
+      twoFactorSecretEncrypted: params.twoFactorSecretEncrypted ?? null,
+      twoFactorVerifiedAt: null,
+      twoFactorBackupCodesHashed: [],
     },
   });
 }
 
 async function main() {
-  const adminEmail = process.env.ADMIN_EMAIL;
-  const adminPassword = process.env.ADMIN_PASSWORD;
+  const superAdminEmail = process.env.SUPER_ADMIN_EMAIL ?? "superadmin@fruitfulvines.edu.ng";
+  const superAdminPassword = process.env.SUPER_ADMIN_PASSWORD ?? "SuperAdmin_1234";
+  const adminEmail = process.env.ADMIN_EMAIL ?? "admin@fruitfulvines.edu.ng";
+  const adminPassword = process.env.ADMIN_PASSWORD ?? "ChangeMe_1234";
+  const hodEmail = process.env.HOD_EMAIL ?? process.env.TEST_HOD_EMAIL ?? "hod@fruitfulvines.edu.ng";
+  const hodPassword = process.env.HOD_PASSWORD ?? process.env.TEST_HOD_PASSWORD ?? "Hod_12345";
 
-  if (!adminEmail || !adminPassword) {
-    throw new Error("ADMIN_EMAIL and ADMIN_PASSWORD must be set.");
-  }
+  const superAdmin = await upsertUser({
+    email: superAdminEmail,
+    password: superAdminPassword,
+    role: "super_admin",
+    firstName: process.env.SUPER_ADMIN_FIRST_NAME ?? "Super",
+    lastName: process.env.SUPER_ADMIN_LAST_NAME ?? "Admin",
+    twoFactorEnabled: false,
+    twoFactorSecretEncrypted: null,
+  });
+  console.log(`Seeded super admin user: ${superAdmin.email}`);
 
   const admin = await upsertUser({
     email: adminEmail,
@@ -43,6 +66,8 @@ async function main() {
     role: "admin",
     firstName: process.env.ADMIN_FIRST_NAME ?? "Portal",
     lastName: process.env.ADMIN_LAST_NAME ?? "Admin",
+    twoFactorEnabled: false,
+    twoFactorSecretEncrypted: null,
   });
   console.log(`Seeded admin user: ${admin.email}`);
 
@@ -68,11 +93,13 @@ async function main() {
     lastName: "Parent",
   });
   const hod = await upsertUser({
-    email: process.env.TEST_HOD_EMAIL ?? "hod@fruitfulvines.edu.ng",
-    password: process.env.TEST_HOD_PASSWORD ?? "Hod_12345",
+    email: hodEmail,
+    password: hodPassword,
     role: "hod",
-    firstName: "Test",
-    lastName: "HoD",
+    firstName: process.env.HOD_FIRST_NAME ?? "Test",
+    lastName: process.env.HOD_LAST_NAME ?? "HoD",
+    twoFactorEnabled: false,
+    twoFactorSecretEncrypted: null,
   });
 
   const classRoom = await prisma.classroom.upsert({

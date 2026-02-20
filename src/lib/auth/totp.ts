@@ -1,72 +1,10 @@
+import bcrypt from "bcryptjs";
+import { generateSecret, generateURI, verifySync } from "otplib";
+import QRCode from "qrcode";
 import crypto from "crypto";
 
-const BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-
-export function generateBase32Secret(length = 32) {
-  const bytes = crypto.randomBytes(length);
-  let out = "";
-  for (let i = 0; i < bytes.length; i += 1) {
-    out += BASE32_ALPHABET[bytes[i] % BASE32_ALPHABET.length];
-  }
-  return out;
-}
-
-function base32Decode(input: string) {
-  let bits = "";
-  const normalized = input.toUpperCase().replace(/=+$/g, "");
-  for (const char of normalized) {
-    const idx = BASE32_ALPHABET.indexOf(char);
-    if (idx === -1) continue;
-    bits += idx.toString(2).padStart(5, "0");
-  }
-
-  const bytes: number[] = [];
-  for (let i = 0; i + 8 <= bits.length; i += 8) {
-    bytes.push(Number.parseInt(bits.slice(i, i + 8), 2));
-  }
-  return Buffer.from(bytes);
-}
-
-function hotp(secret: string, counter: number, digits = 6) {
-  const key = base32Decode(secret);
-  const counterBuf = Buffer.alloc(8);
-  counterBuf.writeBigUInt64BE(BigInt(counter));
-  const hmac = crypto.createHmac("sha1", key).update(counterBuf).digest();
-  const offset = hmac[hmac.length - 1] & 0x0f;
-  const code =
-    ((hmac[offset] & 0x7f) << 24) |
-    ((hmac[offset + 1] & 0xff) << 16) |
-    ((hmac[offset + 2] & 0xff) << 8) |
-    (hmac[offset + 3] & 0xff);
-  const value = code % 10 ** digits;
-  return value.toString().padStart(digits, "0");
-}
-
-export function generateTotp(secret: string, options?: { now?: number; step?: number; digits?: number }) {
-  const now = options?.now ?? Date.now();
-  const step = options?.step ?? 30;
-  const digits = options?.digits ?? 6;
-  const counter = Math.floor(now / 1000 / step);
-  return hotp(secret, counter, digits);
-}
-
-export function verifyTotp(
-  secret: string,
-  token: string,
-  options?: { now?: number; step?: number; digits?: number; window?: number }
-) {
-  const now = options?.now ?? Date.now();
-  const step = options?.step ?? 30;
-  const digits = options?.digits ?? 6;
-  const window = options?.window ?? 1;
-  const counter = Math.floor(now / 1000 / step);
-  const normalized = token.replace(/\s+/g, "");
-  if (!/^\d{6}$/.test(normalized)) return false;
-
-  for (let w = -window; w <= window; w += 1) {
-    if (hotp(secret, counter + w, digits) === normalized) return true;
-  }
-  return false;
+export function generateBase32Secret() {
+  return generateSecret();
 }
 
 export function getOtpAuthUrl(params: {
@@ -74,7 +12,63 @@ export function getOtpAuthUrl(params: {
   accountName: string;
   secret: string;
 }) {
-  const issuer = encodeURIComponent(params.issuer);
-  const account = encodeURIComponent(params.accountName);
-  return `otpauth://totp/${issuer}:${account}?secret=${params.secret}&issuer=${issuer}&algorithm=SHA1&digits=6&period=30`;
+  return generateURI({
+    strategy: "totp",
+    issuer: params.issuer,
+    label: params.accountName,
+    secret: params.secret,
+    period: 30,
+  });
+}
+
+export async function generateOtpQrDataUrl(otpAuthUrl: string) {
+  return QRCode.toDataURL(otpAuthUrl, { errorCorrectionLevel: "M", margin: 1, width: 240 });
+}
+
+export function verifyTotp(secret: string, token: string) {
+  const normalized = token.replace(/\s+/g, "");
+  if (!/^\d{6}$/.test(normalized)) return false;
+  return verifySync({
+    strategy: "totp",
+    secret,
+    token: normalized,
+    period: 30,
+    epochTolerance: 30,
+  }).valid;
+}
+
+function generateBackupCode() {
+  return crypto
+    .randomBytes(4)
+    .toString("hex")
+    .toUpperCase()
+    .replace(/(.{4})(.{4})/, "$1-$2");
+}
+
+export function generateBackupCodes(count = 10) {
+  return Array.from({ length: count }, () => generateBackupCode());
+}
+
+export async function hashBackupCodes(codes: string[]) {
+  return Promise.all(codes.map((code) => bcrypt.hash(code, 12)));
+}
+
+export async function verifyAndConsumeBackupCode(
+  candidate: string,
+  hashedCodes: string[]
+) {
+  const normalized = candidate.trim().toUpperCase();
+  if (!normalized) return { valid: false, remaining: hashedCodes };
+
+  for (let i = 0; i < hashedCodes.length; i += 1) {
+    const isMatch = await bcrypt.compare(normalized, hashedCodes[i]);
+    if (isMatch) {
+      return {
+        valid: true,
+        remaining: [...hashedCodes.slice(0, i), ...hashedCodes.slice(i + 1)],
+      };
+    }
+  }
+
+  return { valid: false, remaining: hashedCodes };
 }

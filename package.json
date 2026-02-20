@@ -9,7 +9,9 @@
     "lint": "next lint",
     "db:migrate": "bun run src/lib/db/migrate.ts",
     "db:seed": "bun run src/lib/db/seed.ts",
-    "archive:academics": "bun run scripts/archive-academics.ts"
+    "archive:academics": "bun run scripts/archive-academics.ts",
+    "verify:2fa-flow": "bun run scripts/verify-two-factor-flow.ts",
+    "verify:auth-lockout": "bun run scripts/verify-auth-lockout.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.1",
@@ -28,9 +30,11 @@
     "next": "^16.1.6",
     "next-auth": "^5.0.0-beta.22",
     "notion-to-md": "^3.1.9",
+    "otplib": "^13.3.0",
     "pdfkit": "^0.17.2",
     "pg": "^8.18.0",
     "prisma": "6.16.0",
+    "qrcode": "^1.5.4",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "reading-time": "^1.5.0",
@@ -42,6 +46,7 @@
     "@types/node": "^25.2.3",
     "@types/pdfkit": "^0.17.5",
     "@types/pg": "^8.16.0",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "eslint": "^10.0.0",

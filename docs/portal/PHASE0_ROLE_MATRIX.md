@@ -1,13 +1,13 @@
 # Phase 0 Role Matrix
 
-Status: Draft for sign-off  
-Date: 2026-02-19
+Status: Approved  
+Date: 2026-02-20
 
 ## Roles
 
-1. `super_admin` (new): system ownership and override authority.
+1. `super_admin`: system ownership and override authority.
 2. `admin`: operational management.
-3. `hod` (new): department academic oversight.
+3. `hod`: department academic oversight.
 4. `teacher`: teaching operations within assignment scope.
 5. `parent`: linked-child visibility/actions.
 6. `student`: self-service student actions.
@@ -36,6 +36,7 @@ Legend: `Y` allowed, `N` denied, `S` scoped (assignment/link/ownership), `O` ove
 | Configure global settings | Y | S | N | N | N | N |
 | Manage announcements | Y | Y | S | S | N | N |
 | Manage non-fee documents | Y | Y | S | S | S | S |
+| Requires 2FA at sign-in | Y | Y | Y | N | N | N |
 
 ## Scope Rules
 
@@ -47,18 +48,13 @@ Legend: `Y` allowed, `N` denied, `S` scoped (assignment/link/ownership), `O` ove
 
 ## Guarding Contract
 
-1. Every mutating API/server action must check both role and scope.
-2. Every denied action must return explicit `403` or redirect to unauthorized page.
-3. Every privileged write must emit an audit log event.
+1. Every mutating API/server action checks both role and scope.
+2. Denied actions return explicit `403` or redirect to unauthorized page.
+3. Privileged writes emit audit log events.
 
-## Sign-off Notes
-
-Resolved decisions:
+## Signed Decisions
 
 1. `hod` can publish results within department scope.
 2. Only `super_admin` can manage `admin` users.
-3. Legacy admin surface will be migrated and deleted (no backward compatibility route policy).
-
-Open decision:
-
-1. Teacher announcement scope defaults to class-only unless elevated by admin/super-admin policy.
+3. `/portal/*` is canonical surface.
+4. Legacy `/admin/*` code removed.

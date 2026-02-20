@@ -6,7 +6,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { clearFailures, isLimited, recordFailure } from "@/lib/auth/rate-limit";
-import { verifyTotp } from "@/lib/auth/totp";
+import { hasTwoFactorProvisioned, shouldRequireTwoFactor } from "@/lib/auth/two-factor-policy";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -14,7 +14,7 @@ const loginSchema = z.object({
   twoFactorCode: z.string().optional(),
 });
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
+export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
   adapter: PrismaAdapter(prisma) as Adapter,
   session: {
     strategy: "jwt",
@@ -38,14 +38,26 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const parsed = loginSchema.safeParse(credentials);
         if (!parsed.success) return null;
 
-        const { email, password, twoFactorCode } = parsed.data;
-        const ip = request?.headers?.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-        const key = `${email.toLowerCase()}:${ip}`;
+        const { email, password } = parsed.data;
+        const key = email.toLowerCase();
 
         if (await isLimited(key)) return null;
 
         try {
-          const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
+          const user = await prisma.user.findUnique({
+            where: { email: email.toLowerCase() },
+            select: {
+              id: true,
+              email: true,
+              role: true,
+              firstName: true,
+              lastName: true,
+              isActive: true,
+              passwordHash: true,
+              twoFactorEnabled: true,
+              twoFactorSecretEncrypted: true,
+            },
+          });
           if (!user || !user.isActive) {
             await recordFailure(key);
             return null;
@@ -57,15 +69,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             return null;
           }
 
-          if (
-            user.twoFactorEnabled &&
-            ["super_admin", "admin", "hod", "teacher"].includes(user.role)
-          ) {
-            if (!user.twoFactorSecret || !twoFactorCode || !verifyTotp(user.twoFactorSecret, twoFactorCode)) {
-              await recordFailure(key);
-              return null;
-            }
-          }
+          const requiresTwoFactor = shouldRequireTwoFactor({
+            role: user.role,
+            twoFactorEnabled: user.twoFactorEnabled,
+            twoFactorSecretEncrypted: user.twoFactorSecretEncrypted,
+          });
+
+          const hasProvisionedTwoFactor = hasTwoFactorProvisioned({
+            twoFactorEnabled: user.twoFactorEnabled,
+            twoFactorSecretEncrypted: user.twoFactorSecretEncrypted,
+          });
 
           await clearFailures(key);
 
@@ -74,6 +87,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             email: user.email,
             name: `${user.firstName} ${user.lastName}`,
             role: user.role,
+            twoFactorPending: requiresTwoFactor && hasProvisionedTwoFactor,
+            twoFactorEnrollmentRequired: requiresTwoFactor && !hasProvisionedTwoFactor,
           };
         } catch (error) {
           console.error("[auth][authorize] database lookup failed", error);
@@ -85,10 +100,23 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ],
 
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
       if (user) {
         token.id = user.id;
         token.role = (user as { role?: string }).role;
+        token.twoFactorPending = Boolean((user as { twoFactorPending?: boolean }).twoFactorPending);
+        token.twoFactorEnrollmentRequired = Boolean(
+          (user as { twoFactorEnrollmentRequired?: boolean }).twoFactorEnrollmentRequired
+        );
+      }
+
+      if (trigger === "update" && session?.user) {
+        if (typeof session.user.twoFactorPending === "boolean") {
+          token.twoFactorPending = session.user.twoFactorPending;
+        }
+        if (typeof session.user.twoFactorEnrollmentRequired === "boolean") {
+          token.twoFactorEnrollmentRequired = session.user.twoFactorEnrollmentRequired;
+        }
       }
       return token;
     },
@@ -96,6 +124,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (session.user) {
         session.user.id = String(token.id ?? "");
         session.user.role = ((token.role as "super_admin" | "admin" | "hod" | "teacher" | "student" | "parent" | undefined) ?? "student");
+        session.user.twoFactorPending = Boolean(token.twoFactorPending);
+        session.user.twoFactorEnrollmentRequired = Boolean(token.twoFactorEnrollmentRequired);
       }
       return session;
     },

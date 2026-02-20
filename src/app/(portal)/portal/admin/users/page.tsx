@@ -5,6 +5,9 @@ import RoleShell from "@/components/portal/RoleShell";
 import { requireAuth, type Role } from "@/lib/auth/rbac";
 import { createPortalUserSchema, roleSchema } from "@/lib/validation/schemas";
 import { logAudit } from "@/lib/portal/audit";
+import { isRoleTwoFactorRequired } from "@/lib/auth/two-factor-policy";
+import { createUserTwoFactorBySuperAdmin, invalidateUserTwoFactorBySuperAdmin } from "@/lib/auth/two-factor-admin";
+import { clearFailuresByEmail } from "@/lib/auth/rate-limit";
 
 function canManagePrivilegedRoles(role: Role) {
   return role === "super_admin";
@@ -83,6 +86,57 @@ async function updateRoleAction(formData: FormData) {
   revalidatePath("/portal/admin/users");
 }
 
+async function provisionTwoFactorAction(formData: FormData) {
+  "use server";
+  const session = await requireAuth(["super_admin"]);
+  const userId = String(formData.get("userId") ?? "");
+  if (!userId) return;
+
+  const result = await createUserTwoFactorBySuperAdmin(userId);
+  if (!result.ok) return;
+
+  await logAudit({
+    actorUserId: session.user.id,
+    action: "CREATE_USER_2FA_ENROLLMENT",
+    metadataJson: { userId, role: result.role },
+  });
+
+  revalidatePath("/portal/admin/users");
+}
+
+async function invalidateTwoFactorAction(formData: FormData) {
+  "use server";
+  const session = await requireAuth(["super_admin"]);
+  const userId = String(formData.get("userId") ?? "");
+  if (!userId) return;
+
+  const result = await invalidateUserTwoFactorBySuperAdmin(userId);
+  if (!result.ok) return;
+
+  await logAudit({
+    actorUserId: session.user.id,
+    action: "INVALIDATE_USER_2FA",
+    metadataJson: { userId, role: result.role },
+  });
+
+  revalidatePath("/portal/admin/users");
+}
+
+async function unlockUserSignInAction(formData: FormData) {
+  "use server";
+  const session = await requireAuth(["admin", "super_admin"]);
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  if (!email) return;
+
+  await clearFailuresByEmail(email);
+  await logAudit({
+    actorUserId: session.user.id,
+    action: "UNLOCK_USER_SIGN_IN",
+    metadataJson: { email },
+  });
+  revalidatePath("/portal/admin/users");
+}
+
 export default async function PortalAdminUsersPage() {
   const session = await requireAuth(["admin", "super_admin"]);
   const isSuperAdmin = canManagePrivilegedRoles(session.user.role);
@@ -119,6 +173,7 @@ export default async function PortalAdminUsersPage() {
                 <th className="px-3 py-2 text-left">Name</th>
                 <th className="px-3 py-2 text-left">Email</th>
                 <th className="px-3 py-2 text-left">Role</th>
+                <th className="px-3 py-2 text-left">2FA</th>
                 <th className="px-3 py-2 text-left">Action</th>
               </tr>
             </thead>
@@ -129,28 +184,65 @@ export default async function PortalAdminUsersPage() {
                   <td className="px-3 py-2">{user.email}</td>
                   <td className="px-3 py-2 capitalize">{user.role}</td>
                   <td className="px-3 py-2">
-                    <form action={updateRoleAction} className="flex items-center gap-2">
-                      <input type="hidden" name="userId" value={user.id} />
-                      <select
-                        name="role"
-                        defaultValue={user.role}
-                        className="rounded border border-gray-300 px-2 py-1"
-                        disabled={!isSuperAdmin && (user.role === "admin" || user.role === "super_admin")}
-                      >
-                        {isSuperAdmin && <option value="super_admin">super_admin</option>}
-                        {isSuperAdmin && <option value="admin">admin</option>}
-                        <option value="hod">hod</option>
-                        <option value="teacher">teacher</option>
-                        <option value="student">student</option>
-                        <option value="parent">parent</option>
-                      </select>
-                      <button
-                        className="rounded bg-navy px-2 py-1 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
-                        disabled={!isSuperAdmin && (user.role === "admin" || user.role === "super_admin")}
-                      >
-                        Save
-                      </button>
-                    </form>
+                    {isRoleTwoFactorRequired(user.role) ? (
+                      <div className="space-y-1 text-xs">
+                        <p className={user.twoFactorEnabled && user.twoFactorSecretEncrypted ? "text-emerald-600" : "text-amber-600"}>
+                          {user.twoFactorEnabled && user.twoFactorSecretEncrypted ? "Active" : "Enrollment required"}
+                        </p>
+                      </div>
+                    ) : (
+                      <span className="text-xs text-gray-500">Not required</span>
+                    )}
+                  </td>
+                  <td className="px-3 py-2">
+                    <div className="space-y-2">
+                      <form action={updateRoleAction} className="flex items-center gap-2">
+                        <input type="hidden" name="userId" value={user.id} />
+                        <select
+                          name="role"
+                          defaultValue={user.role}
+                          className="rounded border border-gray-300 px-2 py-1"
+                          disabled={!isSuperAdmin && (user.role === "admin" || user.role === "super_admin")}
+                        >
+                          {isSuperAdmin && <option value="super_admin">super_admin</option>}
+                          {isSuperAdmin && <option value="admin">admin</option>}
+                          <option value="hod">hod</option>
+                          <option value="teacher">teacher</option>
+                          <option value="student">student</option>
+                          <option value="parent">parent</option>
+                        </select>
+                        <button
+                          className="rounded bg-navy px-2 py-1 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+                          disabled={!isSuperAdmin && (user.role === "admin" || user.role === "super_admin")}
+                        >
+                          Save
+                        </button>
+                      </form>
+
+                      {isSuperAdmin && isRoleTwoFactorRequired(user.role) && (
+                        <div className="flex items-center gap-2">
+                          <form action={provisionTwoFactorAction}>
+                            <input type="hidden" name="userId" value={user.id} />
+                            <button className="rounded bg-emerald-600 px-2 py-1 text-xs font-semibold text-white">
+                              Create 2FA
+                            </button>
+                          </form>
+                          <form action={invalidateTwoFactorAction}>
+                            <input type="hidden" name="userId" value={user.id} />
+                            <button className="rounded bg-rose-600 px-2 py-1 text-xs font-semibold text-white">
+                              Invalidate
+                            </button>
+                          </form>
+                        </div>
+                      )}
+
+                      <form action={unlockUserSignInAction}>
+                        <input type="hidden" name="email" value={user.email} />
+                        <button className="rounded border border-amber-500 px-2 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
+                          Unlock Sign-In
+                        </button>
+                      </form>
+                    </div>
                   </td>
                 </tr>
               ))}

@@ -11,6 +11,10 @@ export async function requireAuth(allowedRoles?: Role[]) {
   const session = await auth();
   if (!session?.user || !session.user.role) redirect("/portal/login");
 
+  if (session.user.twoFactorPending || session.user.twoFactorEnrollmentRequired) {
+    redirect("/portal/2fa");
+  }
+
   if (allowedRoles && !allowedRoles.includes(session.user.role as Role)) {
     redirect("/portal/unauthorized");
   }

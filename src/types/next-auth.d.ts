@@ -5,11 +5,15 @@ declare module "next-auth" {
     user: {
       id: string;
       role: "super_admin" | "admin" | "hod" | "teacher" | "student" | "parent";
+      twoFactorPending?: boolean;
+      twoFactorEnrollmentRequired?: boolean;
     } & DefaultSession["user"];
   }
 
   interface User {
     role?: "super_admin" | "admin" | "hod" | "teacher" | "student" | "parent";
+    twoFactorPending?: boolean;
+    twoFactorEnrollmentRequired?: boolean;
   }
 }
 
@@ -17,5 +21,7 @@ declare module "next-auth/jwt" {
   interface JWT {
     id?: string;
     role?: "super_admin" | "admin" | "hod" | "teacher" | "student" | "parent";
+    twoFactorPending?: boolean;
+    twoFactorEnrollmentRequired?: boolean;
   }
 }

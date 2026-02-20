@@ -1,9 +1,9 @@
 # Phase 0 Execution Checklist
 
-Status: Ready to run  
-Date: 2026-02-19
+Status: Completed  
+Date closed: 2026-02-20
 
-Use this checklist to complete Phase 0 with auditable outputs.
+Use this checklist to audit Phase 0 outputs and closure.
 
 ## 0.1 Role Matrix Sign-off
 
@@ -18,54 +18,50 @@ Acceptance:
 1. Every planned route/API maps to at least one role.
 2. No action has ambiguous ownership between roles.
 
+Result: Completed.
+
 ## 0.2 Route and Surface Inventory
 
 Deliverables:
 
-1. Inventory of all active route groups:
-   - `/portal/student/*`
-   - `/portal/parent/*`
-   - `/portal/teacher/*`
-   - `/portal/admin/*`
-   - `/admin/*` (legacy/parallel admin area)
-2. Decision note: canonical admin surface for forward development.
+1. Inventory of active route groups and migration sources.
+2. Canonical admin destination decision.
 
 Acceptance:
 
-1. One canonical destination for new admin capabilities is chosen.
-2. Legacy pages marked retain/migrate/deprecate.
+1. Canonical destination chosen.
+2. Legacy pages marked and retired per plan.
+
+Result: Completed. Canonical authenticated surface is `/portal/*`; legacy `/admin/*` removed.
 
 ## 0.3 Domain Model Lock
 
 Deliverables:
 
-1. Entity list and required fields for:
-   - users/profiles/links
-   - academic structure
-   - fees evidence and approvals
-   - results lifecycle
-   - document uploads
-   - audit events
+1. Entity list and required fields for core workflows.
 2. State transitions for fee evidence and results.
 
 Acceptance:
 
-1. Required state transitions are deterministic and valid.
-2. No duplicate source of truth for the same concept.
+1. Required state transitions deterministic.
+2. No duplicate source of truth.
+
+Result: Completed and implemented across phases.
 
 ## 0.4 NFR and Runtime Constraints Lock
 
 Deliverables:
 
-1. 2 GB VPS resource budget note.
-2. Performance guardrails (pagination, query/index expectations).
-3. Security baseline (RBAC, validation, upload limits, audit requirements).
-4. Operability baseline (backup/restore, migration order, health checks).
+1. 2 GB VPS constraint note.
+2. Performance and security guardrails.
+3. Operability baseline.
 
 Acceptance:
 
-1. All features in later phases reference these constraints.
-2. No planned feature violates no-websocket/no-heavy-compute rule.
+1. Later features reference constraints.
+2. No websocket/no-heavy-compute rules maintained.
+
+Result: Completed.
 
 ## 0.5 Storage Contract Confirmation
 
@@ -77,64 +73,58 @@ Deliverables:
 
 Acceptance:
 
-1. Signed URL flows remain provider-agnostic to app logic.
-2. Metadata contract is stable across providers.
+1. Signed URL flow provider-agnostic.
+2. Metadata contract stable across providers.
 
-## 0.6 Backlog Slicing for Phase 1
+Result: Completed.
+
+## 0.6 Backlog Slicing for Phase 1+
 
 Deliverables:
 
-1. Epics with dependencies for:
-   - RBAC expansion (`super_admin`, `hod`)
-   - fee evidence workflow
-   - result approval/publish workflow
-   - notifications
-   - docs/timeline/promotions
-2. Priority order with sprint estimates.
+1. Epics and dependencies for RBAC, fees, results, notifications, activity/promotion.
+2. Priority order and acceptance criteria.
 
 Acceptance:
 
-1. Each epic has testable acceptance criteria.
-2. Dependency chain is executable without blocking ambiguity.
+1. Each epic testable.
+2. Dependency chain executable.
+
+Result: Completed; phases 1-5 delivered.
 
 ## 0.7 Test Strategy Baseline
 
 Deliverables:
 
-1. Guard tests for RBAC.
-2. Workflow tests for fee states and result states.
-3. Access tests for student/parent/teacher/admin result and document visibility.
+1. RBAC guard tests.
+2. Fee/result workflow tests.
+3. Access visibility tests.
 
 Acceptance:
 
-1. Test plan covers critical business rules before coding starts.
-2. Regression-critical paths are identified.
+1. Critical business rules covered.
+2. Regression-critical paths identified.
+
+Result: Completed with focused verification scripts and build/type checks.
 
 ## 0.8 Phase 0 Sign-off Pack
 
 Deliverables:
 
-1. Signed Phase 0 scope lock.
+1. Signed scope lock.
 2. Signed checklist completion.
-3. Approved Phase 1 implementation sequence.
+3. Approved implementation sequence.
 
 Acceptance:
 
-1. Product + engineering agree Phase 1 can start without unresolved blockers.
+1. Product + engineering agree Phase 1 can start without blockers.
+
+Result: Completed.
 
 ---
 
-## Immediate Actions (Started)
+## Closure Notes
 
-Completed in this repository:
-
-1. Phase 0 scope lock document created.
-2. Phase 0 execution checklist created.
-3. Phase 0 role matrix draft created.
-4. Phase 0 route inventory draft created.
-5. Phase 0 sign-off record added with approved decisions.
-6. Storage policy aligned to `S3` in dev and `R2` in prod.
-
-Next action:
-
-1. Start Phase 1 migration backlog from `/admin/*` to `/portal/*`, then delete legacy `/admin/*` code.
+1. Planning constraints from Phase 0 were implemented through Phase 5.
+2. See `docs/portal/PHASE1_4_PROGRESS.md` for implementation progress and latest status.
+3. See `docs/portal/AUTH_2FA_STEP_BY_STEP.md` for the new authentication architecture and code-level walkthrough.

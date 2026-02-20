@@ -1,6 +1,6 @@
-# Portal Delivery Progress (Phase 1-4)
+# Portal Delivery Progress (Phase 1-5)
 
-Last updated: 2026-02-19
+Last updated: 2026-02-20
 
 ## Phase 1 (Core Migration + Governance)
 
@@ -9,12 +9,12 @@ Status: Completed
 - Legacy `/admin/*` route group removed; canonical admin area is `/portal/admin/*`.
 - Roles expanded with `super_admin` and `hod`.
 - Rule enforced: only `super_admin` can create or modify `admin`/`super_admin` roles.
-- HoD result publish flow implemented (`DRAFT -> APPROVED -> PUBLISHED`) with class-scope enforcement.
-- Admin/Super Admin result oversight page implemented with single and bulk actions.
+- HoD result publish flow implemented (`DRAFT -> APPROVED -> PUBLISHED`) with class/department scope enforcement.
+- Admin/Super Admin result oversight supports single and bulk actions.
 
 ## Phase 2 (Fee Evidence + Registration Gate)
 
-Status: Completed in this rollout
+Status: Completed
 
 - Added fee evidence domain (`FeeEvidence`, categories, statuses).
 - Student and parent fee evidence upload flows implemented:
@@ -31,18 +31,18 @@ Status: Completed in this rollout
 
 ## Phase 3 (Academic Control + Term Logic)
 
-Status: Completed in this rollout
+Status: Completed
 
 - Added registration windows to terms (`registrationOpenAt`, `registrationCloseAt`).
-- Admin academics form now configures registration window at term creation.
-- Student subject registration flow implemented at `/portal/student/subjects`:
+- Admin academics form configures registration window at term creation.
+- Student subject registration flow implemented at `/portal/student/subjects` with:
   - registration window check
   - fee approval gate check
-  - per-term/session subject registration persistence
+  - per-term/session registration persistence
 
 ## Phase 4 (Operational Oversight + Reporting)
 
-Status: Completed in this rollout
+Status: Completed
 
 - Admin dashboard expanded with fee and registration summary metrics.
 - Promotions/rollovers page added:
@@ -51,10 +51,29 @@ Status: Completed in this rollout
 - Student activity timeline page added:
   - `/portal/admin/activity`
   - unified view from results, attendance, and fee evidence events.
-- In-app notifications model and helper introduced; fee workflow sends notifications to student/parent/admin recipients.
+- In-app notifications model/helper introduced for workflow updates.
+
+## Phase 5 (Authentication Hardening + TOTP 2FA)
+
+Status: Completed
+
+- Google Authenticator style TOTP implemented with QR setup and backup codes.
+- 2FA required for `super_admin`, `admin`, `hod`.
+- Step-up sign-in flow implemented:
+  - password first at `/portal/login`
+  - 2FA gate at `/portal/2fa` when required
+- Middleware enforcement added for `twoFactorPending` and `twoFactorEnrollmentRequired` session states.
+- 2FA secrets encrypted at rest (`twoFactorSecretEncrypted`).
+- Super admin can create/invalidate admin-tier 2FA enrollment from `/portal/admin/users`.
+- 5 failed sign-in attempts lock the account until admin unlock.
+
+## Validation Snapshot
+
+- `bun run build`: passing.
+- `bunx tsc --noEmit`: passing.
+- `verify:2fa-flow`: passing.
+- `verify:auth-lockout`: passing.
 
 ## Notes
 
-- Build and typecheck pass on current branch.
-- Docker migration applied through `20260219212000_add_fees_registration_notifications`.
-- Notion API warnings in local build are network/env related and non-blocking for portal runtime.
+- Local build can log non-fatal Notion/cache warnings when DB/network providers are unavailable; portal build still completes.

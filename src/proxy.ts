@@ -4,15 +4,22 @@ import { NextResponse } from "next/server";
 export default auth((req) => {
     const isLoggedIn = !!req.auth;
     const userRole = req.auth?.user?.role;
+    const twoFactorPending = Boolean(req.auth?.user?.twoFactorPending);
+    const twoFactorEnrollmentRequired = Boolean(req.auth?.user?.twoFactorEnrollmentRequired);
+    const requiresTwoFactorStep = twoFactorPending || twoFactorEnrollmentRequired;
     const { nextUrl } = req;
 
     const isPortalRoute = nextUrl.pathname.startsWith("/portal");
     const isAuthRoute =
         nextUrl.pathname.startsWith("/portal/login");
+    const isTwoFactorRoute = nextUrl.pathname.startsWith("/portal/2fa");
 
     // 1. Redirect logged-in users away from login pages
     if (isAuthRoute) {
         if (isLoggedIn) {
+            if (requiresTwoFactorStep) {
+                return NextResponse.redirect(new URL("/portal/2fa", nextUrl));
+            }
             if (userRole === "super_admin") {
                 return NextResponse.redirect(new URL("/portal/superadmin", nextUrl));
             } else if (userRole === "admin") {
@@ -34,6 +41,23 @@ export default auth((req) => {
     if (isPortalRoute && !nextUrl.pathname.startsWith("/portal/login")) {
         if (!isLoggedIn) {
             return NextResponse.redirect(new URL("/portal/login", nextUrl));
+        }
+
+        if (requiresTwoFactorStep && !isTwoFactorRoute) {
+            return NextResponse.redirect(new URL("/portal/2fa", nextUrl));
+        }
+
+        if (!requiresTwoFactorStep && isTwoFactorRoute) {
+            if (userRole === "super_admin") return NextResponse.redirect(new URL("/portal/superadmin", nextUrl));
+            if (userRole === "admin") return NextResponse.redirect(new URL("/portal/admin", nextUrl));
+            if (userRole === "hod") return NextResponse.redirect(new URL("/portal/hod", nextUrl));
+            if (userRole === "teacher") return NextResponse.redirect(new URL("/portal/teacher", nextUrl));
+            if (userRole === "student") return NextResponse.redirect(new URL("/portal/student", nextUrl));
+            return NextResponse.redirect(new URL("/portal", nextUrl));
+        }
+
+        if (isTwoFactorRoute) {
+            return null;
         }
 
         // Role-based sub-route protection

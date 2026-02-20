@@ -1,74 +1,34 @@
 # Phase 0 Route Inventory
 
-Status: Draft for sign-off  
-Date: 2026-02-19
+Status: Approved and Executed  
+Date: 2026-02-20
 
-## Canonical Surface Recommendation
+## Canonical Surface Decision
 
-Final decision:
+1. `/portal/*` is the canonical authenticated surface.
+2. Required legacy `/admin/*` capabilities were migrated to `/portal/*`.
+3. Legacy `/admin/*` code was deleted.
+4. No backward compatibility routes for deleted legacy pages.
 
-1. Use `/portal/*` as the canonical authenticated surface.
-2. Migrate required `/admin/*` functionality into `/portal/*`.
-3. Delete `/admin/*` legacy code after migration.
-4. No backward compatibility redirects for deleted legacy routes.
+## Active Authenticated Route Groups
 
-Reason:
-
-1. Target product spec already defines role segmented `/portal/*` structure.
-2. Existing code has split responsibilities between `/portal/admin/*` and `/admin/*`.
-3. Consolidation lowers RBAC drift and duplicate UI/logic maintenance.
-
-## Current Authenticated Route Groups
-
-### A) Portal routes (active)
-
-1. `/portal/login`
-2. `/portal/student/*`
-3. `/portal/parent/*`
+1. `/portal/superadmin/*`
+2. `/portal/admin/*`
+3. `/portal/hod/*`
 4. `/portal/teacher/*`
-5. `/portal/admin/*`
+5. `/portal/parent/*`
+6. `/portal/student/*`
+7. `/portal/login`
+8. `/portal/2fa`
 
-### B) Admin surface (parallel/legacy + active modules)
+## Route Governance Rules
 
-1. `/admin/*` includes dashboards and management pages.
-2. Several `/admin/*` pages are placeholders:
-   - `/admin/users`
-   - `/admin/results`
-   - `/admin/fees`
-   - `/admin/announcements`
-   - `/admin/attendance`
+1. New authenticated features must land under `/portal/*` only.
+2. RBAC and scope checks are mandatory on all protected handlers/actions.
+3. Mandatory-role users (`super_admin`, `admin`, `hod`) complete 2FA step-up before portal access.
 
-## Proposed Target Route Structure
+## Implementation Outcome
 
-1. `/portal/superadmin/*` for system-level controls.
-2. `/portal/admin/*` for operations and approvals.
-3. `/portal/hod/*` for department approval and analytics.
-4. `/portal/teacher/*` for teaching operations.
-5. `/portal/parent/*` for linked-child workflows.
-6. `/portal/student/*` for self-service workflows.
-
-## Migration Flags (Phase 1+)
-
-1. `retain`: keep route unchanged for now.
-2. `migrate`: move functionality into canonical `/portal/*`.
-3. `deprecate`: keep temporary redirect and remove after parity.
-
-## Initial Classification
-
-1. `retain`:
-   - `/portal/student/*`
-   - `/portal/parent/*`
-   - `/portal/teacher/*`
-2. `retain + expand`:
-   - `/portal/admin/*`
-3. `new`:
-   - `/portal/superadmin/*`
-   - `/portal/hod/*`
-4. `migrate/delete`:
-   - `/admin/*` after parity is achieved in `/portal/*`
-
-## Exit Criterion For This Deliverable
-
-1. Product + engineering accept canonical `/portal/*` policy.
-2. Each current `/admin/*` page is tagged `retain/migrate/delete`.
-3. No new feature development starts without target route assignment.
+1. Route consolidation completed.
+2. Authenticated route model aligned with the role-segmented product structure.
+3. Login + 2FA flow now uses password-first then `/portal/2fa` gate.
