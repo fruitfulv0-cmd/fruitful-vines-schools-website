@@ -115,7 +115,7 @@ export default async function SubjectResultsPage({
                     className="inline-flex items-center text-sm text-gray-500 hover:text-primary transition-colors mb-2"
                 >
                     <ArrowLeft size={16} className="mr-1" />
-                    Back to Class
+                    Class
                 </Link>
                 <h1 className="text-2xl font-display font-bold text-text-light dark:text-text-dark">
                     {subject.name} Results

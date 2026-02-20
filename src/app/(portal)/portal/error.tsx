@@ -41,13 +41,13 @@ export default function PortalError({
               href="/portal"
               className="rounded border border-gray-300 px-4 py-2 text-sm font-semibold text-navy dark:text-white"
             >
-              Go to Portal Home
+              Portal home
             </Link>
             <Link
               href="/portal/login"
               className="rounded border border-gray-300 px-4 py-2 text-sm font-semibold text-navy dark:text-white"
             >
-              Back to Login
+              Login
             </Link>
           </div>
         </div>

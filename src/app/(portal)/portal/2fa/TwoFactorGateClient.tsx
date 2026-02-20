@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { signOut } from "next-auth/react";
 import { portalHomeForRole } from "@/lib/auth/redirect";
 import type { Role } from "@/lib/auth/rbac";
 
@@ -17,12 +18,33 @@ export default function TwoFactorGateClient(props: {
   pending: boolean;
 }) {
   const router = useRouter();
+  const portalHomeHref = portalHomeForRole(props.role);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [setup, setSetup] = useState<SetupPayload | null>(null);
   const [code, setCode] = useState("");
   const [backupCodes, setBackupCodes] = useState<string[] | null>(null);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      router.replace("/portal");
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [router]);
+
+  async function parseResponsePayload(res: Response) {
+    const payload = await res.json().catch(() => null);
+    return payload && typeof payload === "object" ? payload : null;
+  }
+
+  async function goBackToPortalHome() {
+    await signOut({ redirect: false });
+    router.replace("/portal");
+    router.refresh();
+  }
 
   async function startSetup() {
     setError("");
@@ -34,9 +56,14 @@ export default function TwoFactorGateClient(props: {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ rotate: true }),
       });
-      const payload = await res.json();
+      const payload = await parseResponsePayload(res);
       if (!res.ok) {
-        setError(payload.error ?? "Could not initialize 2FA setup.");
+        setError((payload as { error?: string } | null)?.error ?? "Could not initialize 2FA setup.");
+        setLoading(false);
+        return;
+      }
+      if (!payload) {
+        setError("Unexpected response while preparing 2FA setup.");
         setLoading(false);
         return;
       }
@@ -52,20 +79,25 @@ export default function TwoFactorGateClient(props: {
   async function verifySetup(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    const trimmed = code.trim();
+    if (!/^\d{6}$/.test(trimmed)) {
+      setError("Enter a valid 6-digit authenticator code.");
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch("/api/2fa/verify-setup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code }),
+        body: JSON.stringify({ code: trimmed }),
       });
-      const payload = await res.json();
+      const payload = await parseResponsePayload(res);
       if (!res.ok) {
-        setError(payload.error ?? "Invalid setup code.");
+        setError((payload as { error?: string } | null)?.error ?? "Invalid setup code.");
         setLoading(false);
         return;
       }
-      setBackupCodes(payload.backupCodes ?? []);
+      setBackupCodes((payload as { backupCodes?: string[] } | null)?.backupCodes ?? []);
       setMessage("2FA activated. Save your backup codes now.");
       setCode("");
       router.refresh();
@@ -79,20 +111,25 @@ export default function TwoFactorGateClient(props: {
   async function verifyLogin(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    const trimmed = code.trim();
+    if (!trimmed) {
+      setError("Enter your authenticator or backup code.");
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch("/api/2fa/verify-login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code }),
+        body: JSON.stringify({ code: trimmed }),
       });
-      const payload = await res.json();
+      const payload = await parseResponsePayload(res);
       if (!res.ok) {
-        setError(payload.error ?? "Invalid code.");
+        setError((payload as { error?: string } | null)?.error ?? "Invalid code.");
         setLoading(false);
         return;
       }
-      router.push(portalHomeForRole(props.role));
+      router.replace(portalHomeHref);
       router.refresh();
     } catch {
       setError("Could not verify code.");
@@ -102,7 +139,7 @@ export default function TwoFactorGateClient(props: {
   }
 
   return (
-    <div className="min-h-screen bg-background-light dark:bg-background-dark flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background-light dark:bg-background-dark flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-lg rounded-2xl border border-gray-200 bg-white p-6 shadow-xl dark:border-gray-700 dark:bg-surface-dark">
         <h1 className="font-display text-2xl font-bold text-navy dark:text-white">Two-Factor Authentication</h1>
         <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">
@@ -139,15 +176,16 @@ export default function TwoFactorGateClient(props: {
             </div>
             <form onSubmit={verifySetup} className="space-y-2">
               <input
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                placeholder="Enter 6-digit code"
-                inputMode="numeric"
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-zinc-800"
-                required
-              />
-              <button type="submit" disabled={loading} className="brand-btn-primary w-full">
-                {loading ? "Verifying..." : "Activate 2FA"}
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              placeholder="Enter 6-digit code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-zinc-800"
+              required
+            />
+            <button type="submit" disabled={loading} className="brand-btn-primary w-full">
+              {loading ? "Verifying..." : "Activate 2FA"}
               </button>
             </form>
           </div>
@@ -159,6 +197,7 @@ export default function TwoFactorGateClient(props: {
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="Authenticator or backup code"
+              autoComplete="one-time-code"
               className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm dark:border-gray-600 dark:bg-zinc-800"
               required
             />
@@ -186,7 +225,7 @@ export default function TwoFactorGateClient(props: {
             <button
               className="mt-3 w-full rounded bg-amber-600 px-3 py-2 text-sm font-semibold text-white"
               onClick={() => {
-                router.push(portalHomeForRole(props.role));
+                router.replace(portalHomeHref);
                 router.refresh();
               }}
             >
@@ -195,6 +234,16 @@ export default function TwoFactorGateClient(props: {
           </div>
         )}
       </div>
+
+      <p className="mt-4 text-center text-xs text-gray-500 dark:text-gray-400">
+        <button
+          type="button"
+          onClick={goBackToPortalHome}
+          className="font-medium text-gray-600 underline underline-offset-2 hover:text-primary dark:text-gray-300"
+        >
+          Go back to portal home
+        </button>
+      </p>
     </div>
   );
 }

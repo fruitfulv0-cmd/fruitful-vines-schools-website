@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Mail, Lock, LogIn } from "lucide-react";
 import { portalHomeForRole } from "@/lib/auth/redirect";
 import type { Role } from "@/lib/auth/rbac";
@@ -13,6 +13,20 @@ export default function PortalLoginPage() {
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      router.replace("/portal");
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [router]);
+
+  async function parseResponsePayload(res: Response) {
+    const payload = await res.json().catch(() => null);
+    return payload && typeof payload === "object" ? payload : null;
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -25,13 +39,10 @@ export default function PortalLoginPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: form.email, password: form.password }),
       });
-      const precheck = (await precheckRes.json()) as {
-        error?: string;
-      };
+      const precheck = await parseResponsePayload(precheckRes);
 
       if (!precheckRes.ok) {
-        setError(precheck.error || "Invalid credentials. Please try again.");
-        setLoading(false);
+        setError((precheck as { error?: string } | null)?.error || "Invalid credentials. Please try again.");
         return;
       }
 
@@ -42,27 +53,31 @@ export default function PortalLoginPage() {
       });
 
       if (!res?.ok) {
-        setError("Sign in failed. Please check your credentials.");
-        setLoading(false);
+        setError(res?.error || "Sign in failed. Please check your credentials.");
         return;
       }
 
       const sessionRes = await fetch("/api/auth/session");
-      const session = await sessionRes.json();
+      if (!sessionRes.ok) {
+        setError("Signed in, but failed to load session. Please try again.");
+        return;
+      }
+      const session = await parseResponsePayload(sessionRes);
       const role = session?.user?.role as Role | undefined;
       const pending = Boolean(session?.user?.twoFactorPending);
       const enrollmentRequired = Boolean(session?.user?.twoFactorEnrollmentRequired);
 
       if (pending || enrollmentRequired) {
-        router.push("/portal/2fa");
+        router.replace("/portal/2fa");
       } else if (role) {
-        router.push(portalHomeForRole(role));
+        router.replace(portalHomeForRole(role));
       } else {
-        router.push("/portal");
+        router.replace("/portal");
       }
       router.refresh();
     } catch {
       setError("An error occurred. Please try again.");
+    } finally {
       setLoading(false);
     }
   }
@@ -129,9 +144,8 @@ export default function PortalLoginPage() {
       </div>
 
       <p className="mt-4 text-center text-sm text-gray-500 dark:text-gray-400">
-        Want the main website instead?{" "}
         <Link href="/" className="font-medium text-gray-600 underline underline-offset-2 hover:text-primary dark:text-gray-300">
-          Go back to website
+          Go to website
         </Link>
       </p>
     </div>

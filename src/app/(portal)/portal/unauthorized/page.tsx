@@ -10,7 +10,7 @@ export default function UnauthorizedPage() {
             You do not have permission to access this page.
           </p>
           <Link href="/portal" className="brand-btn-primary mt-6">
-            Back to Portal
+            Go to portal home
           </Link>
         </div>
       </div>

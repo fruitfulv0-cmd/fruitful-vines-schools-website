@@ -70,7 +70,7 @@ export default async function PortalPage() {
 
         <div className="text-center mt-8">
           <Link href="/" className="text-sm text-muted-light hover:text-primary transition-colors">
-            ← Back to School Website
+            Go to website
           </Link>
         </div>
       </div>
