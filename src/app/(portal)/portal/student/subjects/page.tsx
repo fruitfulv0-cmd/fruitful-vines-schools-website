@@ -3,6 +3,7 @@ import RoleShell from "@/components/portal/RoleShell";
 import { requireRole } from "@/lib/auth/rbac";
 import { canRegisterSubjects, getFeeGateStatus, isRegistrationWindowOpen } from "@/lib/portal/fees";
 import { logAudit } from "@/lib/portal/audit";
+import { getActiveAcademicContext } from "@/lib/portal/results";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 
@@ -11,6 +12,8 @@ const registerSchema = z.object({
   termId: z.string().uuid(),
   sessionId: z.string().uuid(),
 });
+
+const dropSchema = registerSchema;
 
 async function registerSubjectAction(formData: FormData) {
   "use server";
@@ -84,6 +87,47 @@ async function registerSubjectAction(formData: FormData) {
   revalidatePath("/portal/student/subjects");
 }
 
+async function dropSubjectAction(formData: FormData) {
+  "use server";
+  const session = await requireRole("student");
+  const parsed = dropSchema.safeParse({
+    subjectId: formData.get("subjectId"),
+    termId: formData.get("termId"),
+    sessionId: formData.get("sessionId"),
+  });
+  if (!parsed.success) return;
+
+  const student = await prisma.studentProfile.findUnique({
+    where: { userId: session.user.id },
+    select: { id: true },
+  });
+  if (!student) return;
+
+  await prisma.subjectRegistration.updateMany({
+    where: {
+      studentProfileId: student.id,
+      subjectId: parsed.data.subjectId,
+      termId: parsed.data.termId,
+      sessionId: parsed.data.sessionId,
+      status: "REGISTERED",
+    },
+    data: { status: "DROPPED" },
+  });
+
+  await logAudit({
+    actorUserId: session.user.id,
+    action: "DROP_SUBJECT",
+    metadataJson: {
+      studentProfileId: student.id,
+      subjectId: parsed.data.subjectId,
+      termId: parsed.data.termId,
+      sessionId: parsed.data.sessionId,
+    },
+  });
+
+  revalidatePath("/portal/student/subjects");
+}
+
 interface Props {
   searchParams: Promise<{
     sessionId?: string;
@@ -107,18 +151,21 @@ export default async function StudentSubjectsPage({ searchParams }: Props) {
     );
   }
 
-  const sessions = await prisma.academicSession.findMany({
-    orderBy: { startDate: "desc" },
-    select: { id: true, name: true },
-  });
-  const selectedSessionId = filters.sessionId ?? sessions[0]?.id ?? "";
+  const [{ session: activeSession, term: activeTerm }, sessions] = await Promise.all([
+    getActiveAcademicContext(),
+    prisma.academicSession.findMany({
+      orderBy: { startDate: "desc" },
+      select: { id: true, name: true },
+    }),
+  ]);
+  const selectedSessionId = filters.sessionId ?? activeSession?.id ?? sessions[0]?.id ?? "";
   const terms = selectedSessionId
     ? await prisma.term.findMany({
         where: { sessionId: selectedSessionId },
         orderBy: { startDate: "asc" },
       })
     : [];
-  const selectedTermId = filters.termId ?? terms[0]?.id ?? "";
+  const selectedTermId = filters.termId ?? (activeTerm?.sessionId === selectedSessionId ? activeTerm.id : terms[0]?.id ?? "");
   const selectedTerm = terms.find((row) => row.id === selectedTermId) ?? null;
 
   const [subjects, registrations, gateStatus] = await Promise.all([
@@ -209,7 +256,17 @@ export default async function StudentSubjectsPage({ searchParams }: Props) {
         <h2 className="font-semibold text-navy dark:text-white">Registered Subjects</h2>
         <ul className="mt-2 space-y-1 text-sm">
           {registrations.map((row) => (
-            <li key={row.id}>{row.subject.name}</li>
+            <li key={row.id} className="flex items-center justify-between rounded border border-gray-200 px-3 py-2 dark:border-white/10">
+              <span>{row.subject.name}</span>
+              <form action={dropSubjectAction}>
+                <input type="hidden" name="subjectId" value={row.subjectId} />
+                <input type="hidden" name="sessionId" value={selectedSessionId} />
+                <input type="hidden" name="termId" value={selectedTermId} />
+                <button className="rounded border border-rose-400 px-2 py-1 text-xs font-semibold text-rose-700 dark:text-rose-300">
+                  Drop
+                </button>
+              </form>
+            </li>
           ))}
           {registrations.length === 0 && (
             <p className="text-sm text-muted-light dark:text-gray-300">No subjects registered for this term.</p>

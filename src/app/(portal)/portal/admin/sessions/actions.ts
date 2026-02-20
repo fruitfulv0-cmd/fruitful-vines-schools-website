@@ -51,8 +51,12 @@ export async function createSession(prevState: any, formData: FormData) {
     }
 
     try {
+        const existingCount = await prisma.academicSession.count();
         await prisma.academicSession.create({
-            data: validated.data,
+            data: {
+                ...validated.data,
+                isActive: existingCount === 0,
+            },
         });
         revalidatePath("/portal/admin/sessions");
         return { success: true, message: "Session created successfully" };
@@ -75,8 +79,14 @@ export async function createTerm(prevState: any, formData: FormData) {
     }
 
     try {
+        const existingCount = await prisma.term.count({
+            where: { sessionId: validated.data.sessionId },
+        });
         await prisma.term.create({
-            data: validated.data,
+            data: {
+                ...validated.data,
+                isActive: existingCount === 0,
+            },
         });
         revalidatePath("/portal/admin/sessions");
         return { success: true, message: "Term created successfully" };
@@ -108,5 +118,50 @@ export async function deleteTerm(termId: string) {
         return { success: true };
     } catch (error) {
         return { error: "Failed to delete term" };
+    }
+}
+
+export async function setActiveSession(sessionId: string) {
+    await assertAdminAccess();
+    try {
+        await prisma.$transaction(async (tx) => {
+            await tx.academicSession.updateMany({
+                data: { isActive: false },
+            });
+            await tx.academicSession.update({
+                where: { id: sessionId },
+                data: { isActive: true },
+            });
+        });
+        revalidatePath("/portal/admin/sessions");
+        return { success: true };
+    } catch (error) {
+        return { error: "Failed to set active session" };
+    }
+}
+
+export async function setActiveTerm(termId: string) {
+    await assertAdminAccess();
+    try {
+        const term = await prisma.term.findUnique({
+            where: { id: termId },
+            select: { sessionId: true },
+        });
+        if (!term) return { error: "Term not found" };
+
+        await prisma.$transaction(async (tx) => {
+            await tx.term.updateMany({
+                where: { sessionId: term.sessionId },
+                data: { isActive: false },
+            });
+            await tx.term.update({
+                where: { id: termId },
+                data: { isActive: true },
+            });
+        });
+        revalidatePath("/portal/admin/sessions");
+        return { success: true };
+    } catch (error) {
+        return { error: "Failed to set active term" };
     }
 }

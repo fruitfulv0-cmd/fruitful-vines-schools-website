@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/Table";
@@ -16,19 +16,22 @@ type StudentWithAttendance = {
     id: string;
     fullName: string;
     admissionNumber: string;
-    attendance?: {
+    attendanceRecords?: Array<{
+        subjectId?: string | null;
         status: "PRESENT" | "ABSENT" | "LATE" | "EXCUSED";
-    } | null;
+    }>;
 };
 
 type ClassWithStudents = {
     id: string;
     name: string;
+    subjects: { id: string; name: string }[];
     students: StudentWithAttendance[];
 };
 
 export default function TeacherAttendanceClient({ classes }: { classes: ClassWithStudents[] }) {
     const [selectedClassId, setSelectedClassId] = useState<string>(classes[0]?.id || "");
+    const [selectedSubjectId, setSelectedSubjectId] = useState<string>(classes[0]?.subjects?.[0]?.id || "");
     const [date, setDate] = useState<string>(new Date().toISOString().split('T')[0]);
     const [loadingMap, setLoadingMap] = useState<Record<string, boolean>>({});
     const [mode, setMode] = useState<"MANUAL" | "CSV">("MANUAL");
@@ -37,12 +40,20 @@ export default function TeacherAttendanceClient({ classes }: { classes: ClassWit
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const selectedClass = classes.find((c) => c.id === selectedClassId);
+    const selectedSubject = selectedClass?.subjects.find((s) => s.id === selectedSubjectId);
+
+    useEffect(() => {
+        if (selectedClass && !selectedClass.subjects.find((s) => s.id === selectedSubjectId)) {
+            setSelectedSubjectId(selectedClass.subjects[0]?.id || "");
+        }
+    }, [selectedClass, selectedSubjectId]);
 
     async function handleMark(studentId: string, status: "PRESENT" | "ABSENT" | "LATE" | "EXCUSED") {
         setLoadingMap((prev) => ({ ...prev, [studentId]: true }));
         const formData = new FormData();
         formData.append("studentId", studentId);
         formData.append("classId", selectedClassId);
+        if (selectedSubjectId) formData.append("subjectId", selectedSubjectId);
         formData.append("date", date);
         formData.append("status", status);
 
@@ -56,7 +67,7 @@ export default function TeacherAttendanceClient({ classes }: { classes: ClassWit
         setUploadResult(null);
 
         const formData = new FormData(e.currentTarget);
-        const res = await uploadAttendanceCsv(selectedClassId, formData);
+        const res = await uploadAttendanceCsv(selectedClassId, selectedSubjectId || undefined, formData);
 
         setUploadResult(res as any);
         setUploading(false);
@@ -73,12 +84,31 @@ export default function TeacherAttendanceClient({ classes }: { classes: ClassWit
                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Select Class</label>
                         <Select
                             value={selectedClassId}
-                            onChange={(e) => setSelectedClassId(e.target.value)}
+                            onChange={(e) => {
+                                const nextClassId = e.target.value;
+                                setSelectedClassId(nextClassId);
+                                const nextClass = classes.find((c) => c.id === nextClassId);
+                                setSelectedSubjectId(nextClass?.subjects?.[0]?.id || "");
+                            }}
                             className="w-48"
                         >
                             {classes.map((c) => (
                                 <option key={c.id} value={c.id}>
                                     {c.name}
+                                </option>
+                            ))}
+                        </Select>
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Subject</label>
+                        <Select
+                            value={selectedSubjectId}
+                            onChange={(e) => setSelectedSubjectId(e.target.value)}
+                            className="w-48"
+                        >
+                            {selectedClass?.subjects.map((subject) => (
+                                <option key={subject.id} value={subject.id}>
+                                    {subject.name}
                                 </option>
                             ))}
                         </Select>
@@ -121,7 +151,10 @@ export default function TeacherAttendanceClient({ classes }: { classes: ClassWit
             {mode === "MANUAL" ? (
                 <Card>
                     <CardHeader>
-                        <CardTitle>Attendance List - {selectedClass?.name}</CardTitle>
+                        <CardTitle>
+                            Attendance List - {selectedClass?.name}
+                            {selectedSubject ? ` (${selectedSubject.name})` : ""}
+                        </CardTitle>
                     </CardHeader>
                     <CardContent>
                         <Table>
@@ -136,16 +169,22 @@ export default function TeacherAttendanceClient({ classes }: { classes: ClassWit
                             <TableBody>
                                 {selectedClass?.students.map((student) => (
                                     <TableRow key={student.id}>
+                                        {(() => {
+                                            const attendance = student.attendanceRecords?.find(
+                                                (row) => (row.subjectId ?? "") === (selectedSubjectId ?? "")
+                                            );
+                                            return (
+                                                <>
                                         <TableCell className="font-medium">{student.fullName}</TableCell>
                                         <TableCell>{student.admissionNumber}</TableCell>
                                         <TableCell>
-                                            {student.attendance ? (
+                                            {attendance ? (
                                                 <Badge variant={
-                                                    student.attendance.status === "PRESENT" ? "success" :
-                                                        student.attendance.status === "ABSENT" ? "destructive" :
+                                                    attendance.status === "PRESENT" ? "success" :
+                                                        attendance.status === "ABSENT" ? "destructive" :
                                                             "warning"
                                                 }>
-                                                    {student.attendance.status}
+                                                    {attendance.status}
                                                 </Badge>
                                             ) : (
                                                 <span className="text-gray-400 text-sm">Not Marked</span>
@@ -182,6 +221,9 @@ export default function TeacherAttendanceClient({ classes }: { classes: ClassWit
                                                 </Button>
                                             </div>
                                         </TableCell>
+                                                </>
+                                            );
+                                        })()}
                                     </TableRow>
                                 ))}
                             </TableBody>
@@ -200,6 +242,7 @@ export default function TeacherAttendanceClient({ classes }: { classes: ClassWit
                                 <p className="font-semibold mb-1">Instructions:</p>
                                 <ul className="list-disc list-inside space-y-1 opacity-90">
                                     <li>Download the template for your class.</li>
+                                    <li>Template applies to selected subject: <b>{selectedSubject?.name || "N/A"}</b>.</li>
                                     <li>Mark status as <b>PRESENT, ABSENT, LATE, or EXCUSED</b>.</li>
                                     <li>Ensure date format is <b>YYYY-MM-DD</b>.</li>
                                     <li>Do not change Admission Numbers.</li>
@@ -219,7 +262,7 @@ export default function TeacherAttendanceClient({ classes }: { classes: ClassWit
                                     </p>
                                 </div>
                                 <a
-                                    href={`/api/attendance/template?classId=${selectedClassId}`}
+                                    href={`/api/attendance/template?classId=${selectedClassId}${selectedSubjectId ? `&subjectId=${selectedSubjectId}` : ""}`}
                                     className="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                                 >
                                     <FileDown size={16} />

@@ -70,6 +70,12 @@ enum ScheduleEventCategory {
   ACTIVITY
 }
 
+enum RegistrationRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model User {
   id            String   @id @default(uuid()) @db.Uuid
   email         String   @unique
@@ -83,6 +89,7 @@ model User {
   twoFactorSecretEncrypted String? @map("two_factor_secret_encrypted")
   twoFactorVerifiedAt DateTime? @map("two_factor_verified_at")
   twoFactorBackupCodesHashed String[] @default([]) @map("two_factor_backup_codes_hashed")
+  mustChangePassword Boolean @default(false) @map("must_change_password")
   isActive      Boolean  @default(true) @map("is_active")
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @updatedAt @map("updated_at")
@@ -104,6 +111,8 @@ model User {
   notifications Notification[]
   hodDepartments Department[] @relation("DepartmentHod")
   createdScheduleEvents ScheduleEvent[]
+  reviewedRegistrationRequests RegistrationRequest[] @relation("RegistrationRequestReviewer")
+  approvedRegistrationRequests RegistrationRequest[] @relation("RegistrationRequestApprovedUser")
 
   @@map("users")
 }
@@ -168,6 +177,7 @@ model AcademicSession {
   name       String   @unique
   startDate  DateTime @map("start_date") @db.Date
   endDate    DateTime @map("end_date") @db.Date
+  isActive   Boolean  @default(false) @map("is_active")
   isArchived Boolean  @default(false) @map("is_archived")
   createdAt  DateTime @default(now()) @map("created_at")
 
@@ -190,6 +200,7 @@ model Term {
   endDate     DateTime @map("end_date") @db.Date
   registrationOpenAt  DateTime? @map("registration_open_at")
   registrationCloseAt DateTime? @map("registration_close_at")
+  isActive    Boolean  @default(false) @map("is_active")
   isArchived  Boolean  @default(false) @map("is_archived")
   createdAt   DateTime @default(now()) @map("created_at")
 
@@ -237,6 +248,8 @@ model Subject {
   uploads   ResultBatchUpload[]
   timetable Timetable[]
   subjectRegistrations SubjectRegistration[]
+  teacherAssignments TeacherClassAssignment[]
+  attendance AttendanceRecord[]
 
   @@unique([name, classId])
   @@map("subjects")
@@ -246,11 +259,14 @@ model TeacherClassAssignment {
   id               String @id @default(uuid()) @db.Uuid
   teacherProfileId String @map("teacher_profile_id") @db.Uuid
   classId          String @map("class_id") @db.Uuid
+  subjectId        String? @map("subject_id") @db.Uuid
 
   teacherProfile TeacherProfile @relation(fields: [teacherProfileId], references: [id], onDelete: Cascade)
   classRoom      Classroom      @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subject        Subject?       @relation(fields: [subjectId], references: [id], onDelete: SetNull)
 
-  @@unique([teacherProfileId, classId])
+  @@unique([teacherProfileId, classId, subjectId])
+  @@index([teacherProfileId, classId])
   @@map("teacher_class_assignments")
 }
 
@@ -263,7 +279,13 @@ model Result {
   sessionId        String   @map("session_id") @db.Uuid
   batchUploadId    String?  @map("batch_upload_id") @db.Uuid
   score            Decimal  @db.Decimal(5, 2)
+  firstTest        Decimal? @map("first_test") @db.Decimal(5, 2)
+  midTermTest      Decimal? @map("mid_term_test") @db.Decimal(5, 2)
+  project          Decimal? @db.Decimal(5, 2)
+  examScore        Decimal? @map("exam_score") @db.Decimal(5, 2)
+  isMock           Boolean  @default(false) @map("is_mock")
   createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
 
   studentProfile StudentProfile  @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
   subject        Subject         @relation(fields: [subjectId], references: [id], onDelete: Cascade)
@@ -501,6 +523,7 @@ model AttendanceRecord {
   id               String           @id @default(uuid()) @db.Uuid
   studentProfileId String           @map("student_profile_id") @db.Uuid
   classId          String           @map("class_id") @db.Uuid
+  subjectId        String?          @map("subject_id") @db.Uuid
   sessionId        String           @map("session_id") @db.Uuid
   termId           String           @map("term_id") @db.Uuid
   date             DateTime         @db.Date
@@ -511,11 +534,13 @@ model AttendanceRecord {
 
   studentProfile StudentProfile  @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
   classRoom      Classroom       @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subject        Subject?        @relation(fields: [subjectId], references: [id], onDelete: SetNull)
   session        AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   term           Term            @relation(fields: [termId], references: [id], onDelete: Cascade)
   markedBy       User?           @relation(fields: [markedById], references: [id], onDelete: SetNull)
 
-  @@unique([studentProfileId, date, classId])
+  @@unique([studentProfileId, date, classId, subjectId])
+  @@index([classId, date, subjectId])
   @@map("attendance_records")
 }
 
@@ -563,6 +588,34 @@ model Notification {
   @@index([recipientUserId, createdAt])
   @@index([recipientUserId, readAt])
   @@map("notifications")
+}
+
+model RegistrationRequest {
+  id                  String                    @id @default(uuid()) @db.Uuid
+  email               String
+  firstName           String                    @map("first_name")
+  lastName            String                    @map("last_name")
+  phone               String?
+  wardName            String?                   @map("ward_name")
+  wardAdmissionNumber String?                   @map("ward_admission_number")
+  wardClass           String?                   @map("ward_class")
+  notes               String?
+  assignedRole        Role?                     @map("assigned_role")
+  status              RegistrationRequestStatus @default(PENDING)
+  acknowledgedAt      DateTime?                 @map("acknowledged_at")
+  reviewedByUserId    String?                   @map("reviewed_by_user_id") @db.Uuid
+  approvedUserId      String?                   @map("approved_user_id") @db.Uuid
+  reviewComment       String?                   @map("review_comment")
+  reviewedAt          DateTime?                 @map("reviewed_at")
+  createdAt           DateTime                  @default(now()) @map("created_at")
+  updatedAt           DateTime                  @updatedAt @map("updated_at")
+
+  reviewedBy User? @relation("RegistrationRequestReviewer", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
+  approvedUser User? @relation("RegistrationRequestApprovedUser", fields: [approvedUserId], references: [id], onDelete: SetNull)
+
+  @@index([email, status])
+  @@index([status, createdAt])
+  @@map("registration_requests")
 }
 
 model VerificationToken {

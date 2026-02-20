@@ -8,6 +8,15 @@ import { requireRole } from "@/lib/auth/rbac";
 import { prisma } from "@/lib/prisma";
 import { manualResultUploadSchema } from "@/lib/validation/schemas";
 import { logAudit } from "@/lib/portal/audit";
+import {
+  hasAnyResultComponent,
+  parseOptionalNumber,
+  PreparedResultInput,
+  upsertResultComponents,
+  validateComponentScores,
+  validateTeacherUploadContext,
+} from "@/lib/portal/result-entry";
+import { getActiveAcademicContext } from "@/lib/portal/results";
 
 interface Props {
   searchParams: Promise<{
@@ -37,50 +46,6 @@ function buildResultsRedirect(params: {
   return `/portal/teacher/results${query ? `?${query}` : ""}`;
 }
 
-async function validateTeacherUploadContext(params: {
-  userId: string;
-  classId: string;
-  subjectId: string;
-  termId: string;
-  sessionId: string;
-}) {
-  const teacher = await prisma.teacherProfile.findUnique({
-    where: { userId: params.userId },
-    select: { id: true },
-  });
-  if (!teacher) throw new Error("Teacher profile not found.");
-
-  const [assignment, subject, term] = await Promise.all([
-    prisma.teacherClassAssignment.findFirst({
-      where: { teacherProfileId: teacher.id, classId: params.classId },
-      select: { id: true },
-    }),
-    prisma.subject.findUnique({
-      where: { id: params.subjectId },
-      select: { id: true, classId: true },
-    }),
-    prisma.term.findUnique({
-      where: { id: params.termId },
-      select: { id: true, sessionId: true },
-    }),
-  ]);
-
-  if (!assignment) throw new Error("Teacher is not assigned to this class.");
-  if (!subject || subject.classId !== params.classId) {
-    throw new Error("Selected subject does not belong to the selected class.");
-  }
-  if (!term || term.sessionId !== params.sessionId) {
-    throw new Error("Selected term does not belong to the selected academic session.");
-  }
-
-  const students = await prisma.studentProfile.findMany({
-    where: { classId: params.classId },
-    select: { id: true, admissionNumber: true },
-  });
-
-  return { teacher, students };
-}
-
 async function manualUploadAction(formData: FormData) {
   "use server";
   const parsed = manualResultUploadSchema.safeParse({
@@ -96,7 +61,6 @@ async function manualUploadAction(formData: FormData) {
 
   try {
     const session = await requireRole("teacher");
-
     const context = await validateTeacherUploadContext({
       userId: session.user.id,
       classId: parsed.data.classId,
@@ -104,102 +68,80 @@ async function manualUploadAction(formData: FormData) {
       termId: parsed.data.termId,
       sessionId: parsed.data.sessionId,
     });
+    const isMock = String(formData.get("isMock") ?? "") === "on";
 
-    const studentIdSet = new Set(context.students.map((student) => student.id));
-    const prepared: Array<{ studentProfileId: string; score: number }> = [];
+    const prepared: PreparedResultInput[] = [];
+    for (const student of context.students) {
+      const firstTest = parseOptionalNumber(formData.get(`firstTest_${student.id}`));
+      const midTermTest = parseOptionalNumber(formData.get(`midTermTest_${student.id}`));
+      const project = parseOptionalNumber(formData.get(`project_${student.id}`));
+      const examScore = parseOptionalNumber(formData.get(`examScore_${student.id}`));
 
-    for (const [key, value] of formData.entries()) {
-      if (!key.startsWith("score_")) continue;
+      if ([firstTest, midTermTest, project, examScore].some((value) => Number.isNaN(value))) {
+        redirect(buildResultsRedirect({ ...parsed.data, error: "All score fields must be numeric values." }));
+      }
 
-      const studentId = key.replace("score_", "");
-      const raw = String(value ?? "").trim();
-      if (!raw) continue;
-
-      if (!studentIdSet.has(studentId)) {
+      const payload = { firstTest, midTermTest, project, examScore };
+      if (!hasAnyResultComponent(payload)) continue;
+      if (!validateComponentScores(payload)) {
         redirect(
           buildResultsRedirect({
             ...parsed.data,
-            error: "Submitted sheet includes a student outside the selected class.",
+            error: "Score limits: First/Mid/Project must be 0-10, Exam must be 0-70.",
           })
         );
       }
 
-      const score = Number(raw);
-      if (!Number.isFinite(score) || score < 0 || score > 100) {
-        redirect(
-          buildResultsRedirect({
-            ...parsed.data,
-            error: "Scores must be numeric values between 0 and 100.",
-          })
-        );
-      }
-
-      prepared.push({ studentProfileId: studentId, score });
+      prepared.push({
+        studentProfileId: student.id,
+        admissionNumber: student.admissionNumber,
+        ...payload,
+        isMock,
+      });
     }
 
     if (prepared.length === 0) {
-      redirect(buildResultsRedirect({ ...parsed.data, error: "No scores were provided." }));
+      redirect(buildResultsRedirect({ ...parsed.data, error: "No result components were provided." }));
     }
 
-    const duplicates = await prisma.result.findMany({
-      where: {
-        studentProfileId: { in: prepared.map((row) => row.studentProfileId) },
-        subjectId: parsed.data.subjectId,
-        classId: parsed.data.classId,
-        termId: parsed.data.termId,
-        sessionId: parsed.data.sessionId,
-      },
-      select: { id: true, studentProfileId: true },
-    });
-
-    if (duplicates.length > 0) {
-      redirect(
-        buildResultsRedirect({
-          ...parsed.data,
-          error: "Duplicate results already exist for one or more students.",
-        })
-      );
-    }
-
-    const batch = await prisma.resultBatchUpload.create({
-      data: {
-        uploaderUserId: session.user.id,
-        classId: parsed.data.classId,
-        subjectId: parsed.data.subjectId,
-        termId: parsed.data.termId,
-        sessionId: parsed.data.sessionId,
-        method: "MANUAL",
-        originalFilename: "manual-entry",
-        status: "DRAFT",
-      },
-    });
-
-    await prisma.result.createMany({
-      data: prepared.map((row) => ({
-        studentProfileId: row.studentProfileId,
-        subjectId: parsed.data.subjectId,
-        classId: parsed.data.classId,
-        termId: parsed.data.termId,
-        sessionId: parsed.data.sessionId,
-        batchUploadId: batch.id,
-        score: row.score,
-      })),
+    const batch = await upsertResultComponents({
+      uploaderUserId: session.user.id,
+      classId: parsed.data.classId,
+      subjectId: parsed.data.subjectId,
+      termId: parsed.data.termId,
+      sessionId: parsed.data.sessionId,
+      method: "MANUAL",
+      originalFilename: "manual-entry-components",
+      prepared,
     });
 
     await logAudit({
       actorUserId: session.user.id,
-      action: "UPLOAD_RESULTS_MANUAL",
-      metadataJson: { batchId: batch.id, created: prepared.length },
+      action: "UPLOAD_RESULTS_MANUAL_COMPONENTS",
+      metadataJson: { batchId: batch.id, affected: prepared.length, isMock },
     });
 
     revalidatePath("/portal/teacher/results");
-    redirect(buildResultsRedirect({ ...parsed.data, ok: `Saved ${prepared.length} manual results.` }));
+    redirect(buildResultsRedirect({ ...parsed.data, ok: `Saved results for ${prepared.length} students.` }));
   } catch (error) {
     if (isRedirectError(error)) throw error;
     console.error("[teacher/results] manual upload failed", error);
-    redirect(buildResultsRedirect({ ...parsed.data, error: "Manual upload failed. Please try again." }));
+    redirect(
+      buildResultsRedirect({
+        ...parsed.data,
+        error: error instanceof Error ? error.message : "Manual upload failed. Please try again.",
+      })
+    );
   }
 }
+
+type CsvRow = {
+  admissionNumber?: string;
+  firstTest?: string;
+  midTermTest?: string;
+  project?: string;
+  examScore?: string;
+};
 
 async function csvUploadAction(formData: FormData) {
   "use server";
@@ -228,33 +170,26 @@ async function csvUploadAction(formData: FormData) {
       termId: parsed.data.termId,
       sessionId: parsed.data.sessionId,
     });
-
     const byAdmission = new Map(context.students.map((student) => [student.admissionNumber, student]));
-    const text = await file.text();
-    const rows = parse(text, {
+    const isMock = String(formData.get("isMock") ?? "") === "on";
+
+    const rows = parse(await file.text(), {
       columns: true,
       skip_empty_lines: true,
       trim: true,
-    }) as Array<{ admissionNumber?: string; score?: string }>;
+    }) as CsvRow[];
 
     if (rows.length === 0) {
       redirect(buildResultsRedirect({ ...parsed.data, error: "CSV contains no rows." }));
     }
 
+    const prepared: PreparedResultInput[] = [];
     const seen = new Set<string>();
-    const prepared: Array<{ studentProfileId: string; score: number; admissionNumber: string }> = [];
 
     for (const row of rows) {
       const admissionNumber = String(row.admissionNumber ?? "").trim();
-      const score = Number(String(row.score ?? ""));
-
-      if (!admissionNumber || !Number.isFinite(score) || score < 0 || score > 100) {
-        redirect(
-          buildResultsRedirect({
-            ...parsed.data,
-            error: "Invalid CSV format. Use admissionNumber and score (0-100).",
-          })
-        );
+      if (!admissionNumber) {
+        redirect(buildResultsRedirect({ ...parsed.data, error: "Every CSV row must include admissionNumber." }));
       }
       if (seen.has(admissionNumber)) {
         redirect(buildResultsRedirect({ ...parsed.data, error: `Duplicate admission number: ${admissionNumber}.` }));
@@ -263,74 +198,75 @@ async function csvUploadAction(formData: FormData) {
 
       const student = byAdmission.get(admissionNumber);
       if (!student) {
-        redirect(buildResultsRedirect({ ...parsed.data, error: `Student not found: ${admissionNumber}.` }));
+        redirect(buildResultsRedirect({ ...parsed.data, error: `Student not found in class: ${admissionNumber}.` }));
       }
 
-      prepared.push({ studentProfileId: student.id, score, admissionNumber });
+      const payload = {
+        firstTest: parseOptionalNumber(row.firstTest),
+        midTermTest: parseOptionalNumber(row.midTermTest),
+        project: parseOptionalNumber(row.project),
+        examScore: parseOptionalNumber(row.examScore),
+      };
+
+      if ([payload.firstTest, payload.midTermTest, payload.project, payload.examScore].some((value) => Number.isNaN(value))) {
+        redirect(buildResultsRedirect({ ...parsed.data, error: `Invalid numeric value for ${admissionNumber}.` }));
+      }
+      if (!hasAnyResultComponent(payload)) continue;
+      if (!validateComponentScores(payload)) {
+        redirect(
+          buildResultsRedirect({
+            ...parsed.data,
+            error: `Score limits failed for ${admissionNumber} (First/Mid/Project: 0-10, Exam: 0-70).`,
+          })
+        );
+      }
+
+      prepared.push({
+        studentProfileId: student.id,
+        admissionNumber: student.admissionNumber,
+        ...payload,
+        isMock,
+      });
     }
 
-    const duplicates = await prisma.result.findMany({
-      where: {
-        studentProfileId: { in: prepared.map((row) => row.studentProfileId) },
-        subjectId: parsed.data.subjectId,
-        classId: parsed.data.classId,
-        termId: parsed.data.termId,
-        sessionId: parsed.data.sessionId,
-      },
-      select: { studentProfileId: true },
-    });
-    if (duplicates.length > 0) {
-      redirect(
-        buildResultsRedirect({
-          ...parsed.data,
-          error: "Duplicate result entries already exist for one or more students.",
-        })
-      );
+    if (prepared.length === 0) {
+      redirect(buildResultsRedirect({ ...parsed.data, error: "CSV had no score components to upload." }));
     }
 
-    const batch = await prisma.resultBatchUpload.create({
-      data: {
-        uploaderUserId: session.user.id,
-        classId: parsed.data.classId,
-        subjectId: parsed.data.subjectId,
-        termId: parsed.data.termId,
-        sessionId: parsed.data.sessionId,
-        method: "CSV",
-        originalFilename: file.name,
-        status: "DRAFT",
-      },
-    });
-
-    await prisma.result.createMany({
-      data: prepared.map((row) => ({
-        studentProfileId: row.studentProfileId,
-        subjectId: parsed.data.subjectId,
-        classId: parsed.data.classId,
-        termId: parsed.data.termId,
-        sessionId: parsed.data.sessionId,
-        batchUploadId: batch.id,
-        score: row.score,
-      })),
+    const batch = await upsertResultComponents({
+      uploaderUserId: session.user.id,
+      classId: parsed.data.classId,
+      subjectId: parsed.data.subjectId,
+      termId: parsed.data.termId,
+      sessionId: parsed.data.sessionId,
+      method: "CSV",
+      originalFilename: file.name,
+      prepared,
     });
 
     await logAudit({
       actorUserId: session.user.id,
-      action: "UPLOAD_RESULTS_CSV",
-      metadataJson: { batchId: batch.id, filename: file.name, created: prepared.length },
+      action: "UPLOAD_RESULTS_CSV_COMPONENTS",
+      metadataJson: { batchId: batch.id, filename: file.name, affected: prepared.length, isMock },
     });
 
     revalidatePath("/portal/teacher/results");
-    redirect(buildResultsRedirect({ ...parsed.data, ok: `Uploaded ${prepared.length} CSV results.` }));
+    redirect(buildResultsRedirect({ ...parsed.data, ok: `Uploaded results for ${prepared.length} students.` }));
   } catch (error) {
     if (isRedirectError(error)) throw error;
     console.error("[teacher/results] csv upload failed", error);
-    redirect(buildResultsRedirect({ ...parsed.data, error: "CSV upload failed. Please try again." }));
+    redirect(
+      buildResultsRedirect({
+        ...parsed.data,
+        error: error instanceof Error ? error.message : "CSV upload failed. Please try again.",
+      })
+    );
   }
 }
 
 export default async function TeacherResultsPage({ searchParams }: Props) {
   const session = await requireRole("teacher");
-  const { classId, subjectId, termId, sessionId } = await searchParams;
+  const filters = await searchParams;
 
   const teacher = await prisma.teacherProfile.findUnique({ where: { userId: session.user.id } });
   if (!teacher) {
@@ -343,41 +279,69 @@ export default async function TeacherResultsPage({ searchParams }: Props) {
 
   const assignments = await prisma.teacherClassAssignment.findMany({
     where: { teacherProfileId: teacher.id },
-    include: { classRoom: true },
+    include: {
+      classRoom: { select: { id: true, name: true } },
+      subject: { select: { id: true, name: true } },
+    },
+    orderBy: [{ classRoom: { name: "asc" } }, { subject: { name: "asc" } }],
   });
 
-  const [subjects, terms, sessions, students, uploads] = await Promise.all([
-    classId ? prisma.subject.findMany({ where: { classId } }) : Promise.resolve([]),
-    prisma.term.findMany({ orderBy: { startDate: "desc" } }),
+  const classOptions = Array.from(
+    new Map(assignments.map((assignment) => [assignment.classRoom.id, assignment.classRoom])).values()
+  );
+
+  const { session: activeSession, term: activeTerm } = await getActiveAcademicContext();
+  const selectedClassId = filters.classId ?? classOptions[0]?.id ?? "";
+  const selectedSessionId = filters.sessionId ?? activeSession?.id ?? "";
+
+  const [sessions, terms] = await Promise.all([
     prisma.academicSession.findMany({ orderBy: { startDate: "desc" } }),
-    classId ? prisma.studentProfile.findMany({ where: { classId }, orderBy: { fullName: "asc" } }) : Promise.resolve([]),
+    selectedSessionId
+      ? prisma.term.findMany({ where: { sessionId: selectedSessionId }, orderBy: { startDate: "asc" } })
+      : Promise.resolve([]),
+  ]);
+
+  const selectedTermId =
+    filters.termId ?? (activeTerm?.sessionId === selectedSessionId ? activeTerm.id : terms[0]?.id ?? "");
+  const subjectOptions = assignments
+    .filter((assignment) => assignment.classId === selectedClassId && assignment.subject)
+    .map((assignment) => assignment.subject!)
+    .filter((subject, index, list) => list.findIndex((row) => row.id === subject.id) === index);
+  const selectedSubjectId = filters.subjectId ?? subjectOptions[0]?.id ?? "";
+
+  const [students, uploads] = await Promise.all([
+    selectedClassId ? prisma.studentProfile.findMany({ where: { classId: selectedClassId }, orderBy: { fullName: "asc" } }) : Promise.resolve([]),
     prisma.resultBatchUpload.findMany({
       where: { uploaderUserId: session.user.id },
+      include: {
+        classRoom: { select: { name: true } },
+        subject: { select: { name: true } },
+      },
       orderBy: { createdAt: "desc" },
       take: 20,
     }),
   ]);
 
   return (
-    <RoleShell role="teacher" title="Upload Results (Manual + CSV)">
+    <RoleShell role="teacher" title="Upload Results (CA + Exam)">
       <form method="GET" className="grid gap-3 rounded-xl border border-gray-200 p-4 dark:border-white/15 sm:grid-cols-4">
-        <select name="classId" defaultValue={classId} className="rounded border border-gray-300 px-3 py-2 text-sm" required>
+        <select name="classId" defaultValue={selectedClassId} className="rounded border border-gray-300 px-3 py-2 text-sm" required>
           <option value="">Select class</option>
-          {assignments.map((assignment) => (
-            <option key={assignment.classId} value={assignment.classId}>
-              {assignment.classRoom.name}
+          {classOptions.map((classroom) => (
+            <option key={classroom.id} value={classroom.id}>
+              {classroom.name}
             </option>
           ))}
         </select>
-        <select name="subjectId" defaultValue={subjectId} className="rounded border border-gray-300 px-3 py-2 text-sm" required>
-          <option value="">Select subject</option>
-          {subjects.map((subject) => (
+        <select name="subjectId" defaultValue={selectedSubjectId} className="rounded border border-gray-300 px-3 py-2 text-sm" required>
+          <option value="">Select assigned subject</option>
+          {subjectOptions.map((subject) => (
             <option key={subject.id} value={subject.id}>
               {subject.name}
             </option>
           ))}
         </select>
-        <select name="sessionId" defaultValue={sessionId} className="rounded border border-gray-300 px-3 py-2 text-sm" required>
+        <select name="sessionId" defaultValue={selectedSessionId} className="rounded border border-gray-300 px-3 py-2 text-sm" required>
           <option value="">Select session</option>
           {sessions.map((sessionRow) => (
             <option key={sessionRow.id} value={sessionRow.id}>
@@ -385,7 +349,7 @@ export default async function TeacherResultsPage({ searchParams }: Props) {
             </option>
           ))}
         </select>
-        <select name="termId" defaultValue={termId} className="rounded border border-gray-300 px-3 py-2 text-sm" required>
+        <select name="termId" defaultValue={selectedTermId} className="rounded border border-gray-300 px-3 py-2 text-sm" required>
           <option value="">Select term</option>
           {terms.map((term) => (
             <option key={term.id} value={term.id}>
@@ -396,38 +360,50 @@ export default async function TeacherResultsPage({ searchParams }: Props) {
         <button className="brand-btn-primary w-fit sm:col-span-4">Load Class Sheet</button>
       </form>
 
-      {classId && subjectId && termId && sessionId && (
+      {selectedClassId && selectedSubjectId && selectedTermId && selectedSessionId && (
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
           <form action={manualUploadAction} className="rounded-xl border border-gray-200 p-4 dark:border-white/15">
             <h2 className="font-semibold text-navy dark:text-white">Manual Entry</h2>
-            <input type="hidden" name="classId" value={classId} />
-            <input type="hidden" name="subjectId" value={subjectId} />
-            <input type="hidden" name="termId" value={termId} />
-            <input type="hidden" name="sessionId" value={sessionId} />
+            <p className="mt-1 text-xs text-muted-light dark:text-gray-300">
+              Enter any component now and submit again later for missing components.
+            </p>
+            <input type="hidden" name="classId" value={selectedClassId} />
+            <input type="hidden" name="subjectId" value={selectedSubjectId} />
+            <input type="hidden" name="termId" value={selectedTermId} />
+            <input type="hidden" name="sessionId" value={selectedSessionId} />
+            <label className="mt-3 flex items-center gap-2 text-xs font-medium text-gray-700 dark:text-gray-200">
+              <input type="checkbox" name="isMock" className="size-4" />
+              Mark as mock exam entry
+            </label>
 
-            <div className="mt-3 max-h-[420px] overflow-auto rounded border border-gray-200 dark:border-white/10">
-              <table className="w-full text-sm">
+            <div className="mt-3 max-h-[440px] overflow-auto rounded border border-gray-200 dark:border-white/10">
+              <table className="w-full text-xs">
                 <thead className="bg-gray-50 dark:bg-slate-800">
                   <tr>
-                    <th className="px-3 py-2 text-left">Admission No</th>
-                    <th className="px-3 py-2 text-left">Student</th>
-                    <th className="px-3 py-2 text-left">Score</th>
+                    <th className="px-2 py-2 text-left">Admission</th>
+                    <th className="px-2 py-2 text-left">Student</th>
+                    <th className="px-2 py-2 text-left">1st (10)</th>
+                    <th className="px-2 py-2 text-left">Mid (10)</th>
+                    <th className="px-2 py-2 text-left">Project (10)</th>
+                    <th className="px-2 py-2 text-left">Exam (70)</th>
                   </tr>
                 </thead>
                 <tbody>
                   {students.map((student) => (
                     <tr key={student.id} className="border-t border-gray-100 dark:border-white/10">
-                      <td className="px-3 py-2 font-mono text-xs">{student.admissionNumber}</td>
-                      <td className="px-3 py-2">{student.fullName}</td>
-                      <td className="px-3 py-2">
-                        <input
-                          type="number"
-                          min={0}
-                          max={100}
-                          step="0.01"
-                          name={`score_${student.id}`}
-                          className="w-24 rounded border border-gray-300 px-2 py-1"
-                        />
+                      <td className="px-2 py-2 font-mono">{student.admissionNumber}</td>
+                      <td className="px-2 py-2">{student.fullName}</td>
+                      <td className="px-2 py-2">
+                        <input type="number" min={0} max={10} step="0.01" name={`firstTest_${student.id}`} className="w-20 rounded border border-gray-300 px-2 py-1" />
+                      </td>
+                      <td className="px-2 py-2">
+                        <input type="number" min={0} max={10} step="0.01" name={`midTermTest_${student.id}`} className="w-20 rounded border border-gray-300 px-2 py-1" />
+                      </td>
+                      <td className="px-2 py-2">
+                        <input type="number" min={0} max={10} step="0.01" name={`project_${student.id}`} className="w-20 rounded border border-gray-300 px-2 py-1" />
+                      </td>
+                      <td className="px-2 py-2">
+                        <input type="number" min={0} max={70} step="0.01" name={`examScore_${student.id}`} className="w-20 rounded border border-gray-300 px-2 py-1" />
                       </td>
                     </tr>
                   ))}
@@ -440,16 +416,20 @@ export default async function TeacherResultsPage({ searchParams }: Props) {
 
           <form action={csvUploadAction} className="rounded-xl border border-gray-200 p-4 dark:border-white/15" encType="multipart/form-data">
             <h2 className="font-semibold text-navy dark:text-white">CSV Upload</h2>
-            <input type="hidden" name="classId" value={classId} />
-            <input type="hidden" name="subjectId" value={subjectId} />
-            <input type="hidden" name="termId" value={termId} />
-            <input type="hidden" name="sessionId" value={sessionId} />
+            <input type="hidden" name="classId" value={selectedClassId} />
+            <input type="hidden" name="subjectId" value={selectedSubjectId} />
+            <input type="hidden" name="termId" value={selectedTermId} />
+            <input type="hidden" name="sessionId" value={selectedSessionId} />
+            <label className="mt-3 flex items-center gap-2 text-xs font-medium text-gray-700 dark:text-gray-200">
+              <input type="checkbox" name="isMock" className="size-4" />
+              Mark CSV upload as mock exam
+            </label>
 
             <p className="mt-2 text-sm text-muted-light dark:text-gray-300">
-              Download template, fill with <code>admissionNumber,score</code>, then upload.
+              Use columns: <code>admissionNumber,firstTest,midTermTest,project,examScore</code>.
             </p>
             <Link
-              href={`/api/results/template?classId=${classId}`}
+              href={`/api/results/template?classId=${selectedClassId}&subjectId=${selectedSubjectId}`}
               className="mt-3 inline-block rounded bg-navy px-3 py-2 text-sm font-semibold text-white"
             >
               Download CSV Template
@@ -467,14 +447,22 @@ export default async function TeacherResultsPage({ searchParams }: Props) {
         </div>
       )}
 
+      {selectedClassId && subjectOptions.length === 0 && (
+        <p className="mt-4 rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-500/40 dark:bg-amber-950/20 dark:text-amber-300">
+          No subject-level assignment found for this class. Ask admin/HoD to assign you to specific subjects first.
+        </p>
+      )}
+
       <div className="mt-8 rounded-xl border border-gray-200 p-4 dark:border-white/15">
         <h2 className="font-display text-lg font-semibold text-navy dark:text-white">Recent Upload Batches</h2>
         <ul className="mt-3 space-y-2 text-sm">
           {uploads.map((upload) => (
             <li key={upload.id} className="rounded border border-gray-200 px-3 py-2 dark:border-white/10">
-              {upload.method} · {upload.originalFilename} · {upload.status} · {new Date(upload.createdAt).toLocaleString()}
+              {upload.classRoom.name} · {upload.subject.name} · {upload.method} · {upload.status} ·{" "}
+              {new Date(upload.createdAt).toLocaleString()}
             </li>
           ))}
+          {uploads.length === 0 && <p className="text-sm text-muted-light dark:text-gray-300">No uploads yet.</p>}
         </ul>
       </div>
     </RoleShell>

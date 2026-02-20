@@ -2,7 +2,13 @@ import PDFDocument from "pdfkit";
 
 export interface ResultPdfRow {
   subject: string;
+  firstTest?: number | null;
+  midTermTest?: number | null;
+  project?: number | null;
+  examScore?: number | null;
   score: number;
+  grade?: string;
+  remark?: string;
 }
 
 export interface ResultPdfPayload {
@@ -42,8 +48,14 @@ export async function generateResultPdf(payload: ResultPdfPayload): Promise<Buff
     doc.text(`Generated: ${payload.generatedAt.toLocaleString()}`);
     doc.moveDown();
 
-    doc.font("Helvetica-Bold").text("Subject", 40, doc.y, { width: 350 });
-    doc.text("Score", 420, doc.y - 14, { width: 100, align: "right" });
+    doc.font("Helvetica-Bold").text("Subject", 40, doc.y, { width: 140 });
+    doc.text("1st", 190, doc.y - 14, { width: 40, align: "right" });
+    doc.text("Mid", 235, doc.y - 14, { width: 40, align: "right" });
+    doc.text("Proj", 280, doc.y - 14, { width: 40, align: "right" });
+    doc.text("Exam", 325, doc.y - 14, { width: 45, align: "right" });
+    doc.text("Total", 380, doc.y - 14, { width: 45, align: "right" });
+    doc.text("Grade", 430, doc.y - 14, { width: 45, align: "right" });
+    doc.text("Remark", 480, doc.y - 14, { width: 70, align: "right" });
     doc.moveDown(0.3);
     doc.moveTo(40, doc.y).lineTo(555, doc.y).stroke();
     doc.moveDown(0.5);
@@ -52,8 +64,14 @@ export async function generateResultPdf(payload: ResultPdfPayload): Promise<Buff
     let total = 0;
     payload.rows.forEach((row) => {
       total += row.score;
-      doc.text(row.subject, 40, doc.y, { width: 350 });
-      doc.text(row.score.toFixed(2), 420, doc.y - 14, { width: 100, align: "right" });
+      doc.text(row.subject, 40, doc.y, { width: 140 });
+      doc.text(row.firstTest !== null && row.firstTest !== undefined ? row.firstTest.toFixed(2) : "-", 190, doc.y - 14, { width: 40, align: "right" });
+      doc.text(row.midTermTest !== null && row.midTermTest !== undefined ? row.midTermTest.toFixed(2) : "-", 235, doc.y - 14, { width: 40, align: "right" });
+      doc.text(row.project !== null && row.project !== undefined ? row.project.toFixed(2) : "-", 280, doc.y - 14, { width: 40, align: "right" });
+      doc.text(row.examScore !== null && row.examScore !== undefined ? row.examScore.toFixed(2) : "-", 325, doc.y - 14, { width: 45, align: "right" });
+      doc.text(row.score.toFixed(2), 380, doc.y - 14, { width: 45, align: "right" });
+      doc.text(row.grade ?? "-", 430, doc.y - 14, { width: 45, align: "right" });
+      doc.text(row.remark ?? "-", 480, doc.y - 14, { width: 70, align: "right" });
       doc.moveDown(0.6);
     });
 

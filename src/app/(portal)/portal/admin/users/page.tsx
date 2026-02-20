@@ -137,6 +137,26 @@ async function unlockUserSignInAction(formData: FormData) {
   revalidatePath("/portal/admin/users");
 }
 
+async function setUserActiveAction(formData: FormData) {
+  "use server";
+  const session = await requireAuth(["admin", "super_admin"]);
+  const userId = String(formData.get("userId") ?? "");
+  const active = String(formData.get("active") ?? "") === "true";
+  if (!userId || userId === session.user.id) return;
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: { isActive: active },
+  });
+
+  await logAudit({
+    actorUserId: session.user.id,
+    action: active ? "ACTIVATE_USER" : "DEACTIVATE_USER",
+    metadataJson: { userId, active },
+  });
+  revalidatePath("/portal/admin/users");
+}
+
 export default async function PortalAdminUsersPage() {
   const session = await requireAuth(["admin", "super_admin"]);
   const isSuperAdmin = canManagePrivilegedRoles(session.user.role);
@@ -173,6 +193,7 @@ export default async function PortalAdminUsersPage() {
                 <th className="px-3 py-2 text-left">Name</th>
                 <th className="px-3 py-2 text-left">Email</th>
                 <th className="px-3 py-2 text-left">Role</th>
+                <th className="px-3 py-2 text-left">Status</th>
                 <th className="px-3 py-2 text-left">2FA</th>
                 <th className="px-3 py-2 text-left">Action</th>
               </tr>
@@ -183,6 +204,11 @@ export default async function PortalAdminUsersPage() {
                   <td className="px-3 py-2">{user.firstName} {user.lastName}</td>
                   <td className="px-3 py-2">{user.email}</td>
                   <td className="px-3 py-2 capitalize">{user.role}</td>
+                  <td className="px-3 py-2">
+                    <span className={`rounded px-2 py-1 text-xs font-semibold ${user.isActive ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-700"}`}>
+                      {user.isActive ? "ACTIVE" : "INACTIVE"}
+                    </span>
+                  </td>
                   <td className="px-3 py-2">
                     {isRoleTwoFactorRequired(user.role) ? (
                       <div className="space-y-1 text-xs">
@@ -242,6 +268,16 @@ export default async function PortalAdminUsersPage() {
                           Unlock Sign-In
                         </button>
                       </form>
+
+                      {user.id !== session.user.id && (
+                        <form action={setUserActiveAction}>
+                          <input type="hidden" name="userId" value={user.id} />
+                          <input type="hidden" name="active" value={user.isActive ? "false" : "true"} />
+                          <button className={`rounded px-2 py-1 text-xs font-semibold ${user.isActive ? "border border-rose-500 text-rose-700 dark:text-rose-300" : "border border-emerald-500 text-emerald-700 dark:text-emerald-300"}`}>
+                            {user.isActive ? "Deactivate User" : "Activate User"}
+                          </button>
+                        </form>
+                      )}
                     </div>
                   </td>
                 </tr>

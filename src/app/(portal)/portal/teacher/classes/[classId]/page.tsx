@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { BookOpen, Users, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
+import RoleShell from "@/components/portal/RoleShell";
 
 export default async function TeacherClassDetails({
     params,
@@ -51,8 +52,18 @@ export default async function TeacherClassDetails({
         notFound();
     }
 
+    const recentAttendance = await (prisma as any).attendanceRecord.findMany({
+        where: { classId },
+        include: {
+            studentProfile: { select: { fullName: true } },
+            subject: { select: { name: true } },
+        },
+        orderBy: { date: "desc" },
+        take: 20,
+    });
+
     return (
-        <div>
+        <RoleShell role="teacher" title={classRoom.name}>
             <div className="mb-6">
                 <Link
                     href="/portal/teacher"
@@ -61,10 +72,7 @@ export default async function TeacherClassDetails({
                     <ArrowLeft size={16} className="mr-1" />
                     Dashboard
                 </Link>
-                <h1 className="text-2xl font-display font-bold text-text-light dark:text-text-dark">
-                    {classRoom.name}
-                </h1>
-                <p className="text-muted-light dark:text-muted-dark">
+                <p className="text-muted-light dark:text-muted-dark mt-2">
                     {classRoom.students.length} Students • {classRoom.subjects.length} Subjects
                 </p>
             </div>
@@ -81,7 +89,7 @@ export default async function TeacherClassDetails({
                             {classRoom.subjects.map((subject) => (
                                 <Link
                                     key={subject.id}
-                                    href={`/portal/teacher/classes/${classId}/subjects/${subject.id}`}
+                                    href={`/portal/teacher/results?classId=${classId}&subjectId=${subject.id}`}
                                     className="block p-4 rounded-xl border border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
                                 >
                                     <h3 className="font-semibold text-gray-900 dark:text-white">
@@ -132,6 +140,18 @@ export default async function TeacherClassDetails({
                     </div>
                 </div>
             </div>
-        </div>
+
+            <div className="mt-6 rounded-2xl border border-gray-200 p-4 dark:border-white/15">
+                <h2 className="text-lg font-bold text-gray-900 dark:text-white">Recent Attendance</h2>
+                <ul className="mt-3 space-y-1 text-sm text-gray-700 dark:text-gray-200">
+                    {recentAttendance.map((row: any) => (
+                        <li key={row.id}>
+                            {new Date(row.date).toLocaleDateString()} · {row.studentProfile?.fullName ?? "-"} · {row.subject?.name ?? "Daily Roll Call"} · {row.status}
+                        </li>
+                    ))}
+                    {recentAttendance.length === 0 && <li className="text-gray-500">No attendance records yet.</li>}
+                </ul>
+            </div>
+        </RoleShell>
     );
 }

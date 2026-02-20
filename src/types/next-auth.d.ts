@@ -7,6 +7,7 @@ declare module "next-auth" {
       role: "super_admin" | "admin" | "hod" | "teacher" | "student" | "parent";
       twoFactorPending?: boolean;
       twoFactorEnrollmentRequired?: boolean;
+      mustChangePassword?: boolean;
     } & DefaultSession["user"];
   }
 
@@ -14,6 +15,7 @@ declare module "next-auth" {
     role?: "super_admin" | "admin" | "hod" | "teacher" | "student" | "parent";
     twoFactorPending?: boolean;
     twoFactorEnrollmentRequired?: boolean;
+    mustChangePassword?: boolean;
   }
 }
 
@@ -23,5 +25,6 @@ declare module "next-auth/jwt" {
     role?: "super_admin" | "admin" | "hod" | "teacher" | "student" | "parent";
     twoFactorPending?: boolean;
     twoFactorEnrollmentRequired?: boolean;
+    mustChangePassword?: boolean;
   }
 }

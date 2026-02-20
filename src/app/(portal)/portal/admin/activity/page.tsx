@@ -1,5 +1,6 @@
 import RoleShell from "@/components/portal/RoleShell";
 import { requireAuth } from "@/lib/auth/rbac";
+import { calculateResultTotal } from "@/lib/portal/results";
 import { prisma } from "@/lib/prisma";
 
 interface Props {
@@ -68,7 +69,7 @@ export default async function PortalAdminActivityPage({ searchParams }: Props) {
       ...results.map((row) => ({
         at: row.createdAt,
         title: "Result Record",
-        detail: `${row.subject.name}: ${Number(row.score)} (${row.session.name} / ${row.term.name}) [${row.batchUpload?.status ?? "LEGACY"}]`,
+        detail: `${row.subject.name}: ${calculateResultTotal(row).toFixed(2)} (${row.session.name} / ${row.term.name}) [${row.batchUpload?.status ?? "LEGACY"}]`,
       })),
       ...attendance.map((row) => ({
         at: row.date,

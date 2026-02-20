@@ -8,6 +8,7 @@ import { auth } from "@/lib/auth/config";
 const attendanceSchema = z.object({
     studentId: z.string().uuid(),
     classId: z.string().uuid(),
+    subjectId: z.string().uuid().optional(),
     status: z.enum(["PRESENT", "ABSENT", "LATE", "EXCUSED"]),
     date: z.string().transform((str) => new Date(str)),
 });
@@ -21,6 +22,7 @@ export async function markAttendance(prevState: any, formData: FormData) {
     const validated = attendanceSchema.safeParse({
         studentId: formData.get("studentId"),
         classId: formData.get("classId"),
+        subjectId: formData.get("subjectId") || undefined,
         status: formData.get("status"),
         date: formData.get("date"),
     });
@@ -54,28 +56,38 @@ export async function markAttendance(prevState: any, formData: FormData) {
     }
 
     try {
-        await (prisma as any).attendanceRecord.upsert({
+        const existing = await (prisma as any).attendanceRecord.findFirst({
             where: {
-                studentProfileId_date_classId: {
+                studentProfileId: validated.data.studentId,
+                classId: validated.data.classId,
+                date: validated.data.date,
+                subjectId: validated.data.subjectId ?? null,
+            },
+            select: { id: true },
+        });
+
+        if (existing) {
+            await (prisma as any).attendanceRecord.update({
+                where: { id: existing.id },
+                data: {
+                    status: validated.data.status,
+                    markedById: session.user.id,
+                },
+            });
+        } else {
+            await (prisma as any).attendanceRecord.create({
+                data: {
                     studentProfileId: validated.data.studentId,
                     date: validated.data.date,
                     classId: validated.data.classId,
+                    subjectId: validated.data.subjectId ?? null,
+                    status: validated.data.status,
+                    markedById: session.user.id,
+                    sessionId: term.session.id,
+                    termId: term.id,
                 },
-            },
-            update: {
-                status: validated.data.status,
-                markedById: session.user.id,
-            },
-            create: {
-                studentProfileId: validated.data.studentId,
-                date: validated.data.date,
-                classId: validated.data.classId,
-                status: validated.data.status,
-                markedById: session.user.id,
-                sessionId: term.session.id,
-                termId: term.id,
-            },
-        });
+            });
+        }
 
         revalidatePath("/portal/teacher/attendance");
         return { message: "Attendance marked successfully" };
@@ -86,7 +98,7 @@ export async function markAttendance(prevState: any, formData: FormData) {
 
 import { parse } from "csv-parse/sync";
 
-export async function uploadAttendanceCsv(classId: string, formData: FormData) {
+export async function uploadAttendanceCsv(classId: string, subjectId: string | undefined, formData: FormData) {
     const session = await auth();
     if (!session || session.user.role !== "teacher") {
         return { error: "Unauthorized access" };
@@ -120,7 +132,6 @@ export async function uploadAttendanceCsv(classId: string, formData: FormData) {
 
     const todayStr = new Date().toISOString().split("T")[0];
     let successCount = 0;
-    let errors: string[] = [];
 
     // Pre-fetch class students to map admission number to ID
     const students = await prisma.studentProfile.findMany({
@@ -170,28 +181,37 @@ export async function uploadAttendanceCsv(classId: string, formData: FormData) {
         }
 
         try {
-            await (prisma as any).attendanceRecord.upsert({
+            const existing = await (prisma as any).attendanceRecord.findFirst({
                 where: {
-                    studentProfileId_date_classId: {
-                        studentProfileId: studentId,
-                        date: new Date(dateStr),
-                        classId: classId,
-                    },
-                },
-                update: {
-                    status: statusRaw,
-                    markedById: session.user.id,
-                },
-                create: {
                     studentProfileId: studentId,
                     date: new Date(dateStr),
                     classId: classId,
-                    status: statusRaw,
-                    markedById: session.user.id,
-                    sessionId: currentTerm.session.id,
-                    termId: currentTerm.id,
+                    subjectId: subjectId ?? null,
                 },
+                select: { id: true },
             });
+            if (existing) {
+                await (prisma as any).attendanceRecord.update({
+                    where: { id: existing.id },
+                    data: {
+                        status: statusRaw,
+                        markedById: session.user.id,
+                    },
+                });
+            } else {
+                await (prisma as any).attendanceRecord.create({
+                    data: {
+                        studentProfileId: studentId,
+                        date: new Date(dateStr),
+                        classId: classId,
+                        subjectId: subjectId ?? null,
+                        status: statusRaw,
+                        markedById: session.user.id,
+                        sessionId: currentTerm.session.id,
+                        termId: currentTerm.id,
+                    },
+                });
+            }
             successCount++;
         } catch (err) {
             console.error(err);
@@ -205,4 +225,3 @@ export async function uploadAttendanceCsv(classId: string, formData: FormData) {
         count: successCount
     };
 }
-

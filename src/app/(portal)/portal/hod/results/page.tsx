@@ -56,42 +56,6 @@ async function approveBatchAction(formData: FormData) {
   redirect(buildRedirect({ ok: "Batch approved successfully." }));
 }
 
-async function publishBatchAction(formData: FormData) {
-  "use server";
-
-  const session = await requireRole("hod");
-  const { classIds: classScope } = await getHodDepartmentScope(session.user.id);
-  const parsed = batchActionSchema.safeParse({ batchId: formData.get("batchId") });
-  if (!parsed.success) {
-    redirect(buildRedirect({ error: "Invalid batch selected." }));
-  }
-  if (classScope.length === 0) {
-    redirect(buildRedirect({ error: "No department scope assigned. Contact admin." }));
-  }
-
-  const updated = await prisma.resultBatchUpload.updateMany({
-    where: { id: parsed.data.batchId, classId: { in: classScope }, status: "APPROVED" },
-    data: {
-      status: "PUBLISHED",
-      publishedByUserId: session.user.id,
-      publishedAt: new Date(),
-    },
-  });
-
-  if (updated.count === 0) {
-    redirect(buildRedirect({ error: "Only approved batches can be published." }));
-  }
-
-  await logAudit({
-    actorUserId: session.user.id,
-    action: "PUBLISH_RESULT_BATCH",
-    metadataJson: { batchId: parsed.data.batchId },
-  });
-
-  revalidatePath("/portal/hod/results");
-  redirect(buildRedirect({ ok: "Batch published successfully." }));
-}
-
 interface Props {
   searchParams: Promise<{
     status?: string;
@@ -134,7 +98,7 @@ export default async function HodResultsPage({ searchParams }: Props) {
   return (
     <RoleShell role="hod" title="Result Review & Publish">
       <p className="text-sm text-muted-light dark:text-gray-300">
-        HoD can review uploaded result batches and publish according to department policy.
+        HoD reviews department uploads and approves them for admin publication.
       </p>
       {department && (
         <p className="mt-2 text-sm text-navy dark:text-white">
@@ -197,14 +161,6 @@ export default async function HodResultsPage({ searchParams }: Props) {
                   <input type="hidden" name="batchId" value={upload.id} />
                   <button className="rounded bg-slate-800 px-3 py-2 text-xs font-semibold text-white dark:bg-slate-200 dark:text-slate-900">
                     Approve
-                  </button>
-                </form>
-              )}
-              {upload.status === "APPROVED" && (
-                <form action={publishBatchAction}>
-                  <input type="hidden" name="batchId" value={upload.id} />
-                  <button className="rounded bg-emerald-600 px-3 py-2 text-xs font-semibold text-white">
-                    Publish
                   </button>
                 </form>
               )}

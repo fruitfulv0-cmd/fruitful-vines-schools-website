@@ -56,6 +56,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
               passwordHash: true,
               twoFactorEnabled: true,
               twoFactorSecretEncrypted: true,
+              mustChangePassword: true,
             },
           });
           if (!user || !user.isActive) {
@@ -89,6 +90,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
             role: user.role,
             twoFactorPending: requiresTwoFactor && hasProvisionedTwoFactor,
             twoFactorEnrollmentRequired: requiresTwoFactor && !hasProvisionedTwoFactor,
+            mustChangePassword: user.mustChangePassword,
           };
         } catch (error) {
           console.error("[auth][authorize] database lookup failed", error);
@@ -108,6 +110,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
         token.twoFactorEnrollmentRequired = Boolean(
           (user as { twoFactorEnrollmentRequired?: boolean }).twoFactorEnrollmentRequired
         );
+        token.mustChangePassword = Boolean((user as { mustChangePassword?: boolean }).mustChangePassword);
       }
 
       if (trigger === "update" && session?.user) {
@@ -116,6 +119,9 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
         }
         if (typeof session.user.twoFactorEnrollmentRequired === "boolean") {
           token.twoFactorEnrollmentRequired = session.user.twoFactorEnrollmentRequired;
+        }
+        if (typeof session.user.mustChangePassword === "boolean") {
+          token.mustChangePassword = session.user.mustChangePassword;
         }
       }
       return token;
@@ -126,6 +132,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
         session.user.role = ((token.role as "super_admin" | "admin" | "hod" | "teacher" | "student" | "parent" | undefined) ?? "student");
         session.user.twoFactorPending = Boolean(token.twoFactorPending);
         session.user.twoFactorEnrollmentRequired = Boolean(token.twoFactorEnrollmentRequired);
+        session.user.mustChangePassword = Boolean(token.mustChangePassword);
       }
       return session;
     },

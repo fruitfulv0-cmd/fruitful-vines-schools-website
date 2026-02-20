@@ -6,19 +6,27 @@ export default auth((req) => {
     const userRole = req.auth?.user?.role;
     const twoFactorPending = Boolean(req.auth?.user?.twoFactorPending);
     const twoFactorEnrollmentRequired = Boolean(req.auth?.user?.twoFactorEnrollmentRequired);
+    const mustChangePassword = Boolean(req.auth?.user?.mustChangePassword);
     const requiresTwoFactorStep = twoFactorPending || twoFactorEnrollmentRequired;
     const { nextUrl } = req;
 
     const isPortalRoute = nextUrl.pathname.startsWith("/portal");
     const isAuthRoute =
-        nextUrl.pathname.startsWith("/portal/login");
+        nextUrl.pathname.startsWith("/portal/login") ||
+        nextUrl.pathname.startsWith("/portal/signup") ||
+        nextUrl.pathname.startsWith("/portal/forgot-password") ||
+        nextUrl.pathname.startsWith("/portal/reset-password");
     const isTwoFactorRoute = nextUrl.pathname.startsWith("/portal/2fa");
+    const isChangePasswordRoute = nextUrl.pathname.startsWith("/portal/change-password");
 
     // 1. Redirect logged-in users away from login pages
     if (isAuthRoute) {
         if (isLoggedIn) {
             if (requiresTwoFactorStep) {
                 return NextResponse.redirect(new URL("/portal/2fa", nextUrl));
+            }
+            if (mustChangePassword) {
+                return NextResponse.redirect(new URL("/portal/change-password", nextUrl));
             }
             if (userRole === "super_admin") {
                 return NextResponse.redirect(new URL("/portal/superadmin", nextUrl));
@@ -30,6 +38,8 @@ export default auth((req) => {
                 return NextResponse.redirect(new URL("/portal/teacher", nextUrl));
             } else if (userRole === "student") {
                 return NextResponse.redirect(new URL("/portal/student", nextUrl));
+            } else if (userRole === "parent") {
+                return NextResponse.redirect(new URL("/portal/parent", nextUrl));
             } else {
                 return NextResponse.redirect(new URL("/portal", nextUrl));
             }
@@ -38,7 +48,7 @@ export default auth((req) => {
     }
 
     // 2. Protect Portal Routes
-    if (isPortalRoute && !nextUrl.pathname.startsWith("/portal/login")) {
+    if (isPortalRoute && !isAuthRoute) {
         if (!isLoggedIn) {
             return NextResponse.redirect(new URL("/portal/login", nextUrl));
         }
@@ -47,12 +57,27 @@ export default auth((req) => {
             return NextResponse.redirect(new URL("/portal/2fa", nextUrl));
         }
 
+        if (mustChangePassword && !isChangePasswordRoute) {
+            return NextResponse.redirect(new URL("/portal/change-password", nextUrl));
+        }
+
         if (!requiresTwoFactorStep && isTwoFactorRoute) {
             if (userRole === "super_admin") return NextResponse.redirect(new URL("/portal/superadmin", nextUrl));
             if (userRole === "admin") return NextResponse.redirect(new URL("/portal/admin", nextUrl));
             if (userRole === "hod") return NextResponse.redirect(new URL("/portal/hod", nextUrl));
             if (userRole === "teacher") return NextResponse.redirect(new URL("/portal/teacher", nextUrl));
             if (userRole === "student") return NextResponse.redirect(new URL("/portal/student", nextUrl));
+            if (userRole === "parent") return NextResponse.redirect(new URL("/portal/parent", nextUrl));
+            return NextResponse.redirect(new URL("/portal", nextUrl));
+        }
+
+        if (!mustChangePassword && isChangePasswordRoute) {
+            if (userRole === "super_admin") return NextResponse.redirect(new URL("/portal/superadmin", nextUrl));
+            if (userRole === "admin") return NextResponse.redirect(new URL("/portal/admin", nextUrl));
+            if (userRole === "hod") return NextResponse.redirect(new URL("/portal/hod", nextUrl));
+            if (userRole === "teacher") return NextResponse.redirect(new URL("/portal/teacher", nextUrl));
+            if (userRole === "student") return NextResponse.redirect(new URL("/portal/student", nextUrl));
+            if (userRole === "parent") return NextResponse.redirect(new URL("/portal/parent", nextUrl));
             return NextResponse.redirect(new URL("/portal", nextUrl));
         }
 
@@ -78,6 +103,10 @@ export default auth((req) => {
         }
 
         if (nextUrl.pathname.startsWith("/portal/hod") && userRole !== "hod") {
+            return NextResponse.redirect(new URL("/portal/unauthorized", nextUrl));
+        }
+
+        if (nextUrl.pathname.startsWith("/portal/parent") && userRole !== "parent") {
             return NextResponse.redirect(new URL("/portal/unauthorized", nextUrl));
         }
 

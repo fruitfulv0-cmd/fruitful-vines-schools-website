@@ -9,6 +9,7 @@ import { z } from "zod";
 const assignmentSchema = z.object({
   teacherProfileId: z.string().uuid(),
   classId: z.string().uuid(),
+  subjectId: z.string().uuid(),
 });
 
 async function assignTeacherAction(formData: FormData) {
@@ -17,21 +18,33 @@ async function assignTeacherAction(formData: FormData) {
   const parsed = assignmentSchema.safeParse({
     teacherProfileId: formData.get("teacherProfileId"),
     classId: formData.get("classId"),
+    subjectId: formData.get("subjectId"),
   });
   if (!parsed.success) return;
 
   const { classIds, department } = await getHodDepartmentScope(session.user.id);
   if (!department || !classIds.includes(parsed.data.classId)) return;
 
+  const subject = await prisma.subject.findUnique({
+    where: { id: parsed.data.subjectId },
+    select: { classId: true },
+  });
+  if (!subject || subject.classId !== parsed.data.classId) return;
+
   const row = await prisma.teacherClassAssignment.upsert({
     where: {
-      teacherProfileId_classId: {
+      teacherProfileId_classId_subjectId: {
         teacherProfileId: parsed.data.teacherProfileId,
         classId: parsed.data.classId,
+        subjectId: parsed.data.subjectId,
       },
     },
     update: {},
-    create: parsed.data,
+    create: {
+      teacherProfileId: parsed.data.teacherProfileId,
+      classId: parsed.data.classId,
+      subjectId: parsed.data.subjectId,
+    },
   });
 
   await logAudit({
@@ -46,7 +59,7 @@ export default async function HodAcademicsPage() {
   const session = await requireRole("hod");
   const { department, classIds } = await getHodDepartmentScope(session.user.id);
 
-  const [sessions, classes, subjects, publishedBatches, teachers, assignments] = await Promise.all([
+  const [sessions, classes, subjects, publishedBatches, teachers, assignments, attendanceRecent] = await Promise.all([
     prisma.academicSession.findMany({ orderBy: { startDate: "desc" }, take: 5 }),
     classIds.length > 0
       ? prisma.classroom.findMany({
@@ -72,8 +85,23 @@ export default async function HodAcademicsPage() {
           include: {
             teacherProfile: { select: { fullName: true } },
             classRoom: { select: { name: true } },
+            subject: { select: { name: true } },
           },
           orderBy: { id: "desc" },
+        })
+      : Promise.resolve([]),
+    classIds.length > 0
+      ? (prisma as any).attendanceRecord.findMany({
+          where: {
+            classId: { in: classIds },
+          },
+          include: {
+            classRoom: { select: { name: true } },
+            subject: { select: { name: true } },
+            studentProfile: { select: { fullName: true } },
+          },
+          orderBy: { date: "desc" },
+          take: 40,
         })
       : Promise.resolve([]),
   ]);
@@ -119,8 +147,8 @@ export default async function HodAcademicsPage() {
       </div>
 
       <form action={assignTeacherAction} className="mt-6 rounded-xl border border-gray-200 p-4 dark:border-white/15">
-        <h2 className="font-semibold text-navy dark:text-white">Assign Teacher to Department Class</h2>
-        <div className="mt-3 grid gap-2 sm:grid-cols-3">
+        <h2 className="font-semibold text-navy dark:text-white">Assign Teacher to Department Subject</h2>
+        <div className="mt-3 grid gap-2 sm:grid-cols-4">
           <select name="teacherProfileId" className="rounded border border-gray-300 px-3 py-2 text-sm" required>
             <option value="">Select teacher</option>
             {teachers.map((teacher) => (
@@ -137,6 +165,14 @@ export default async function HodAcademicsPage() {
               </option>
             ))}
           </select>
+          <select name="subjectId" className="rounded border border-gray-300 px-3 py-2 text-sm" required>
+            <option value="">Select subject</option>
+            {subjects.map((subject) => (
+              <option key={subject.id} value={subject.id}>
+                {subject.name}
+              </option>
+            ))}
+          </select>
           <button className="rounded bg-navy px-3 py-2 text-sm font-semibold text-white">Assign</button>
         </div>
       </form>
@@ -146,7 +182,7 @@ export default async function HodAcademicsPage() {
         <ul className="mt-3 space-y-1 text-sm text-navy dark:text-white">
           {assignments.map((row) => (
             <li key={row.id}>
-              {row.teacherProfile.fullName} → {row.classRoom.name}
+              {row.teacherProfile.fullName} → {row.classRoom.name} · {row.subject?.name ?? "All subjects"}
             </li>
           ))}
           {assignments.length === 0 && <li className="text-muted-light dark:text-gray-300">No assignments yet.</li>}
@@ -161,6 +197,19 @@ export default async function HodAcademicsPage() {
               {session.name}
             </li>
           ))}
+        </ul>
+      </div>
+
+      <div className="mt-6 rounded-xl border border-gray-200 p-4 dark:border-white/15">
+        <h2 className="font-semibold text-navy dark:text-white">Department Attendance (Recent)</h2>
+        <ul className="mt-3 space-y-1 text-sm text-navy dark:text-white">
+          {attendanceRecent.map((row: any) => (
+            <li key={row.id}>
+              {new Date(row.date).toLocaleDateString()} · {row.classRoom?.name ?? "-"} · {row.studentProfile?.fullName ?? "-"} ·{" "}
+              {row.subject?.name ?? "Daily Roll Call"} · {row.status}
+            </li>
+          ))}
+          {attendanceRecent.length === 0 && <li className="text-muted-light dark:text-gray-300">No attendance records yet.</li>}
         </ul>
       </div>
     </RoleShell>

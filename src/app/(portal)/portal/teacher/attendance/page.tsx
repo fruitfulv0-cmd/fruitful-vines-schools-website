@@ -3,6 +3,7 @@ import TeacherAttendanceClient from "./TeacherAttendanceClient";
 import { auth } from "@/lib/auth/config";
 import { redirect } from "next/navigation";
 import { Metadata } from "next";
+import RoleShell from "@/components/portal/RoleShell";
 
 export const metadata: Metadata = {
     title: "Mark Attendance | Teacher Portal",
@@ -25,6 +26,10 @@ export default async function TeacherAttendancePage({ searchParams }: { searchPa
         include: {
             classRoom: {
                 include: {
+                    subjects: {
+                        select: { id: true, name: true },
+                        orderBy: { name: "asc" },
+                    },
                     students: {
                         orderBy: { fullName: "asc" },
                         // Include attendance for the specific date
@@ -43,10 +48,15 @@ export default async function TeacherAttendancePage({ searchParams }: { searchPa
 
     const classIds = assignments.map(a => a.classRoom.id);
 
-    const attendanceRecords = await (prisma as any).attendanceRecord.findMany({
+    const attendanceRecords = await prisma.attendanceRecord.findMany({
         where: {
             classId: { in: classIds },
             date: date,
+        },
+        select: {
+            studentProfileId: true,
+            status: true,
+            subjectId: true,
         },
     });
 
@@ -54,22 +64,25 @@ export default async function TeacherAttendancePage({ searchParams }: { searchPa
     const classes = assignments.map((assignment) => ({
         id: assignment.classRoom.id,
         name: assignment.classRoom.name,
+        subjects: assignment.classRoom.subjects.map((subject) => ({
+            id: subject.id,
+            name: subject.name,
+        })),
         students: assignment.classRoom.students.map((student) => ({
             id: student.id,
             fullName: student.fullName,
             admissionNumber: student.admissionNumber,
-            attendance: attendanceRecords.find(
-                (r: any) => r.studentProfileId === student.id
-            ) || null,
+            attendanceRecords: attendanceRecords.filter(
+                (r) => r.studentProfileId === student.id
+            ),
         })),
     }));
 
     return (
-        <div className="space-y-6">
-            <h1 className="text-2xl font-display font-bold text-navy dark:text-white">
-                Class Attendance
-            </h1>
-            <TeacherAttendanceClient classes={classes} />
-        </div>
+        <RoleShell role="teacher" title="Class Attendance">
+            <div className="space-y-6">
+                <TeacherAttendanceClient classes={classes} />
+            </div>
+        </RoleShell>
     );
 }

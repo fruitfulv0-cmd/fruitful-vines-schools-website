@@ -74,7 +74,16 @@ export async function GET(req: NextRequest) {
     sessionName: academicSession.name,
     termName: term.name,
     generatedAt: new Date(),
-    rows: rows.map((row) => ({ subject: row.subject.name, score: Number(row.score) })),
+    rows: rows.map((row) => ({
+      subject: row.subject.name,
+      firstTest: row.firstTest !== null ? Number(row.firstTest) : null,
+      midTermTest: row.midTermTest !== null ? Number(row.midTermTest) : null,
+      project: row.project !== null ? Number(row.project) : null,
+      examScore: row.examScore !== null ? Number(row.examScore) : null,
+      score: row.totalScore,
+      grade: row.grade,
+      remark: row.remark,
+    })),
   });
 
   await logAudit({

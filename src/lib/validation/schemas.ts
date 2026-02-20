@@ -147,3 +147,14 @@ export const feeEvidenceCreateSchema = z.object({
   paymentChannel: z.string().max(120).optional(),
   comment: z.string().max(500).optional(),
 });
+
+export const registrationRequestSchema = z.object({
+  email: z.string().email(),
+  firstName: z.string().min(1),
+  lastName: z.string().min(1),
+  phone: z.string().max(40).optional(),
+  wardName: z.string().max(120).optional(),
+  wardAdmissionNumber: z.string().max(60).optional(),
+  wardClass: z.string().max(60).optional(),
+  notes: z.string().max(1000).optional(),
+});

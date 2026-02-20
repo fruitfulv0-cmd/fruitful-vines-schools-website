@@ -21,6 +21,18 @@ export default async function PortalPage() {
     redirect("/portal/hod");
   }
 
+  if (role === "teacher") {
+    redirect("/portal/teacher");
+  }
+
+  if (role === "student") {
+    redirect("/portal/student");
+  }
+
+  if (role === "parent") {
+    redirect("/portal/parent");
+  }
+
   const PORTAL_LINKS =
     role === "student"
       ? [

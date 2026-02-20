@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
 import { Plus, Trash2, Calendar } from "lucide-react";
-import { createSession, createTerm, deleteSession, deleteTerm } from "./actions";
+import { createSession, createTerm, deleteSession, deleteTerm, setActiveSession, setActiveTerm } from "./actions";
 import { format } from "date-fns";
 
 type SessionWithTerms = {
@@ -17,11 +17,13 @@ type SessionWithTerms = {
     name: string;
     startDate: Date;
     endDate: Date;
+    isActive: boolean;
     terms: {
         id: string;
         name: string;
         startDate: Date;
         endDate: Date;
+        isActive: boolean;
     }[];
 };
 
@@ -96,10 +98,20 @@ export default function SessionClient({ sessions }: { sessions: SessionWithTerms
                             <CardTitle className="text-xl font-bold flex items-center gap-2">
                                 <Calendar className="h-5 w-5 text-primary" />
                                 {session.name}
+                                {session.isActive && (
+                                    <Badge variant="success">Active Session</Badge>
+                                )}
                             </CardTitle>
-                            <Button variant="danger" size="sm" onClick={() => handleDeleteSession(session.id)}>
-                                <Trash2 className="h-4 w-4" />
-                            </Button>
+                            <div className="flex items-center gap-2">
+                                {!session.isActive && (
+                                    <Button variant="outline" size="sm" onClick={() => setActiveSession(session.id)}>
+                                        Set Active
+                                    </Button>
+                                )}
+                                <Button variant="danger" size="sm" onClick={() => handleDeleteSession(session.id)}>
+                                    <Trash2 className="h-4 w-4" />
+                                </Button>
+                            </div>
                         </CardHeader>
                         <CardContent>
                             <div className="text-sm text-gray-500 mb-4">
@@ -126,6 +138,7 @@ export default function SessionClient({ sessions }: { sessions: SessionWithTerms
                                         <TableHeader>
                                             <TableRow>
                                                 <TableHead>Term Name</TableHead>
+                                                <TableHead>Status</TableHead>
                                                 <TableHead>Start Date</TableHead>
                                                 <TableHead>End Date</TableHead>
                                                 <TableHead className="w-[50px]"></TableHead>
@@ -135,6 +148,15 @@ export default function SessionClient({ sessions }: { sessions: SessionWithTerms
                                             {session.terms.map((term) => (
                                                 <TableRow key={term.id}>
                                                     <TableCell className="font-medium">{term.name}</TableCell>
+                                                    <TableCell>
+                                                        {term.isActive ? (
+                                                            <Badge variant="success">Active</Badge>
+                                                        ) : (
+                                                            <Button variant="outline" size="sm" onClick={() => setActiveTerm(term.id)}>
+                                                                Set Active
+                                                            </Button>
+                                                        )}
+                                                    </TableCell>
                                                     <TableCell>{format(new Date(term.startDate), "MMM d, yyyy")}</TableCell>
                                                     <TableCell>{format(new Date(term.endDate), "MMM d, yyyy")}</TableCell>
                                                     <TableCell>

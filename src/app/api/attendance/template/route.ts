@@ -10,9 +10,13 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = new URL(request.url);
     const classId = searchParams.get("classId");
+    const subjectId = searchParams.get("subjectId");
 
     if (!classId) {
         return new NextResponse("Class ID is required", { status: 400 });
+    }
+    if (!subjectId) {
+        return new NextResponse("Subject ID is required", { status: 400 });
     }
 
     // Verify teacher assignment
@@ -20,6 +24,7 @@ export async function GET(request: NextRequest) {
         where: {
             teacherProfile: { userId: session.user.id },
             classId: classId,
+            subjectId: subjectId,
         },
     });
 

@@ -9,24 +9,39 @@ async function upsertUser(params: {
   lastName: string;
   twoFactorEnabled?: boolean;
   twoFactorSecretEncrypted?: string | null;
+  preserveTwoFactorState?: boolean;
 }) {
   const passwordHash = await bcrypt.hash(params.password, 12);
+  const email = params.email.toLowerCase();
+  const existing = params.preserveTwoFactorState
+    ? await prisma.user.findUnique({
+      where: { email },
+      select: {
+        twoFactorEnabled: true,
+        twoFactorSecret: true,
+        twoFactorSecretEncrypted: true,
+        twoFactorVerifiedAt: true,
+        twoFactorBackupCodesHashed: true,
+      },
+    })
+    : null;
+
   return prisma.user.upsert({
-    where: { email: params.email.toLowerCase() },
+    where: { email },
     update: {
       passwordHash,
       role: params.role,
       firstName: params.firstName,
       lastName: params.lastName,
       isActive: true,
-      twoFactorEnabled: params.twoFactorEnabled ?? false,
-      twoFactorSecret: null,
-      twoFactorSecretEncrypted: params.twoFactorSecretEncrypted ?? null,
-      twoFactorVerifiedAt: null,
-      twoFactorBackupCodesHashed: [],
+      twoFactorEnabled: existing?.twoFactorEnabled ?? params.twoFactorEnabled ?? false,
+      twoFactorSecret: existing?.twoFactorSecret ?? null,
+      twoFactorSecretEncrypted: existing?.twoFactorSecretEncrypted ?? params.twoFactorSecretEncrypted ?? null,
+      twoFactorVerifiedAt: existing?.twoFactorVerifiedAt ?? null,
+      twoFactorBackupCodesHashed: existing?.twoFactorBackupCodesHashed ?? [],
     },
     create: {
-      email: params.email.toLowerCase(),
+      email,
       passwordHash,
       role: params.role,
       firstName: params.firstName,
@@ -57,6 +72,7 @@ async function main() {
     lastName: process.env.SUPER_ADMIN_LAST_NAME ?? "Admin",
     twoFactorEnabled: false,
     twoFactorSecretEncrypted: null,
+    preserveTwoFactorState: false,
   });
   console.log(`Seeded super admin user: ${superAdmin.email}`);
 
@@ -68,6 +84,7 @@ async function main() {
     lastName: process.env.ADMIN_LAST_NAME ?? "Admin",
     twoFactorEnabled: false,
     twoFactorSecretEncrypted: null,
+    preserveTwoFactorState: false,
   });
   console.log(`Seeded admin user: ${admin.email}`);
 
@@ -100,6 +117,7 @@ async function main() {
     lastName: process.env.HOD_LAST_NAME ?? "HoD",
     twoFactorEnabled: false,
     twoFactorSecretEncrypted: null,
+    preserveTwoFactorState: true,
   });
 
   const classRoom = await prisma.classroom.upsert({
@@ -146,11 +164,12 @@ async function main() {
   const sessionName = `${currentSessionYear}/${currentSessionYear + 1}`;
   const academicSession = await prisma.academicSession.upsert({
     where: { name: sessionName },
-    update: {},
+    update: { isActive: true },
     create: {
       name: sessionName,
       startDate: new Date(`${currentSessionYear}-09-01`),
       endDate: new Date(`${currentSessionYear + 1}-07-31`),
+      isActive: true,
     },
   });
 
@@ -161,12 +180,13 @@ async function main() {
         sessionId: academicSession.id,
       },
     },
-    update: {},
+    update: { isActive: true },
     create: {
       name: "First Term",
       sessionId: academicSession.id,
       startDate: new Date(`${currentSessionYear}-09-01`),
       endDate: new Date(`${currentSessionYear}-12-20`),
+      isActive: true,
     },
   });
 
@@ -199,15 +219,17 @@ async function main() {
 
   await prisma.teacherClassAssignment.upsert({
     where: {
-      teacherProfileId_classId: {
+      teacherProfileId_classId_subjectId: {
         teacherProfileId: teacherProfile.id,
         classId: classRoom.id,
+        subjectId: subject.id,
       },
     },
     update: {},
     create: {
       teacherProfileId: teacherProfile.id,
       classId: classRoom.id,
+      subjectId: subject.id,
     },
   });
 

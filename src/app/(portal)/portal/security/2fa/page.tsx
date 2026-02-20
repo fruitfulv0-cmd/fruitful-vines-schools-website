@@ -106,7 +106,7 @@ export default async function TwoFactorSettingsPage() {
     : null;
 
   return (
-    <RoleShell role={role} title="2FA Security">
+    <RoleShell role={role} title="2FA Security" hideSidebar>
       <div className="rounded-xl border border-gray-200 p-4 dark:border-white/15">
         <p className="text-sm text-muted-light dark:text-gray-300">
           {requiredForRole

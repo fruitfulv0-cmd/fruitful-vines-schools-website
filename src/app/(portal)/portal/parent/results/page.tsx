@@ -2,7 +2,7 @@ import Link from "next/link";
 import RoleShell from "@/components/portal/RoleShell";
 import ResultTable from "@/components/portal/ResultTable";
 import { requireRole } from "@/lib/auth/rbac";
-import { getResultsForStudent } from "@/lib/portal/results";
+import { getActiveAcademicContext, getResultsForStudent } from "@/lib/portal/results";
 import { prisma } from "@/lib/prisma";
 
 interface Props {
@@ -44,15 +44,18 @@ export default async function ParentResultsPage({ searchParams }: Props) {
   const selectedStudentId = filters.studentId ?? linkedStudents[0]?.id;
   const selectedStudent = linkedStudents.find((student) => student.id === selectedStudentId) ?? linkedStudents[0];
 
-  const sessions = await prisma.academicSession.findMany({ orderBy: { startDate: "desc" } });
-  const selectedSessionId = filters.sessionId ?? sessions[0]?.id;
+  const [{ session: activeSession, term: activeTerm }, sessions] = await Promise.all([
+    getActiveAcademicContext(),
+    prisma.academicSession.findMany({ orderBy: { startDate: "desc" } }),
+  ]);
+  const selectedSessionId = filters.sessionId ?? activeSession?.id ?? sessions[0]?.id;
   const terms = selectedSessionId
     ? await prisma.term.findMany({
       where: { sessionId: selectedSessionId },
       orderBy: { startDate: "asc" },
     })
     : [];
-  const selectedTermId = filters.termId ?? terms[0]?.id;
+  const selectedTermId = filters.termId ?? (activeTerm?.sessionId === selectedSessionId ? activeTerm.id : terms[0]?.id);
 
   const { rows, summary } =
     selectedStudent && selectedSessionId && selectedTermId
@@ -127,7 +130,13 @@ export default async function ParentResultsPage({ searchParams }: Props) {
             rows={rows.map((row) => ({
               id: row.id,
               subjectName: row.subject.name,
-              score: Number(row.score),
+              firstTest: row.firstTest !== null ? Number(row.firstTest) : null,
+              midTermTest: row.midTermTest !== null ? Number(row.midTermTest) : null,
+              project: row.project !== null ? Number(row.project) : null,
+              examScore: row.examScore !== null ? Number(row.examScore) : null,
+              score: row.totalScore,
+              grade: row.grade,
+              remark: row.remark,
             }))}
           />
         </div>

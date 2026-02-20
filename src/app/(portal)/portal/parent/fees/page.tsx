@@ -1,6 +1,7 @@
 import RoleShell from "@/components/portal/RoleShell";
 import FeeEvidenceUploader from "@/components/portal/FeeEvidenceUploader";
 import { requireRole } from "@/lib/auth/rbac";
+import { getActiveAcademicContext } from "@/lib/portal/results";
 import { getFeeGateStatus } from "@/lib/portal/fees";
 import { prisma } from "@/lib/prisma";
 
@@ -43,11 +44,14 @@ export default async function ParentFeesPage({ searchParams }: Props) {
   const selectedStudentId = filters.studentId ?? students[0]?.id ?? "";
   const selectedStudent = students.find((row) => row.id === selectedStudentId) ?? students[0];
 
-  const sessions = await prisma.academicSession.findMany({
-    orderBy: { startDate: "desc" },
-    select: { id: true, name: true },
-  });
-  const selectedSessionId = filters.sessionId ?? sessions[0]?.id ?? "";
+  const [{ session: activeSession, term: activeTerm }, sessions] = await Promise.all([
+    getActiveAcademicContext(),
+    prisma.academicSession.findMany({
+      orderBy: { startDate: "desc" },
+      select: { id: true, name: true },
+    }),
+  ]);
+  const selectedSessionId = filters.sessionId ?? activeSession?.id ?? sessions[0]?.id ?? "";
   const [terms, allTerms] = await Promise.all([
     selectedSessionId
     ? await prisma.term.findMany({
@@ -61,7 +65,7 @@ export default async function ParentFeesPage({ searchParams }: Props) {
       select: { id: true, name: true, sessionId: true },
     }),
   ]);
-  const selectedTermId = filters.termId ?? terms[0]?.id ?? "";
+  const selectedTermId = filters.termId ?? (activeTerm?.sessionId === selectedSessionId ? activeTerm.id : terms[0]?.id ?? "");
 
   const [history, gateStatus] = await Promise.all([
     selectedStudent

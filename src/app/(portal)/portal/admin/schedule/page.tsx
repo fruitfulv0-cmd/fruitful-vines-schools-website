@@ -51,6 +51,22 @@ async function createScheduleEventAction(formData: FormData) {
   revalidatePath("/portal/schedule");
 }
 
+async function deleteScheduleEventAction(formData: FormData) {
+  "use server";
+  const session = await requireAuth(["admin", "super_admin"]);
+  const eventId = String(formData.get("eventId") ?? "");
+  if (!eventId) return;
+
+  await prisma.scheduleEvent.delete({ where: { id: eventId } });
+  await logAudit({
+    actorUserId: session.user.id,
+    action: "DELETE_SCHEDULE_EVENT",
+    metadataJson: { eventId },
+  });
+  revalidatePath("/portal/admin/schedule");
+  revalidatePath("/portal/schedule");
+}
+
 export default async function AdminSchedulePage() {
   const session = await requireAuth(["admin", "super_admin"]);
   const [events, sessions, terms, classes] = await Promise.all([
@@ -126,6 +142,12 @@ export default async function AdminSchedulePage() {
               {event.classRoom ? ` · ${event.classRoom.name}` : " · All classes"}
             </p>
             {event.description && <p className="mt-1 text-sm text-muted-light dark:text-gray-300">{event.description}</p>}
+            <form action={deleteScheduleEventAction} className="mt-2">
+              <input type="hidden" name="eventId" value={event.id} />
+              <button className="rounded border border-rose-400 px-2 py-1 text-xs font-semibold text-rose-700 dark:text-rose-300">
+                Delete
+              </button>
+            </form>
           </article>
         ))}
         {events.length === 0 && (

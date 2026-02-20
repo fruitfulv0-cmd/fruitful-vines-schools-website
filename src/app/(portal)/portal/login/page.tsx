@@ -66,9 +66,12 @@ export default function PortalLoginPage() {
       const role = session?.user?.role as Role | undefined;
       const pending = Boolean(session?.user?.twoFactorPending);
       const enrollmentRequired = Boolean(session?.user?.twoFactorEnrollmentRequired);
+      const mustChangePassword = Boolean(session?.user?.mustChangePassword);
 
       if (pending || enrollmentRequired) {
         router.replace("/portal/2fa");
+      } else if (mustChangePassword) {
+        router.replace("/portal/change-password");
       } else if (role) {
         router.replace(portalHomeForRole(role));
       } else {
@@ -140,6 +143,19 @@ export default function PortalLoginPage() {
               </span>
             </button>
           </form>
+
+          <p className="mt-3 text-center text-sm text-gray-500 dark:text-gray-400">
+            <Link href="/portal/forgot-password" className="font-semibold text-primary hover:underline">
+              Forgot password?
+            </Link>
+          </p>
+
+          <p className="mt-4 text-center text-sm text-gray-500 dark:text-gray-400">
+            New to the portal?{" "}
+            <Link href="/portal/signup" className="font-semibold text-primary hover:underline">
+              Submit signup request
+            </Link>
+          </p>
         </div>
       </div>
 

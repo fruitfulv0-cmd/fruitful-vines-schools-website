@@ -64,6 +64,57 @@ async function createAnnouncementAction(formData: FormData) {
   revalidatePath("/portal/admin/announcements");
 }
 
+async function updateAnnouncementAction(formData: FormData) {
+  "use server";
+  const session = await requireAuth(["admin", "super_admin"]);
+  const announcementId = String(formData.get("announcementId") ?? "");
+  if (!announcementId) return;
+
+  const parsed = announcementSchema.safeParse({
+    title: formData.get("title"),
+    body: formData.get("body"),
+    audience: formData.get("audience"),
+    category: formData.get("category"),
+  });
+  if (!parsed.success) return;
+
+  await prisma.announcement.update({
+    where: { id: announcementId },
+    data: {
+      title: parsed.data.title,
+      body: parsed.data.body,
+      audience: parsed.data.audience,
+      category: parsed.data.category,
+    },
+  });
+
+  await logAudit({
+    actorUserId: session.user.id,
+    action: "UPDATE_ANNOUNCEMENT",
+    metadataJson: { announcementId },
+  });
+
+  revalidatePath("/portal/admin/announcements");
+}
+
+async function deleteAnnouncementAction(formData: FormData) {
+  "use server";
+  const session = await requireAuth(["admin", "super_admin"]);
+  const announcementId = String(formData.get("announcementId") ?? "");
+  if (!announcementId) return;
+
+  await prisma.announcement.delete({
+    where: { id: announcementId },
+  });
+
+  await logAudit({
+    actorUserId: session.user.id,
+    action: "DELETE_ANNOUNCEMENT",
+    metadataJson: { announcementId },
+  });
+  revalidatePath("/portal/admin/announcements");
+}
+
 export default async function PortalAdminAnnouncementsPage() {
   const session = await requireAuth(["admin", "super_admin"]);
 
@@ -117,6 +168,36 @@ export default async function PortalAdminAnnouncementsPage() {
             <p className="mt-2 text-xs text-gray-500">
               {new Date(ann.createdAt).toLocaleString()} by {ann.author ? `${ann.author.firstName} ${ann.author.lastName}` : "System"}
             </p>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <form action={updateAnnouncementAction} className="grid gap-2 rounded border border-gray-200 p-3 dark:border-white/10">
+                <input type="hidden" name="announcementId" value={ann.id} />
+                <input name="title" defaultValue={ann.title} className="rounded border border-gray-300 px-2 py-1 text-xs" required />
+                <textarea name="body" defaultValue={ann.body} rows={2} className="rounded border border-gray-300 px-2 py-1 text-xs" required />
+                <select name="audience" defaultValue={ann.audience ?? "ALL"} className="rounded border border-gray-300 px-2 py-1 text-xs">
+                  <option value="ALL">ALL</option>
+                  <option value="TEACHERS">TEACHERS</option>
+                  <option value="STUDENTS">STUDENTS</option>
+                  <option value="PARENTS">PARENTS</option>
+                  <option value="PTA">PTA</option>
+                  <option value="BOARD">BOARD</option>
+                </select>
+                <select name="category" defaultValue={ann.category} className="rounded border border-gray-300 px-2 py-1 text-xs">
+                  <option value="GENERAL">General</option>
+                  <option value="PTA">PTA</option>
+                  <option value="BOARD">Board</option>
+                  <option value="EXAM">Exam</option>
+                  <option value="ACTIVITY">Activity</option>
+                  <option value="SCHOLARSHIP">Scholarship</option>
+                </select>
+                <button className="rounded bg-navy px-2 py-1 text-xs font-semibold text-white">Update</button>
+              </form>
+              <form action={deleteAnnouncementAction} className="flex items-start justify-end">
+                <input type="hidden" name="announcementId" value={ann.id} />
+                <button className="rounded border border-rose-400 px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300">
+                  Delete
+                </button>
+              </form>
+            </div>
           </article>
         ))}
       </div>

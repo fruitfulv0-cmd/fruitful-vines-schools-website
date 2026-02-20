@@ -13,8 +13,12 @@ export async function GET(req: NextRequest) {
   }
 
   const classId = req.nextUrl.searchParams.get("classId");
+  const subjectId = req.nextUrl.searchParams.get("subjectId");
   if (!classId) {
     return NextResponse.json({ error: "classId is required" }, { status: 400 });
+  }
+  if (!subjectId) {
+    return NextResponse.json({ error: "subjectId is required" }, { status: 400 });
   }
 
   if (role === "teacher") {
@@ -26,7 +30,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "Teacher profile not found" }, { status: 403 });
     }
     const assignment = await prisma.teacherClassAssignment.findFirst({
-      where: { teacherProfileId: teacher.id, classId },
+      where: { teacherProfileId: teacher.id, classId, subjectId },
       select: { id: true },
     });
     if (!assignment) {
@@ -45,10 +49,10 @@ export async function GET(req: NextRequest) {
     },
   });
 
-  const csvRows = ["admissionNumber,studentName,score"];
+  const csvRows = ["admissionNumber,studentName,firstTest,midTermTest,project,examScore"];
   for (const student of students) {
     const safeName = student.fullName.replaceAll('"', '""');
-    csvRows.push(`${student.admissionNumber},"${safeName}",`);
+    csvRows.push(`${student.admissionNumber},"${safeName}",,,,`);
   }
 
   const csv = `${csvRows.join("\n")}\n`;

@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 
 export type FeeGateStatus = "APPROVED" | "PENDING" | "REJECTED" | "MISSING";
+const REQUIRED_FEE_CATEGORIES = ["TUITION", "PTA", "EXAM"] as const;
 
 export function isRegistrationWindowOpen(params: {
   registrationOpenAt?: Date | null;
@@ -37,11 +38,38 @@ export async function getFeeGateStatus(params: {
   termId: string;
   sessionId: string;
 }): Promise<FeeGateStatus> {
-  const latest = await getLatestFeeEvidenceStatus(params);
-  if (!latest) return "MISSING";
-  if (latest.status === "APPROVED" || latest.status === "FINAL_CLEAR") return "APPROVED";
-  if (latest.status === "PENDING") return "PENDING";
-  return "REJECTED";
+  const evidences = await prisma.feeEvidence.findMany({
+    where: {
+      studentProfileId: params.studentProfileId,
+      termId: params.termId,
+      sessionId: params.sessionId,
+      category: { in: [...REQUIRED_FEE_CATEGORIES] },
+    },
+    orderBy: { createdAt: "desc" },
+    select: {
+      category: true,
+      status: true,
+    },
+  });
+
+  const statuses = REQUIRED_FEE_CATEGORIES.map((category) => {
+    const categoryRows = evidences.filter((row) => row.category === category);
+    if (categoryRows.some((row) => row.status === "APPROVED" || row.status === "FINAL_CLEAR")) {
+      return "APPROVED" as const;
+    }
+    if (categoryRows.some((row) => row.status === "PENDING")) {
+      return "PENDING" as const;
+    }
+    if (categoryRows.some((row) => row.status === "REJECTED")) {
+      return "REJECTED" as const;
+    }
+    return "MISSING" as const;
+  });
+
+  if (statuses.every((status) => status === "APPROVED")) return "APPROVED";
+  if (statuses.some((status) => status === "PENDING")) return "PENDING";
+  if (statuses.some((status) => status === "REJECTED")) return "REJECTED";
+  return "MISSING";
 }
 
 export async function canRegisterSubjects(params: {
