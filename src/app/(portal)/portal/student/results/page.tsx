@@ -16,6 +16,7 @@ export default async function StudentResultsPage() {
       studentProfile: {
         userId: session.user.id,
       },
+      OR: [{ batchUploadId: null }, { batchUpload: { status: "PUBLISHED" } }],
     },
     include: {
       subject: true,

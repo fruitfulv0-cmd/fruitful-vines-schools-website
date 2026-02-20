@@ -1,7 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import RoleShell from "@/components/portal/RoleShell";
-import { requireRole } from "@/lib/auth/rbac";
+import { requireAuth } from "@/lib/auth/rbac";
 import {
   sessionSchema,
   termSchema,
@@ -13,7 +13,7 @@ import { logAudit } from "@/lib/portal/audit";
 
 async function createSessionAction(formData: FormData) {
   "use server";
-  const session = await requireRole("admin");
+  const session = await requireAuth(["admin", "super_admin"]);
   const parsed = sessionSchema.safeParse({
     name: formData.get("name"),
     startDate: formData.get("startDate"),
@@ -35,12 +35,14 @@ async function createSessionAction(formData: FormData) {
 
 async function createTermAction(formData: FormData) {
   "use server";
-  const session = await requireRole("admin");
+  const session = await requireAuth(["admin", "super_admin"]);
   const parsed = termSchema.safeParse({
     name: formData.get("name"),
     sessionId: formData.get("sessionId"),
     startDate: formData.get("startDate"),
     endDate: formData.get("endDate"),
+    registrationOpenAt: formData.get("registrationOpenAt"),
+    registrationCloseAt: formData.get("registrationCloseAt"),
   });
   if (!parsed.success) return;
 
@@ -50,6 +52,8 @@ async function createTermAction(formData: FormData) {
       sessionId: parsed.data.sessionId,
       startDate: new Date(parsed.data.startDate),
       endDate: new Date(parsed.data.endDate),
+      registrationOpenAt: parsed.data.registrationOpenAt ? new Date(parsed.data.registrationOpenAt) : null,
+      registrationCloseAt: parsed.data.registrationCloseAt ? new Date(parsed.data.registrationCloseAt) : null,
     },
   });
 
@@ -59,21 +63,28 @@ async function createTermAction(formData: FormData) {
 
 async function createClassAction(formData: FormData) {
   "use server";
-  const session = await requireRole("admin");
+  const session = await requireAuth(["admin", "super_admin"]);
   const parsed = classSchema.safeParse({
     name: formData.get("name"),
     level: formData.get("level"),
+    departmentId: formData.get("departmentId") || undefined,
   });
   if (!parsed.success) return;
 
-  const row = await prisma.classroom.create({ data: parsed.data });
+  const row = await prisma.classroom.create({
+    data: {
+      name: parsed.data.name,
+      level: parsed.data.level,
+      departmentId: parsed.data.departmentId ?? null,
+    },
+  });
   await logAudit({ actorUserId: session.user.id, action: "CREATE_CLASS", metadataJson: { id: row.id } });
   revalidatePath("/portal/admin/academics");
 }
 
 async function createSubjectAction(formData: FormData) {
   "use server";
-  const session = await requireRole("admin");
+  const session = await requireAuth(["admin", "super_admin"]);
   const parsed = subjectSchema.safeParse({
     name: formData.get("name"),
     classId: formData.get("classId"),
@@ -87,7 +98,7 @@ async function createSubjectAction(formData: FormData) {
 
 async function assignTeacherAction(formData: FormData) {
   "use server";
-  const session = await requireRole("admin");
+  const session = await requireAuth(["admin", "super_admin"]);
   const parsed = teacherClassAssignmentSchema.safeParse({
     teacherProfileId: formData.get("teacherProfileId"),
     classId: formData.get("classId"),
@@ -100,19 +111,20 @@ async function assignTeacherAction(formData: FormData) {
 }
 
 export default async function PortalAdminAcademicsPage() {
-  await requireRole("admin");
+  const session = await requireAuth(["admin", "super_admin"]);
 
-  const [sessions, terms, classes, subjects, teachers, assignments] = await Promise.all([
+  const [sessions, terms, classes, subjects, teachers, assignments, departments] = await Promise.all([
     prisma.academicSession.findMany({ orderBy: { startDate: "desc" } }),
     prisma.term.findMany({ include: { session: true }, orderBy: { startDate: "desc" } }),
     prisma.classroom.findMany({ orderBy: { name: "asc" } }),
     prisma.subject.findMany({ include: { classRoom: true }, orderBy: { name: "asc" } }),
     prisma.teacherProfile.findMany({ orderBy: { fullName: "asc" } }),
     prisma.teacherClassAssignment.findMany({ include: { teacherProfile: true, classRoom: true }, orderBy: { id: "desc" } }),
+    prisma.department.findMany({ orderBy: { name: "asc" } }),
   ]);
 
   return (
-    <RoleShell role="admin" title="Academic Structure">
+    <RoleShell role={session.user.role} title="Academic Structure">
       <div className="grid gap-6 xl:grid-cols-2">
         <form action={createSessionAction} className="rounded-xl border border-gray-200 p-4 dark:border-white/15">
           <h2 className="font-semibold text-navy dark:text-white">Create Academic Session</h2>
@@ -134,6 +146,8 @@ export default async function PortalAdminAcademicsPage() {
             </select>
             <input name="startDate" type="date" className="w-full rounded border border-gray-300 px-3 py-2 text-sm" required />
             <input name="endDate" type="date" className="w-full rounded border border-gray-300 px-3 py-2 text-sm" required />
+            <input name="registrationOpenAt" type="datetime-local" className="w-full rounded border border-gray-300 px-3 py-2 text-sm" />
+            <input name="registrationCloseAt" type="datetime-local" className="w-full rounded border border-gray-300 px-3 py-2 text-sm" />
             <button className="brand-btn-primary">Add Term</button>
           </div>
         </form>
@@ -143,6 +157,10 @@ export default async function PortalAdminAcademicsPage() {
           <div className="mt-3 space-y-2">
             <input name="name" placeholder="JSS 1A" className="w-full rounded border border-gray-300 px-3 py-2 text-sm" required />
             <input name="level" placeholder="college" className="w-full rounded border border-gray-300 px-3 py-2 text-sm" required />
+            <select name="departmentId" className="w-full rounded border border-gray-300 px-3 py-2 text-sm">
+              <option value="">No department</option>
+              {departments.map((department) => <option key={department.id} value={department.id}>{department.name}</option>)}
+            </select>
             <button className="brand-btn-primary">Add Class</button>
           </div>
         </form>
@@ -182,7 +200,16 @@ export default async function PortalAdminAcademicsPage() {
         </div>
         <div className="rounded-xl border border-gray-200 p-4 dark:border-white/15">
           <h3 className="font-semibold">Terms</h3>
-          <ul className="mt-2 space-y-1 text-sm">{terms.map((t) => <li key={t.id}>{t.name} ({t.session.name})</li>)}</ul>
+          <ul className="mt-2 space-y-1 text-sm">
+            {terms.map((t) => (
+              <li key={t.id}>
+                {t.name} ({t.session.name}){" "}
+                {t.registrationOpenAt && t.registrationCloseAt
+                  ? `· Reg: ${new Date(t.registrationOpenAt).toLocaleString()} - ${new Date(t.registrationCloseAt).toLocaleString()}`
+                  : "· Reg: Always Open"}
+              </li>
+            ))}
+          </ul>
         </div>
         <div className="rounded-xl border border-gray-200 p-4 dark:border-white/15">
           <h3 className="font-semibold">Subjects</h3>

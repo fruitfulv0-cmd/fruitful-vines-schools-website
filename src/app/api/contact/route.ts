@@ -1,21 +1,31 @@
 import { NextRequest, NextResponse } from "next/server";
 import { contactSchema } from "@/lib/validation/schemas";
-import { query } from "@/lib/db/pool";
+import { prisma } from "@/lib/prisma";
+import { sendEmail } from "@/lib/portal/messaging";
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const data = contactSchema.parse(body);
 
-    // Store in DB (optional audit trail)
-    await query(
-      `INSERT INTO audit_logs (action, entity_type, meta, ip_address)
-       VALUES ('contact_form', 'contact', $1, $2)`,
-      [JSON.stringify(data), req.headers.get("x-forwarded-for") ?? "unknown"]
-    );
+    await prisma.auditLog.create({
+      data: {
+        action: "CONTACT_FORM_SUBMIT",
+        metadataJson: {
+          ...data,
+          ipAddress: req.headers.get("x-forwarded-for") ?? "unknown",
+        },
+      },
+    });
 
-    // TODO: send email via SMTP if configured
-    // await sendContactEmail(data);
+    const inbox = process.env.CONTACT_INBOX_EMAIL;
+    if (inbox) {
+      await sendEmail({
+        to: inbox,
+        subject: `Website enquiry: ${data.name}`,
+        text: `Name: ${data.name}\nEmail: ${data.email}\nPhone: ${data.phone ?? "-"}\nProgram: ${data.program ?? "-"}\n\n${data.message}`,
+      });
+    }
 
     return NextResponse.json({ ok: true });
   } catch (err) {

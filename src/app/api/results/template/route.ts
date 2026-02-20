@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
     if (!assignment) {
       return NextResponse.json({ error: "You are not assigned to this class" }, { status: 403 });
     }
-  } else if (role !== "admin") {
+  } else if (!["admin", "super_admin", "hod"].includes(role)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 

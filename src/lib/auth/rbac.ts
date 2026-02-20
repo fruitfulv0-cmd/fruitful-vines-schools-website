@@ -1,7 +1,7 @@
 import { auth } from "./config";
 import { redirect } from "next/navigation";
 
-export type Role = "admin" | "teacher" | "student" | "parent";
+export type Role = "super_admin" | "admin" | "hod" | "teacher" | "student" | "parent";
 
 /**
  * Server-side guard: redirects if user is not authenticated

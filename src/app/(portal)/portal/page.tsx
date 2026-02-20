@@ -1,7 +1,7 @@
 import { auth } from "@/lib/auth/config";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { GraduationCap, Users, ClipboardCheck, BarChart3, CreditCard } from "lucide-react";
+import { GraduationCap, ClipboardCheck, BarChart3 } from "lucide-react";
 
 export default async function PortalPage() {
   const session = await auth();
@@ -9,26 +9,34 @@ export default async function PortalPage() {
 
   const role = session.user.role;
 
-  if (role === "admin") {
-    redirect("/admin");
+  if (role === "super_admin") {
+    redirect("/portal/superadmin");
   }
 
-  const PORTAL_LINKS = [
-    ...(["student", "parent"].includes(role)
+  if (role === "admin") {
+    redirect("/portal/admin");
+  }
+
+  if (role === "hod") {
+    redirect("/portal/hod");
+  }
+
+  const PORTAL_LINKS =
+    role === "student"
       ? [
-        { href: "/portal/attendance", label: "My Attendance", icon: ClipboardCheck },
-        { href: "/portal/results", label: "Results", icon: BarChart3 },
-        { href: "/portal/fees", label: "Fee Statement", icon: CreditCard },
+        { href: "/portal/student/attendance", label: "My Attendance", icon: ClipboardCheck },
+        { href: "/portal/student/results", label: "Results", icon: BarChart3 },
+        { href: "/portal/student/timetable", label: "Timetable", icon: GraduationCap },
       ]
-      : []),
-    ...(role === "teacher"
-      ? [
-        { href: "/portal/classes", label: "My Classes", icon: GraduationCap },
-        { href: "/portal/attendance", label: "Take Attendance", icon: ClipboardCheck },
-        { href: "/portal/results", label: "Enter Results", icon: BarChart3 },
-      ]
-      : []),
-  ];
+      : role === "parent"
+        ? [{ href: "/portal/parent/results", label: "Children Results", icon: BarChart3 }]
+        : role === "teacher"
+          ? [
+            { href: "/portal/teacher", label: "My Classes", icon: GraduationCap },
+            { href: "/portal/teacher/attendance", label: "Take Attendance", icon: ClipboardCheck },
+            { href: "/portal/teacher/results", label: "Enter Results", icon: BarChart3 },
+          ]
+          : [];
 
   return (
     <div className="min-h-screen bg-background-light dark:bg-background-dark">

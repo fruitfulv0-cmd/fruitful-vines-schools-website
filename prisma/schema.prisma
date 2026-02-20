@@ -9,7 +9,9 @@ datasource db {
 }
 
 enum Role {
+  super_admin
   admin
+  hod
   teacher
   student
   parent
@@ -20,11 +22,52 @@ enum UploadMethod {
   CSV
 }
 
+enum ResultBatchStatus {
+  DRAFT
+  APPROVED
+  PUBLISHED
+}
+
+enum FeeCategory {
+  TUITION
+  PTA
+  EXAM
+  OTHER
+}
+
+enum FeeEvidenceStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  FINAL_CLEAR
+}
+
+enum SubjectRegistrationStatus {
+  REGISTERED
+  DROPPED
+}
+
 enum AnnouncementAudience {
   ALL
   TEACHERS
   STUDENTS
   PARENTS
+  PTA
+  BOARD
+}
+
+enum AnnouncementCategory {
+  GENERAL
+  PTA
+  BOARD
+  EXAM
+  ACTIVITY
+  SCHOLARSHIP
+}
+
+enum ScheduleEventCategory {
+  EXAM
+  ACTIVITY
 }
 
 model User {
@@ -35,6 +78,8 @@ model User {
   firstName     String   @map("first_name")
   lastName      String   @map("last_name")
   phone         String?
+  twoFactorEnabled Boolean @default(false) @map("two_factor_enabled")
+  twoFactorSecret  String? @map("two_factor_secret")
   isActive      Boolean  @default(true) @map("is_active")
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @updatedAt @map("updated_at")
@@ -46,9 +91,16 @@ model User {
   accounts      Account[]
   sessions      Session[]
   auditLogs     AuditLog[]           @relation("AuditActor")
-  resultUploads ResultBatchUpload[]
+  resultUploads ResultBatchUpload[]   @relation("ResultBatchUploader")
+  reviewedResultBatches ResultBatchUpload[] @relation("ResultBatchReviewer")
+  publishedResultBatches ResultBatchUpload[] @relation("ResultBatchPublisher")
+  uploadedFeeEvidences FeeEvidence[] @relation("FeeEvidenceUploader")
+  reviewedFeeEvidences FeeEvidence[] @relation("FeeEvidenceReviewer")
   announcements Announcement[]       @relation("AnnouncementAuthor")
   markedAttendance AttendanceRecord[]
+  notifications Notification[]
+  hodDepartments Department[] @relation("DepartmentHod")
+  createdScheduleEvents ScheduleEvent[]
 
   @@map("users")
 }
@@ -66,6 +118,8 @@ model StudentProfile {
   parentLinks     ParentStudentLink[]
   results         Result[]
   attendance      AttendanceRecord[]
+  feeEvidences    FeeEvidence[]
+  subjectRegistrations SubjectRegistration[]
 
   @@map("student_profiles")
 }
@@ -111,12 +165,16 @@ model AcademicSession {
   name       String   @unique
   startDate  DateTime @map("start_date") @db.Date
   endDate    DateTime @map("end_date") @db.Date
+  isArchived Boolean  @default(false) @map("is_archived")
   createdAt  DateTime @default(now()) @map("created_at")
 
   terms      Term[]
   results    Result[]
   uploads    ResultBatchUpload[]
   attendance AttendanceRecord[]
+  feeEvidences FeeEvidence[]
+  subjectRegistrations SubjectRegistration[]
+  scheduleEvents ScheduleEvent[]
 
   @@map("academic_sessions")
 }
@@ -127,12 +185,18 @@ model Term {
   sessionId   String   @map("session_id") @db.Uuid
   startDate   DateTime @map("start_date") @db.Date
   endDate     DateTime @map("end_date") @db.Date
+  registrationOpenAt  DateTime? @map("registration_open_at")
+  registrationCloseAt DateTime? @map("registration_close_at")
+  isArchived  Boolean  @default(false) @map("is_archived")
   createdAt   DateTime @default(now()) @map("created_at")
 
   session     AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   results     Result[]
   uploads     ResultBatchUpload[]
   attendance  AttendanceRecord[]
+  feeEvidences FeeEvidence[]
+  subjectRegistrations SubjectRegistration[]
+  scheduleEvents ScheduleEvent[]
 
   @@unique([name, sessionId])
   @@map("terms")
@@ -142,8 +206,10 @@ model Classroom {
   id         String   @id @default(uuid()) @db.Uuid
   name       String   @unique
   level      String
+  departmentId String? @map("department_id") @db.Uuid
   createdAt  DateTime @default(now()) @map("created_at")
 
+  department Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
   students    StudentProfile[]
   subjects    Subject[]
   assignments TeacherClassAssignment[]
@@ -151,6 +217,8 @@ model Classroom {
   uploads     ResultBatchUpload[]
   attendance  AttendanceRecord[]
   timetable   Timetable[]
+  subjectRegistrations SubjectRegistration[]
+  scheduleEvents ScheduleEvent[]
 
   @@map("classes")
 }
@@ -165,6 +233,7 @@ model Subject {
   results   Result[]
   uploads   ResultBatchUpload[]
   timetable Timetable[]
+  subjectRegistrations SubjectRegistration[]
 
   @@unique([name, classId])
   @@map("subjects")
@@ -189,6 +258,7 @@ model Result {
   classId          String   @map("class_id") @db.Uuid
   termId           String   @map("term_id") @db.Uuid
   sessionId        String   @map("session_id") @db.Uuid
+  batchUploadId    String?  @map("batch_upload_id") @db.Uuid
   score            Decimal  @db.Decimal(5, 2)
   createdAt        DateTime @default(now()) @map("created_at")
 
@@ -197,28 +267,94 @@ model Result {
   classRoom      Classroom       @relation(fields: [classId], references: [id], onDelete: Cascade)
   term           Term            @relation(fields: [termId], references: [id], onDelete: Cascade)
   session        AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  batchUpload    ResultBatchUpload? @relation(fields: [batchUploadId], references: [id], onDelete: SetNull)
 
   @@unique([studentProfileId, subjectId, classId, termId, sessionId])
+  @@index([batchUploadId])
   @@map("results")
 }
 
+model FeeEvidence {
+  id               String            @id @default(uuid()) @db.Uuid
+  reference        String            @unique
+  studentProfileId String            @map("student_profile_id") @db.Uuid
+  uploaderUserId   String            @map("uploader_user_id") @db.Uuid
+  reviewerUserId   String?           @map("reviewer_user_id") @db.Uuid
+  termId           String            @map("term_id") @db.Uuid
+  sessionId        String            @map("session_id") @db.Uuid
+  category         FeeCategory
+  r2Key            String            @map("r2_key")
+  fileName         String            @map("file_name")
+  mimeType         String            @map("mime_type")
+  sizeBytes        Int               @map("size_bytes")
+  paymentDate      DateTime?         @map("payment_date") @db.Date
+  paymentChannel   String?           @map("payment_channel")
+  comment          String?
+  status           FeeEvidenceStatus @default(PENDING)
+  adminComments    String?           @map("admin_comments")
+  reviewedAt       DateTime?         @map("reviewed_at")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+
+  studentProfile StudentProfile  @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  uploader      User            @relation("FeeEvidenceUploader", fields: [uploaderUserId], references: [id], onDelete: Cascade)
+  reviewer      User?           @relation("FeeEvidenceReviewer", fields: [reviewerUserId], references: [id], onDelete: SetNull)
+  term          Term            @relation(fields: [termId], references: [id], onDelete: Cascade)
+  session       AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([studentProfileId, sessionId, termId, status])
+  @@index([status, createdAt])
+  @@map("fee_evidences")
+}
+
+model SubjectRegistration {
+  id               String                    @id @default(uuid()) @db.Uuid
+  studentProfileId String                    @map("student_profile_id") @db.Uuid
+  subjectId        String                    @map("subject_id") @db.Uuid
+  classId          String                    @map("class_id") @db.Uuid
+  termId           String                    @map("term_id") @db.Uuid
+  sessionId        String                    @map("session_id") @db.Uuid
+  status           SubjectRegistrationStatus @default(REGISTERED)
+  createdAt        DateTime                  @default(now()) @map("created_at")
+  updatedAt        DateTime                  @updatedAt @map("updated_at")
+
+  studentProfile StudentProfile  @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  subject       Subject         @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  classRoom     Classroom       @relation(fields: [classId], references: [id], onDelete: Cascade)
+  term          Term            @relation(fields: [termId], references: [id], onDelete: Cascade)
+  session       AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([studentProfileId, subjectId, termId, sessionId])
+  @@index([studentProfileId, termId, sessionId, status])
+  @@map("subject_registrations")
+}
+
 model ResultBatchUpload {
-  id               String      @id @default(uuid()) @db.Uuid
-  uploaderUserId   String      @map("uploader_user_id") @db.Uuid
-  classId          String      @map("class_id") @db.Uuid
-  subjectId        String      @map("subject_id") @db.Uuid
-  termId           String      @map("term_id") @db.Uuid
-  sessionId        String      @map("session_id") @db.Uuid
-  method           UploadMethod
-  originalFilename String      @map("original_filename")
-  createdAt        DateTime    @default(now()) @map("created_at")
+  id                String            @id @default(uuid()) @db.Uuid
+  uploaderUserId    String            @map("uploader_user_id") @db.Uuid
+  reviewedByUserId  String?           @map("reviewed_by_user_id") @db.Uuid
+  publishedByUserId String?           @map("published_by_user_id") @db.Uuid
+  classId           String            @map("class_id") @db.Uuid
+  subjectId         String            @map("subject_id") @db.Uuid
+  termId            String            @map("term_id") @db.Uuid
+  sessionId         String            @map("session_id") @db.Uuid
+  method            UploadMethod
+  status            ResultBatchStatus @default(DRAFT)
+  originalFilename  String            @map("original_filename")
+  reviewedAt        DateTime?         @map("reviewed_at")
+  publishedAt       DateTime?         @map("published_at")
+  createdAt         DateTime          @default(now()) @map("created_at")
 
-  uploader User            @relation(fields: [uploaderUserId], references: [id], onDelete: Cascade)
-  classRoom Classroom      @relation(fields: [classId], references: [id], onDelete: Cascade)
-  subject  Subject         @relation(fields: [subjectId], references: [id], onDelete: Cascade)
-  term     Term            @relation(fields: [termId], references: [id], onDelete: Cascade)
-  session  AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  uploader    User            @relation("ResultBatchUploader", fields: [uploaderUserId], references: [id], onDelete: Cascade)
+  reviewedBy  User?           @relation("ResultBatchReviewer", fields: [reviewedByUserId], references: [id], onDelete: SetNull)
+  publishedBy User?           @relation("ResultBatchPublisher", fields: [publishedByUserId], references: [id], onDelete: SetNull)
+  classRoom   Classroom       @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subject     Subject         @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  term        Term            @relation(fields: [termId], references: [id], onDelete: Cascade)
+  session     AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  results     Result[]
 
+  @@index([status, createdAt])
   @@map("result_batch_uploads")
 }
 
@@ -227,12 +363,48 @@ model Announcement {
   title      String
   body       String
   audience   AnnouncementAudience? @default(ALL)
+  category   AnnouncementCategory @default(GENERAL)
   authorId   String?               @map("author_id") @db.Uuid
   createdAt  DateTime              @default(now()) @map("created_at")
 
   author User? @relation("AnnouncementAuthor", fields: [authorId], references: [id], onDelete: SetNull)
 
   @@map("announcements")
+}
+
+model Department {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique
+  description String?
+  hodUserId   String?  @unique @map("hod_user_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  hodUser  User?      @relation("DepartmentHod", fields: [hodUserId], references: [id], onDelete: SetNull)
+  classes  Classroom[]
+
+  @@map("departments")
+}
+
+model ScheduleEvent {
+  id          String                @id @default(uuid()) @db.Uuid
+  title       String
+  description String?
+  category    ScheduleEventCategory
+  eventDate   DateTime              @map("event_date")
+  sessionId   String                @map("session_id") @db.Uuid
+  termId      String?               @map("term_id") @db.Uuid
+  classId     String?               @map("class_id") @db.Uuid
+  createdById String?               @map("created_by_id") @db.Uuid
+  createdAt   DateTime              @default(now()) @map("created_at")
+
+  session   AcademicSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  term      Term?           @relation(fields: [termId], references: [id], onDelete: SetNull)
+  classRoom Classroom?      @relation(fields: [classId], references: [id], onDelete: SetNull)
+  createdBy User?           @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([eventDate, category])
+  @@map("schedule_events")
 }
 
 model AuditLog {
@@ -370,6 +542,24 @@ model GradeScale {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("grade_scales")
+}
+
+model Notification {
+  id             String   @id @default(uuid()) @db.Uuid
+  recipientUserId String  @map("recipient_user_id") @db.Uuid
+  title          String
+  body           String
+  link           String?
+  kind           String?  // fee, result, announcement, registration
+  metadataJson   Json?    @map("metadata_json")
+  readAt         DateTime? @map("read_at")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  recipient User @relation(fields: [recipientUserId], references: [id], onDelete: Cascade)
+
+  @@index([recipientUserId, createdAt])
+  @@index([recipientUserId, readAt])
+  @@map("notifications")
 }
 
 model VerificationToken {

@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "db:migrate": "bun run src/lib/db/migrate.ts",
-    "db:seed": "bun run src/lib/db/seed.ts"
+    "db:seed": "bun run src/lib/db/seed.ts",
+    "archive:academics": "bun run scripts/archive-academics.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.1",

@@ -170,6 +170,7 @@ async function manualUploadAction(formData: FormData) {
         sessionId: parsed.data.sessionId,
         method: "MANUAL",
         originalFilename: "manual-entry",
+        status: "DRAFT",
       },
     });
 
@@ -180,6 +181,7 @@ async function manualUploadAction(formData: FormData) {
         classId: parsed.data.classId,
         termId: parsed.data.termId,
         sessionId: parsed.data.sessionId,
+        batchUploadId: batch.id,
         score: row.score,
       })),
     });
@@ -295,6 +297,7 @@ async function csvUploadAction(formData: FormData) {
         sessionId: parsed.data.sessionId,
         method: "CSV",
         originalFilename: file.name,
+        status: "DRAFT",
       },
     });
 
@@ -305,6 +308,7 @@ async function csvUploadAction(formData: FormData) {
         classId: parsed.data.classId,
         termId: parsed.data.termId,
         sessionId: parsed.data.sessionId,
+        batchUploadId: batch.id,
         score: row.score,
       })),
     });
@@ -468,7 +472,7 @@ export default async function TeacherResultsPage({ searchParams }: Props) {
         <ul className="mt-3 space-y-2 text-sm">
           {uploads.map((upload) => (
             <li key={upload.id} className="rounded border border-gray-200 px-3 py-2 dark:border-white/10">
-              {upload.method} · {upload.originalFilename} · {new Date(upload.createdAt).toLocaleString()}
+              {upload.method} · {upload.originalFilename} · {upload.status} · {new Date(upload.createdAt).toLocaleString()}
             </li>
           ))}
         </ul>

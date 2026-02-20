@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 async function upsertUser(params: {
   email: string;
   password: string;
-  role: "admin" | "teacher" | "student" | "parent";
+  role: "super_admin" | "admin" | "hod" | "teacher" | "student" | "parent";
   firstName: string;
   lastName: string;
 }) {
@@ -67,6 +67,13 @@ async function main() {
     firstName: "Test",
     lastName: "Parent",
   });
+  const hod = await upsertUser({
+    email: process.env.TEST_HOD_EMAIL ?? "hod@fruitfulvines.edu.ng",
+    password: process.env.TEST_HOD_PASSWORD ?? "Hod_12345",
+    role: "hod",
+    firstName: "Test",
+    lastName: "HoD",
+  });
 
   const classRoom = await prisma.classroom.upsert({
     where: { name: process.env.TEST_CLASS_NAME ?? "Primary 5A" },
@@ -75,6 +82,23 @@ async function main() {
       name: process.env.TEST_CLASS_NAME ?? "Primary 5A",
       level: process.env.TEST_CLASS_LEVEL ?? "Primary",
     },
+  });
+
+  const department = await prisma.department.upsert({
+    where: { name: process.env.TEST_DEPARTMENT_NAME ?? "Sciences" },
+    update: {
+      hodUserId: hod.id,
+    },
+    create: {
+      name: process.env.TEST_DEPARTMENT_NAME ?? "Sciences",
+      description: "Default seeded department",
+      hodUserId: hod.id,
+    },
+  });
+
+  await prisma.classroom.update({
+    where: { id: classRoom.id },
+    data: { departmentId: department.id },
   });
 
   const subject = await prisma.subject.upsert({
@@ -198,6 +222,7 @@ async function main() {
   console.log(`Seeded teacher user: ${teacher.email}`);
   console.log(`Seeded student user: ${student.email}`);
   console.log(`Seeded parent user: ${parent.email}`);
+  console.log(`Seeded hod user: ${hod.email}`);
   console.log(`Seeded class/subject/session/term + assignment/link + sample result`);
 }
 

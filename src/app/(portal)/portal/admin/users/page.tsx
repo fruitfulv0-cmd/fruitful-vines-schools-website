@@ -2,13 +2,17 @@ import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import RoleShell from "@/components/portal/RoleShell";
-import { requireRole } from "@/lib/auth/rbac";
+import { requireAuth, type Role } from "@/lib/auth/rbac";
 import { createPortalUserSchema, roleSchema } from "@/lib/validation/schemas";
 import { logAudit } from "@/lib/portal/audit";
 
+function canManagePrivilegedRoles(role: Role) {
+  return role === "super_admin";
+}
+
 async function createUserAction(formData: FormData) {
   "use server";
-  const session = await requireRole("admin");
+  const session = await requireAuth(["admin", "super_admin"]);
 
   const parsed = createPortalUserSchema.safeParse({
     email: formData.get("email"),
@@ -19,6 +23,9 @@ async function createUserAction(formData: FormData) {
   });
 
   if (!parsed.success) return;
+  if (!canManagePrivilegedRoles(session.user.role) && ["admin", "super_admin"].includes(parsed.data.role)) {
+    return;
+  }
 
   const passwordHash = await bcrypt.hash(parsed.data.password, 12);
 
@@ -43,11 +50,24 @@ async function createUserAction(formData: FormData) {
 
 async function updateRoleAction(formData: FormData) {
   "use server";
-  const session = await requireRole("admin");
+  const session = await requireAuth(["admin", "super_admin"]);
 
   const userId = String(formData.get("userId") ?? "");
   const role = roleSchema.safeParse(formData.get("role"));
   if (!role.success) return;
+
+  const currentUser = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { role: true },
+  });
+  if (!currentUser) return;
+
+  if (
+    !canManagePrivilegedRoles(session.user.role) &&
+    (currentUser.role === "admin" || currentUser.role === "super_admin" || role.data === "admin" || role.data === "super_admin")
+  ) {
+    return;
+  }
 
   await prisma.user.update({
     where: { id: userId },
@@ -64,7 +84,8 @@ async function updateRoleAction(formData: FormData) {
 }
 
 export default async function PortalAdminUsersPage() {
-  await requireRole("admin");
+  const session = await requireAuth(["admin", "super_admin"]);
+  const isSuperAdmin = canManagePrivilegedRoles(session.user.role);
 
   const users = await prisma.user.findMany({
     orderBy: { createdAt: "desc" },
@@ -72,7 +93,7 @@ export default async function PortalAdminUsersPage() {
   });
 
   return (
-    <RoleShell role="admin" title="Users & Roles">
+    <RoleShell role={session.user.role} title="Users & Roles">
       <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
         <form action={createUserAction} className="space-y-3 rounded-xl border border-gray-200 p-4 dark:border-white/15">
           <h2 className="font-display text-lg font-semibold text-navy dark:text-white">Create User</h2>
@@ -81,7 +102,9 @@ export default async function PortalAdminUsersPage() {
           <input name="email" type="email" placeholder="Email" className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" required />
           <input name="password" type="password" placeholder="Password" className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" required />
           <select name="role" className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" defaultValue="student">
-            <option value="admin">Admin</option>
+            {isSuperAdmin && <option value="super_admin">Super Admin</option>}
+            {isSuperAdmin && <option value="admin">Admin</option>}
+            <option value="hod">HoD</option>
             <option value="teacher">Teacher</option>
             <option value="student">Student</option>
             <option value="parent">Parent</option>
@@ -108,13 +131,25 @@ export default async function PortalAdminUsersPage() {
                   <td className="px-3 py-2">
                     <form action={updateRoleAction} className="flex items-center gap-2">
                       <input type="hidden" name="userId" value={user.id} />
-                      <select name="role" defaultValue={user.role} className="rounded border border-gray-300 px-2 py-1">
-                        <option value="admin">admin</option>
+                      <select
+                        name="role"
+                        defaultValue={user.role}
+                        className="rounded border border-gray-300 px-2 py-1"
+                        disabled={!isSuperAdmin && (user.role === "admin" || user.role === "super_admin")}
+                      >
+                        {isSuperAdmin && <option value="super_admin">super_admin</option>}
+                        {isSuperAdmin && <option value="admin">admin</option>}
+                        <option value="hod">hod</option>
                         <option value="teacher">teacher</option>
                         <option value="student">student</option>
                         <option value="parent">parent</option>
                       </select>
-                      <button className="rounded bg-navy px-2 py-1 text-xs font-semibold text-white">Save</button>
+                      <button
+                        className="rounded bg-navy px-2 py-1 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+                        disabled={!isSuperAdmin && (user.role === "admin" || user.role === "super_admin")}
+                      >
+                        Save
+                      </button>
                     </form>
                   </td>
                 </tr>

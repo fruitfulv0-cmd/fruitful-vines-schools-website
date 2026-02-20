@@ -7,7 +7,7 @@ import { Mail, Lock, LogIn } from "lucide-react";
 
 export default function PortalLoginPage() {
   const router = useRouter();
-  const [form, setForm] = useState({ email: "", password: "" });
+  const [form, setForm] = useState({ email: "", password: "", twoFactorCode: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -20,6 +20,7 @@ export default function PortalLoginPage() {
       const res = await signIn("credentials", {
         email: form.email,
         password: form.password,
+        twoFactorCode: form.twoFactorCode,
         redirect: false,
       });
 
@@ -29,8 +30,12 @@ export default function PortalLoginPage() {
         const session = await sessionRes.json();
         const role = session?.user?.role;
 
-        if (role === "admin") {
-          router.push("/admin");
+        if (role === "super_admin") {
+          router.push("/portal/superadmin");
+        } else if (role === "admin") {
+          router.push("/portal/admin");
+        } else if (role === "hod") {
+          router.push("/portal/hod");
         } else if (role === "teacher") {
           router.push("/portal/teacher");
         } else if (role === "student") {
@@ -97,6 +102,19 @@ export default function PortalLoginPage() {
                   className="w-full pl-9 pr-3 py-3 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-gray-50 dark:bg-zinc-800 text-gray-900 dark:text-white focus:border-primary focus:ring-primary"
                 />
               </div>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                2FA Code (if enabled)
+              </label>
+              <input
+                inputMode="numeric"
+                pattern="[0-9]*"
+                value={form.twoFactorCode}
+                onChange={(e) => setForm({ ...form, twoFactorCode: e.target.value })}
+                className="w-full px-3 py-3 border border-gray-300 dark:border-gray-600 rounded-lg text-sm bg-gray-50 dark:bg-zinc-800 text-gray-900 dark:text-white focus:border-primary focus:ring-primary"
+                placeholder="123456"
+              />
             </div>
 
             <button

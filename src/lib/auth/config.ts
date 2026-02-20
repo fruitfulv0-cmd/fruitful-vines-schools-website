@@ -6,10 +6,12 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { clearFailures, isLimited, recordFailure } from "@/lib/auth/rate-limit";
+import { verifyTotp } from "@/lib/auth/totp";
 
 const loginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(6),
+  twoFactorCode: z.string().optional(),
 });
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -36,7 +38,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const parsed = loginSchema.safeParse(credentials);
         if (!parsed.success) return null;
 
-        const { email, password } = parsed.data;
+        const { email, password, twoFactorCode } = parsed.data;
         const ip = request?.headers?.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
         const key = `${email.toLowerCase()}:${ip}`;
 
@@ -53,6 +55,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           if (!valid) {
             await recordFailure(key);
             return null;
+          }
+
+          if (
+            user.twoFactorEnabled &&
+            ["super_admin", "admin", "hod", "teacher"].includes(user.role)
+          ) {
+            if (!user.twoFactorSecret || !twoFactorCode || !verifyTotp(user.twoFactorSecret, twoFactorCode)) {
+              await recordFailure(key);
+              return null;
+            }
           }
 
           await clearFailures(key);
@@ -83,7 +95,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async session({ session, token }) {
       if (session.user) {
         session.user.id = String(token.id ?? "");
-        session.user.role = ((token.role as "admin" | "teacher" | "student" | "parent" | undefined) ?? "student");
+        session.user.role = ((token.role as "super_admin" | "admin" | "hod" | "teacher" | "student" | "parent" | undefined) ?? "student");
       }
       return session;
     },

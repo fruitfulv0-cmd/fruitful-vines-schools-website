@@ -6,7 +6,7 @@ import { query } from "@/lib/db/pool";
 import crypto from "crypto";
 
 export async function POST(req: NextRequest) {
-  const session = await requireAuth(["admin", "teacher", "student", "parent"]).catch(
+  const session = await requireAuth(["super_admin", "admin", "hod", "teacher", "student", "parent"]).catch(
     () => null
   );
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

@@ -6,7 +6,7 @@
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
 -- ── Roles enum ───────────────────────────────────────────────────────────────
-CREATE TYPE user_role AS ENUM ('admin', 'teacher', 'student', 'parent');
+CREATE TYPE user_role AS ENUM ('super_admin', 'admin', 'hod', 'teacher', 'student', 'parent');
 
 -- ── Users ────────────────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS users (

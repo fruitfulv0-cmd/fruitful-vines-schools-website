@@ -12,20 +12,27 @@ export default async function StudentDashboard() {
         redirect("/portal/login");
     }
 
-    const studentProfile = await prisma.studentProfile.findUnique({
-        where: { userId: session.user.id },
-        include: {
-            user: true,
-            classRoom: true,
-            results: {
-                orderBy: { createdAt: "desc" },
-                take: 5,
-                include: {
-                    subject: true,
+    const [studentProfile, scholarshipAnnouncements] = await Promise.all([
+        prisma.studentProfile.findUnique({
+            where: { userId: session.user.id },
+            include: {
+                user: true,
+                classRoom: true,
+                results: {
+                    orderBy: { createdAt: "desc" },
+                    take: 5,
+                    include: {
+                        subject: true,
+                    },
                 },
             },
-        },
-    });
+        }),
+        prisma.announcement.findMany({
+            where: { category: "SCHOLARSHIP" },
+            orderBy: { createdAt: "desc" },
+            take: 3,
+        }),
+    ]);
 
     if (!studentProfile) {
         return (
@@ -49,6 +56,14 @@ export default async function StudentDashboard() {
             <p className="text-muted-light dark:text-muted-dark mb-8">
                 Track your academic progress
             </p>
+            <div className="mb-6 flex flex-wrap gap-3">
+                <Link href="/portal/student/subjects" className="rounded bg-navy px-3 py-2 text-sm font-semibold text-white">
+                    Subject Registration
+                </Link>
+                <Link href="/portal/student/fees" className="rounded bg-slate-800 px-3 py-2 text-sm font-semibold text-white dark:bg-slate-200 dark:text-slate-900">
+                    Fee Evidence
+                </Link>
+            </div>
 
             {/* Stats Grid */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
@@ -99,6 +114,20 @@ export default async function StudentDashboard() {
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <div className="mb-8 rounded-2xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-500/40 dark:bg-amber-950/20">
+                <h2 className="text-lg font-bold text-amber-900 dark:text-amber-200">Scholarship Opportunities</h2>
+                <ul className="mt-2 space-y-2 text-sm text-amber-900 dark:text-amber-100">
+                    {scholarshipAnnouncements.map((announcement) => (
+                        <li key={announcement.id}>
+                            <span className="font-semibold">{announcement.title}</span>: {announcement.body}
+                        </li>
+                    ))}
+                    {scholarshipAnnouncements.length === 0 && (
+                        <li>No scholarship announcements at the moment.</li>
+                    )}
+                </ul>
             </div>
 
             {/* Recent Results */}

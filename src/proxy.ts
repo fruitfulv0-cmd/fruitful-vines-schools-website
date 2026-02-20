@@ -6,15 +6,6 @@ export default auth((req) => {
     const userRole = req.auth?.user?.role;
     const { nextUrl } = req;
 
-    if (nextUrl.pathname === "/admin" || nextUrl.pathname.startsWith("/admin/")) {
-        const targetPath = nextUrl.pathname === "/admin/login"
-            ? "/portal/login"
-            : nextUrl.pathname === "/admin"
-                ? "/portal/admin"
-                : nextUrl.pathname.replace(/^\/admin/, "/portal/admin");
-        return NextResponse.redirect(new URL(targetPath + nextUrl.search, nextUrl));
-    }
-
     const isPortalRoute = nextUrl.pathname.startsWith("/portal");
     const isAuthRoute =
         nextUrl.pathname.startsWith("/portal/login");
@@ -22,8 +13,12 @@ export default auth((req) => {
     // 1. Redirect logged-in users away from login pages
     if (isAuthRoute) {
         if (isLoggedIn) {
-            if (userRole === "admin") {
+            if (userRole === "super_admin") {
+                return NextResponse.redirect(new URL("/portal/superadmin", nextUrl));
+            } else if (userRole === "admin") {
                 return NextResponse.redirect(new URL("/portal/admin", nextUrl));
+            } else if (userRole === "hod") {
+                return NextResponse.redirect(new URL("/portal/hod", nextUrl));
             } else if (userRole === "teacher") {
                 return NextResponse.redirect(new URL("/portal/teacher", nextUrl));
             } else if (userRole === "student") {
@@ -50,7 +45,15 @@ export default auth((req) => {
             return NextResponse.redirect(new URL("/portal", nextUrl));
         }
 
-        if (nextUrl.pathname.startsWith("/portal/admin") && userRole !== "admin") {
+        if (nextUrl.pathname.startsWith("/portal/admin") && !["admin", "super_admin"].includes(userRole ?? "")) {
+            return NextResponse.redirect(new URL("/portal/unauthorized", nextUrl));
+        }
+
+        if (nextUrl.pathname.startsWith("/portal/superadmin") && userRole !== "super_admin") {
+            return NextResponse.redirect(new URL("/portal/unauthorized", nextUrl));
+        }
+
+        if (nextUrl.pathname.startsWith("/portal/hod") && userRole !== "hod") {
             return NextResponse.redirect(new URL("/portal/unauthorized", nextUrl));
         }
 

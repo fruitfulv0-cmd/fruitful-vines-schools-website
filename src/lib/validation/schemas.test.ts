@@ -74,6 +74,7 @@ describe("portal validation schemas", () => {
         title: "Notice",
         body: "A valid announcement body",
         audience: "ALL",
+        category: "GENERAL",
       }).success
     ).toBe(true);
 
@@ -82,6 +83,7 @@ describe("portal validation schemas", () => {
         title: "Notice",
         body: "A valid announcement body",
         audience: "EVERYONE",
+        category: "GENERAL",
       }).success
     ).toBe(false);
   });

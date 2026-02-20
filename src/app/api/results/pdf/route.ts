@@ -37,7 +37,7 @@ export async function GET(req: NextRequest) {
     userId: session.user.id,
     studentProfileId: studentId,
   });
-  if (!isAllowed && role !== "admin") {
+  if (!isAllowed && role !== "admin" && role !== "super_admin") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -61,6 +61,7 @@ export async function GET(req: NextRequest) {
     studentProfileId: studentId,
     sessionId,
     termId,
+    includeUnpublished: role !== "student" && role !== "parent",
   });
   if (rows.length === 0) {
     return NextResponse.json({ error: "No results found for this filter" }, { status: 404 });

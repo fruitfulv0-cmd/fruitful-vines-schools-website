@@ -1,6 +1,6 @@
 # Fruitful Vines Schools – Next.js Monolith
 
-A full-stack school website + secure portal built with **Next.js 16+ App Router**, TypeScript, PostgreSQL, Notion CMS, Cloudflare R2, and Docker.
+A full-stack school website + secure portal built with **Next.js 16+ App Router**, TypeScript, PostgreSQL, Notion CMS, S3-compatible object storage (S3/R2), and Docker.
 
 ## Stack
 
@@ -10,7 +10,7 @@ A full-stack school website + secure portal built with **Next.js 16+ App Router*
 | Auth | NextAuth / Auth.js v5 (Credentials) |
 | Database | PostgreSQL 16 (self-hosted, Docker) |
 | Blog CMS | Notion API (headless) |
-| File storage | Cloudflare R2 (S3-compatible) |
+| File storage | S3 (dev) + Cloudflare R2 (prod) |
 | Hosting | DigitalOcean VPS (Docker Compose) |
 | Reverse proxy | Caddy |
 | CI/CD | GitLab Free + self-hosted runner |
@@ -24,7 +24,7 @@ bun install
 
 # 2. Configure env
 cp .env.example .env
-# Fill in: DATABASE_URL, NOTION_API_KEY, NOTION_BLOG_DATABASE_ID, AUTH_SECRET, R2_* keys
+# Fill in: DATABASE_URL, NOTION_API_KEY, NOTION_BLOG_DATABASE_ID, AUTH_SECRET, and object storage keys
 
 # 3. Start Postgres (Docker)
 docker compose -f docker-compose.dev.yml up db -d
@@ -41,16 +41,27 @@ bun dev
 ```
 src/app/
   (public)/           # Marketing site + blog (no auth)
-  (portal)/portal/    # Student/parent/teacher portal
-  (portal)/portal/admin/ # Admin workspace (admin role only)
+  (portal)/portal/    # Student/parent/teacher/hod/superadmin portal
+  (portal)/portal/admin/ # Admin workspace (admin + super_admin)
   api/                # Route handlers
 ```
+
+## Planning Docs
+
+- Phase 0 Scope Lock: `docs/portal/PHASE0_SCOPE_LOCK.md`
+- Phase 0 Execution Checklist: `docs/portal/PHASE0_EXECUTION_CHECKLIST.md`
+- Phase 0 Role Matrix: `docs/portal/PHASE0_ROLE_MATRIX.md`
+- Phase 0 Route Inventory: `docs/portal/PHASE0_ROUTE_INVENTORY.md`
+- Phase 0 Sign-off: `docs/portal/PHASE0_SIGNOFF.md`
+- Phase 1-4 Progress: `docs/portal/PHASE1_4_PROGRESS.md`
 
 ## Roles
 
 | Role | Access |
 |------|--------|
+| `super_admin` | Full system control + admin management |
 | `admin` | Full `/portal/admin/*` + all APIs |
+| `hod` | Department-level oversight and result publication workflows |
 | `teacher` | Portal: attendance entry, results entry |
 | `student` | Portal: view own attendance, results, fees |
 | `parent` | Portal: view child attendance, results, fees |
@@ -105,9 +116,17 @@ task build:prod:no-cache
 2. Set CI variables: `CI_REGISTRY_IMAGE`, secrets
 3. Push to `main` → pipeline builds, migrates, and deploys automatically
 
-## File Uploads (R2)
+## File Uploads (S3 in dev, R2 in prod)
 
 - Frontend requests a signed PUT URL: `POST /api/uploads/r2`
-- Client uploads directly to R2 using the signed URL
+- Client uploads directly to configured object storage using the signed URL
 - Download requires a signed GET URL generated server-side
 - No file data transits through the Next.js server
+
+### Storage provider selection
+
+- `OBJECT_STORAGE_PROVIDER=s3` (recommended for local dev)
+- `OBJECT_STORAGE_PROVIDER=r2` (recommended for production)
+- If unset, the app defaults to:
+  - `s3` in development
+  - `r2` in production

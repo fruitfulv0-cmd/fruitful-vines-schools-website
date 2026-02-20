@@ -1,6 +1,15 @@
 import { prisma } from "@/lib/prisma";
 import type { Role } from "@/lib/auth/rbac";
 
+async function getHodClassIds(userId: string) {
+  const department = await prisma.department.findFirst({
+    where: { hodUserId: userId },
+    include: { classes: { select: { id: true } } },
+  });
+  if (!department) return [];
+  return department.classes.map((row) => row.id);
+}
+
 export async function getStudentProfileByUser(userId: string) {
   return prisma.studentProfile.findUnique({ where: { userId } });
 }
@@ -14,7 +23,19 @@ export async function canAccessStudentResults(params: {
   userId: string;
   studentProfileId: string;
 }) {
-  if (params.role === "admin") return true;
+  if (params.role === "admin" || params.role === "super_admin") return true;
+
+  if (params.role === "hod") {
+    const [classIds, student] = await Promise.all([
+      getHodClassIds(params.userId),
+      prisma.studentProfile.findUnique({
+        where: { id: params.studentProfileId },
+        select: { classId: true },
+      }),
+    ]);
+    if (!student?.classId) return false;
+    return classIds.includes(student.classId);
+  }
 
   if (params.role === "student") {
     const student = await prisma.studentProfile.findUnique({ where: { userId: params.userId } });
@@ -64,8 +85,18 @@ export function summarizeScores(scores: number[]) {
 }
 
 export async function getAccessibleStudentIdsForUser(role: Role, userId: string): Promise<string[]> {
-  if (role === "admin") {
+  if (role === "admin" || role === "super_admin") {
     const students = await prisma.studentProfile.findMany({ select: { id: true } });
+    return students.map((student) => student.id);
+  }
+
+  if (role === "hod") {
+    const classIds = await getHodClassIds(userId);
+    if (classIds.length === 0) return [];
+    const students = await prisma.studentProfile.findMany({
+      where: { classId: { in: classIds } },
+      select: { id: true },
+    });
     return students.map((student) => student.id);
   }
 
@@ -97,15 +128,20 @@ export async function getResultsForStudent(params: {
   studentProfileId: string;
   sessionId?: string;
   termId?: string;
+  includeUnpublished?: boolean;
 }) {
   const where: {
     studentProfileId: string;
     sessionId?: string;
     termId?: string;
+    OR?: Array<{ batchUploadId: null } | { batchUpload: { status: "PUBLISHED" } }>;
   } = { studentProfileId: params.studentProfileId };
 
   if (params.sessionId) where.sessionId = params.sessionId;
   if (params.termId) where.termId = params.termId;
+  if (!params.includeUnpublished) {
+    where.OR = [{ batchUploadId: null }, { batchUpload: { status: "PUBLISHED" } }];
+  }
 
   const rows = await prisma.result.findMany({
     where,

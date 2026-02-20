@@ -107,7 +107,7 @@ export async function saveResults(
         }
 
         await prisma.$transaction(async (tx) => {
-            await tx.resultBatchUpload.create({
+            const batch = await tx.resultBatchUpload.create({
                 data: {
                     uploaderUserId: session.user.id,
                     classId: data.classId,
@@ -115,6 +115,7 @@ export async function saveResults(
                     termId: data.termId,
                     sessionId: data.sessionId,
                     method: "MANUAL",
+                    status: "DRAFT",
                     originalFilename: `manual-entry-${new Date().toISOString()}.json`,
                 },
             });
@@ -132,6 +133,7 @@ export async function saveResults(
                     },
                     update: {
                         score: result.score,
+                        batchUploadId: batch.id,
                     },
                     create: {
                         studentProfileId: result.studentId,
@@ -139,6 +141,7 @@ export async function saveResults(
                         classId: data.classId,
                         termId: data.termId,
                         sessionId: data.sessionId,
+                        batchUploadId: batch.id,
                         score: result.score,
                     },
                 });

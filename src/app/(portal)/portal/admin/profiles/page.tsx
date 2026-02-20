@@ -1,7 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import RoleShell from "@/components/portal/RoleShell";
-import { requireRole } from "@/lib/auth/rbac";
+import { requireAuth } from "@/lib/auth/rbac";
 import {
   studentProfileSchema,
   teacherProfileSchema,
@@ -12,7 +12,7 @@ import { logAudit } from "@/lib/portal/audit";
 
 async function createStudentProfileAction(formData: FormData) {
   "use server";
-  const session = await requireRole("admin");
+  const session = await requireAuth(["admin", "super_admin"]);
 
   const parsed = studentProfileSchema.safeParse({
     userId: formData.get("userId"),
@@ -33,7 +33,7 @@ async function createStudentProfileAction(formData: FormData) {
 
 async function createTeacherProfileAction(formData: FormData) {
   "use server";
-  const session = await requireRole("admin");
+  const session = await requireAuth(["admin", "super_admin"]);
 
   const parsed = teacherProfileSchema.safeParse({
     userId: formData.get("userId"),
@@ -52,7 +52,7 @@ async function createTeacherProfileAction(formData: FormData) {
 
 async function createParentProfileAction(formData: FormData) {
   "use server";
-  const session = await requireRole("admin");
+  const session = await requireAuth(["admin", "super_admin"]);
 
   const parsed = parentProfileSchema.safeParse({
     userId: formData.get("userId"),
@@ -71,7 +71,7 @@ async function createParentProfileAction(formData: FormData) {
 
 async function linkParentStudentAction(formData: FormData) {
   "use server";
-  const session = await requireRole("admin");
+  const session = await requireAuth(["admin", "super_admin"]);
 
   const parsed = parentStudentLinkSchema.safeParse({
     parentProfileId: formData.get("parentProfileId"),
@@ -89,7 +89,7 @@ async function linkParentStudentAction(formData: FormData) {
 }
 
 export default async function PortalAdminProfilesPage() {
-  await requireRole("admin");
+  const session = await requireAuth(["admin", "super_admin"]);
 
   const [classes, studentUsers, teacherUsers, parentUsers, parents, students, links] = await Promise.all([
     prisma.classroom.findMany({ orderBy: { name: "asc" } }),
@@ -102,7 +102,7 @@ export default async function PortalAdminProfilesPage() {
   ]);
 
   return (
-    <RoleShell role="admin" title="Profiles & Parent Links">
+    <RoleShell role={session.user.role} title="Profiles & Parent Links">
       <div className="grid gap-6 xl:grid-cols-2">
         <form action={createStudentProfileAction} className="rounded-xl border border-gray-200 p-4 dark:border-white/15">
           <h2 className="font-semibold text-navy dark:text-white">Create Student Profile</h2>
