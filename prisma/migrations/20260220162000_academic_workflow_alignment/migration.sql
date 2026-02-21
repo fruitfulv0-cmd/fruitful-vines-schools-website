@@ -43,7 +43,7 @@ ALTER TABLE "public"."teacher_class_assignments"
   ON DELETE SET NULL ON UPDATE CASCADE;
 
 WITH single_subject_classes AS (
-  SELECT "class_id", MIN("id") AS "subject_id"
+  SELECT "class_id", MIN("id"::text)::uuid AS "subject_id"
   FROM "public"."subjects"
   GROUP BY "class_id"
   HAVING COUNT(*) = 1
