@@ -1,0 +1,10 @@
+.git
+.next
+node_modules
+coverage
+dist
+build
+*.log
+.DS_Store
+.env
+.env.local
