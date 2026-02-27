@@ -5,33 +5,33 @@ import Image from "next/image";
 import GalleryLightbox from "@/components/shared/GalleryLightbox";
 import { cn } from "@/lib/utils";
 
-const CATEGORIES = ["All", "Classroom", "Sports", "Events", "Laboratory", "Graduation"];
+const CATEGORIES = ["All", "Classrooms", "Labs", "Sports", "Activities"];
 
 const GALLERY_DATA = [
-  { src: "/assets/images/gallery/g-01.png", category: "Classroom" },
+  { src: "/assets/images/gallery/g-01.png", category: "Classrooms" },
   { src: "/assets/images/gallery/g-02.png", category: "Sports" },
-  { src: "/assets/images/gallery/g-03.png", category: "Events" },
-  { src: "/assets/images/gallery/g-04.png", category: "Laboratory" },
-  { src: "/assets/images/gallery/g-05.png", category: "Graduation" },
-  { src: "/assets/images/gallery/g-06.png", category: "Classroom" },
+  { src: "/assets/images/gallery/g-03.png", category: "Activities" },
+  { src: "/assets/images/gallery/g-04.png", category: "Labs" },
+  { src: "/assets/images/gallery/g-05.png", category: "Activities" },
+  { src: "/assets/images/gallery/g-06.png", category: "Classrooms" },
   { src: "/assets/images/gallery/g-07.png", category: "Sports" },
-  { src: "/assets/images/gallery/g-08.png", category: "Events" },
-  { src: "/assets/images/gallery/g-09.png", category: "Laboratory" },
-  { src: "/assets/images/gallery/g-10.png", category: "Graduation" },
-  { src: "/assets/images/gallery/g-11.png", category: "Classroom" },
+  { src: "/assets/images/gallery/g-08.png", category: "Activities" },
+  { src: "/assets/images/gallery/g-09.png", category: "Labs" },
+  { src: "/assets/images/gallery/g-10.png", category: "Activities" },
+  { src: "/assets/images/gallery/g-11.png", category: "Classrooms" },
   { src: "/assets/images/gallery/g-12.png", category: "Sports" },
-  { src: "/assets/images/gallery/g-13.png", category: "Events" },
-  { src: "/assets/images/gallery/g-14.png", category: "Laboratory" },
-  { src: "/assets/images/gallery/g-15.png", category: "Graduation" },
-  { src: "/assets/images/gallery/g-16.png", category: "Classroom" },
+  { src: "/assets/images/gallery/g-13.png", category: "Activities" },
+  { src: "/assets/images/gallery/g-14.png", category: "Labs" },
+  { src: "/assets/images/gallery/g-15.png", category: "Activities" },
+  { src: "/assets/images/gallery/g-16.png", category: "Classrooms" },
   { src: "/assets/images/gallery/g-17.png", category: "Sports" },
-  { src: "/assets/images/gallery/g-18.png", category: "Events" },
-  { src: "/assets/images/gallery/g-19.png", category: "Laboratory" },
-  { src: "/assets/images/gallery/g-20.png", category: "Graduation" },
-  { src: "/assets/images/gallery/g-21.png", category: "Classroom" },
+  { src: "/assets/images/gallery/g-18.png", category: "Activities" },
+  { src: "/assets/images/gallery/g-19.png", category: "Labs" },
+  { src: "/assets/images/gallery/g-20.png", category: "Activities" },
+  { src: "/assets/images/gallery/g-21.png", category: "Classrooms" },
   { src: "/assets/images/gallery/g-22.png", category: "Sports" },
-  { src: "/assets/images/gallery/g-23.png", category: "Events" },
-  { src: "/assets/images/gallery/g-24.png", category: "Laboratory" },
+  { src: "/assets/images/gallery/g-23.png", category: "Activities" },
+  { src: "/assets/images/gallery/g-24.png", category: "Labs" },
 ];
 
 export default function FacilitiesPage() {
