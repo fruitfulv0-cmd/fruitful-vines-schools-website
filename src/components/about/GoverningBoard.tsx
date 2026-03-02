@@ -9,7 +9,7 @@ const BOARD_MEMBERS = [
     {
         name: "Prof (Mrs) Adetola Adeoti",
         role: "Member",
-        img: "https://cdn.builder.io/api/v1/image/assets%2F3500d39385934ed98dbf189870fe2d8f%2Ff9a333f6b2954edbb3e576ff404ffa18?format=webp&width=800&height=1200",
+        img: "/assets/images/governing-board/proprietress.png",
     },
     {
         name: "Prof Isiah Ademola",
