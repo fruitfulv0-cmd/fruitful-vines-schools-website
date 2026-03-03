@@ -13,7 +13,7 @@ const CONTACT_ITEMS = [
   },
   {
     title: "Email Us",
-    text: "info@fruitfulvines.com",
+    text: "fvcollege@gmail.com | fvineschool@gmail.com",
     icon: Mail,
   },
 ];

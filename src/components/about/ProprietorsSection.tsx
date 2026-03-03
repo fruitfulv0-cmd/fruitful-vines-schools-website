@@ -14,7 +14,7 @@ export default function ProprietorsSection() {
                     <div className="flex flex-col md:flex-row bg-surface-light dark:bg-surface-dark rounded-2xl overflow-hidden shadow-xl border border-muted-light/10 dark:border-muted-dark/20">
                         <div className="md:w-1/2 h-96 md:h-auto relative">
                             <Image
-                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCGcUY1M1lwX9xp1025vYkZkti1DstGWIbMXq1pO5KpcVOCNZACIIdV5NhRHRikCPMPYWbnQvYMw-NE0m6vYAlbP7dShGxNxTiK3nvH6veZgsqG08kFFSHyJFPAC0KsmVJb6tmxo85sTsCv8Of7qF6TVsog7nVyp-iFsSdwJTmtq2oZFVFAQBYmlCIpoC33czdwMnuoP08YLcLDLIAjrfkTcGdXoDirtK_GBqmSTu3ojwDCUAhYiyWPtsKEAlmNARFku0MPF-xXNams"
+                                src="https://cdn.builder.io/api/v1/image/assets%2F3500d39385934ed98dbf189870fe2d8f%2F9b320b2681554e4fb0c7ebfa8b07a961?format=webp&width=800&height=1200"
                                 alt="Prof & Prof (Mrs) Adeoti"
                                 fill
                                 className="object-cover"

@@ -37,7 +37,7 @@ export default function TeamIntro() {
                     <div className="lg:w-1/2">
                         <div className="relative rounded-3xl overflow-hidden shadow-2xl group h-[420px]">
                             <Image
-                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCuUwpBGFv4cT_af_qcfZBuAv0pYnaPDw5djAVfLL17sfRYRHi6blwqDXvU2gDKlBLWMKn09S5W7w83R1SndnSlnYBAMsC8IIWInoRnk8h2WHRguKN4bfegF3UuOX7FuuQpJXeka8PQjmT7IAki5TZT9XiX3KWumv4h2BbpMZSy2WhvYYbjRG3YmF6PX6V3WPQ4uY0KEZaN9Y4PgU95CTh68WjXtHUtoBEKQlJ0O5xLx4OXUNDdd67_J48Clamk4xQLF8_DHDJD3rSV"
+                                src="https://cdn.builder.io/api/v1/image/assets%2F3500d39385934ed98dbf189870fe2d8f%2F48c15a3c784c4e269253b4531756dbbf?format=webp&width=800&height=1200"
                                 alt="Qualified Professionals"
                                 fill
                                 className="object-cover transition-transform duration-500 group-hover:scale-105"

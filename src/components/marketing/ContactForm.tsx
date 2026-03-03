@@ -83,9 +83,9 @@ export default function ContactForm() {
                 Email Us
               </h4>
               <p className="text-sm text-gray-600 dark:text-gray-300">
-                info@fruitfulvines.com
+                fvcollege@gmail.com
                 <br />
-                admissions@fruitfulvines.com
+                fvineschool@gmail.com
               </p>
             </div>
           </div>

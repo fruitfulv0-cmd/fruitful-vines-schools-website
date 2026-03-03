@@ -4,17 +4,17 @@ const BOARD_MEMBERS = [
     {
         name: "Prof Olatunji Adeoti",
         role: "Chairman",
-        img: "https://lh3.googleusercontent.com/aida-public/AB6AXuADiLhsPwW91IZeZOmBsRKa0rgMAi6GNMNo3hFAmG1XCGFdVWizmPr5BtCs1O9bQ1baeLQOxvmG8LE9W19nLK-OvAcGKsmbJyraei-UetyXw5O4691gBk6QCbMxS3kO64UFV4I_w9CPDn76tTa6vqqM7g1fYpP-Dw-f8mdIZu9zaAlFMuUK1fJCBdDhYroT7vDmSYyQ0FRCx9_cvNj8__YScuv1z8vOXtEVlRUPmrw9dvwhVCI-jZsy6QiItfSRM1-Hg8qmWWu-oDy4",
+        img: "https://cdn.builder.io/api/v1/image/assets%2F3500d39385934ed98dbf189870fe2d8f%2Fe86b85494a1840039dbcab9de9783dc8?format=webp&width=800&height=1200",
     },
     {
         name: "Prof (Mrs) Adetola Adeoti",
         role: "Member",
-        img: "https://lh3.googleusercontent.com/aida-public/AB6AXuBM9RTYX9jbssbhfn_xA1yNJ5nXFRqqSQfXPqwdq_ZZQt9hCb947a_sbS-5AQlGfw6p5QvOv8-ZhneNPLyT12vgqxrcbJJxHpIp4fSr7v95_KPPjhmRWKPN2sDaGmN7-c6EJbJ8seWn7Pzus8HYxf56PhWjd_B3YmyEARBTulQ9K3digtq82sfvtFFKcqE_xdtMBggxc0CsjUm3xQpPodZ-9Z7PbbJwAUOxTVxOFHTFp4fCq_tszHNmU5i6rt497dE0smVuevoDoZ7q",
+        img: "https://cdn.builder.io/api/v1/image/assets%2F3500d39385934ed98dbf189870fe2d8f%2Ff9a333f6b2954edbb3e576ff404ffa18?format=webp&width=800&height=1200",
     },
     {
         name: "Prof Isiah Ademola",
         role: "Member",
-        img: "https://lh3.googleusercontent.com/aida-public/AB6AXuBGCqQjacPnUXrSgm82Uohh6PvB0nXym7QFvZa6iyvs0-BIMNPVHPxUy0vqRQODdeLcTEMCJYvIXpOxjvSyjm5qq-svCqbtnzPMgH3b4xY2DInqX1iqaasKILJksn3ZWQuHGwqsUBey67EdYNIUiod5_KrB9U68uaaZ324-pdbKB9senpvP1xJRt5EmLABcnr0x7j3_YxHxbLVoLPo3plT0bWwaEOhtEZeZtDEVgUxqJ55Xa-FUjoq2K7yypsKqVe2dki8mEY7f2O8Q",
+        img: "https://cdn.builder.io/api/v1/image/assets%2F3500d39385934ed98dbf189870fe2d8f%2Ffe9dd24792a74b63842d2c3f987c1def?format=webp&width=800&height=1200",
     },
     {
         name: "Dr. Mike Okeniyi",
@@ -24,7 +24,7 @@ const BOARD_MEMBERS = [
     {
         name: "Mrs. Titilayo Olukani",
         role: "Secretary",
-        img: "https://lh3.googleusercontent.com/aida-public/AB6AXuBGCqQjacPnUXrSgm82Uohh6PvB0nXym7QFvZa6iyvs0-BIMNPVHPxUy0vqRQODdeLcTEMCJYvIXpOxjvSyjm5qq-svCqbtnzPMgH3b4xY2DInqX1iqaasKILJksn3ZWQuHGwqsUBey67EdYNIUiod5_KrB9U68uaaZ324-pdbKB9senpvP1xJRt5EmLABcnr0x7j3_YxHxbLVoLPo3plT0bWwaEOhtEZeZtDEVgUxqJ55Xa-FUjoq2K7yypsKqVe2dki8mEY7f2O8Q",
+        img: "https://cdn.builder.io/api/v1/image/assets%2F3500d39385934ed98dbf189870fe2d8f%2Fc7026f8c88954050958e67316ffdf919?format=webp&width=800&height=1200",
     },
 ];
 
