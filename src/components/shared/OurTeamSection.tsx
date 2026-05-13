@@ -1,3 +1,4 @@
+import { siteMedia } from "@/lib/media/assetLinks";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -7,7 +8,7 @@ export default function OurTeamSection() {
       <div className="section-shell grid gap-7 lg:grid-cols-[1fr_1.1fr]">
         <div className="relative min-h-[320px] overflow-hidden rounded-3xl shadow-lg">
           <Image
-            src="/assets/images/programs/team.png"
+            src={siteMedia.programs.team}
             alt="Fruitful Vines team"
             fill
             className="object-cover"

@@ -1,3 +1,4 @@
+import { siteMedia } from "@/lib/media/assetLinks";
 import Image from "next/image";
 
 export default function WelcomeSection() {
@@ -29,10 +30,10 @@ export default function WelcomeSection() {
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-1">
           <div className="relative h-52 overflow-hidden rounded-2xl shadow-lg">
-            <Image src="/assets/images/programs/team.png" alt="School team" fill className="object-cover" />
+            <Image src={siteMedia.programs.team} alt="School team" fill className="object-cover" />
           </div>
           <div className="relative h-52 overflow-hidden rounded-2xl shadow-lg">
-            <Image src="/assets/images/programs/environmental-program.png" alt="Environmental program" fill className="object-cover" />
+            <Image src={siteMedia.programs.environmentalProgram} alt="Environmental program" fill className="object-cover" />
           </div>
         </div>
       </div>

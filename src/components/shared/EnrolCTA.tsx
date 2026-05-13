@@ -1,3 +1,4 @@
+import { siteMedia } from "@/lib/media/assetLinks";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -8,7 +9,7 @@ export default function EnrolCTA() {
         <div className="grid items-center gap-8 rounded-3xl bg-gradient-to-br from-white to-[#efe7fb] p-7 text-navy shadow-xl md:grid-cols-[260px_1fr] md:p-10 dark:from-navy dark:to-primary dark:text-white">
           <div className="relative mx-auto h-56 w-56 overflow-hidden rounded-full border-4 border-white/70 dark:border-white/50">
             <Image
-              src="/assets/images/gallery/g-41.png"
+              src={siteMedia.gallery(41)}
               alt="Happy Fruitful Vines student"
               fill
               className="object-cover"

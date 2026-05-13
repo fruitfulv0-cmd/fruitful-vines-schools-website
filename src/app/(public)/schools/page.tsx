@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { siteMedia } from "@/lib/media/assetLinks";
 import Image from "next/image";
 
 export const metadata: Metadata = {
@@ -10,25 +11,25 @@ const PROGRAMS = [
   {
     title: "Crèche",
     summary: "A caring home-away-from-home for early childhood growth.",
-    image: "/assets/images/programs/creche.png",
+    image: siteMedia.programs.creche,
     points: ["Safe care routines", "Guided play", "Early social skills"],
   },
   {
     title: "Nursery",
     summary: "Play-based learning that builds confidence and foundational literacy.",
-    image: "/assets/images/programs/nursery.png",
+    image: siteMedia.programs.nursery,
     points: ["Phonics and numeracy", "Creativity sessions", "Faith-based values"],
   },
   {
     title: "Primary",
     summary: "Strong academic pathways with leadership and discipline training.",
-    image: "/assets/images/programs/primary.png",
+    image: siteMedia.programs.primary,
     points: ["Core subject excellence", "Practical learning", "Character education"],
   },
   {
     title: "College",
     summary: "Comprehensive secondary education with exam readiness and mentorship.",
-    image: "/assets/images/programs/college.png",
+    image: siteMedia.programs.college,
     points: ["WAEC/NECO focus", "Digital learning", "Career development"],
   },
 ];

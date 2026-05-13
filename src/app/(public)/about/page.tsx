@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { siteMedia } from "@/lib/media/assetLinks";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -44,7 +45,7 @@ export default function AboutPage() {
             </Link>
           </div>
           <div className="relative min-h-[320px] overflow-hidden rounded-3xl shadow-lg">
-            <Image src="/assets/images/gallery/g-45.png" alt="Fruitful Vines students" fill className="object-cover" />
+            <Image src={siteMedia.gallery(45)} alt="Fruitful Vines students" fill className="object-cover" />
           </div>
         </div>
       </section>

@@ -1,5 +1,6 @@
 "use client";
 
+import { siteMedia } from "@/lib/media/assetLinks";
 import { useState } from "react";
 import Image from "next/image";
 import GalleryLightbox from "@/components/shared/GalleryLightbox";
@@ -8,30 +9,30 @@ import { cn } from "@/lib/utils";
 const CATEGORIES = ["All", "Classrooms", "Labs", "Sports", "Activities"];
 
 const GALLERY_DATA = [
-  { src: "/assets/images/gallery/g-01.png", category: "Classrooms" },
-  { src: "/assets/images/gallery/g-02.png", category: "Sports" },
-  { src: "/assets/images/gallery/g-03.png", category: "Activities" },
-  { src: "/assets/images/gallery/g-04.png", category: "Labs" },
-  { src: "/assets/images/gallery/g-05.png", category: "Activities" },
-  { src: "/assets/images/gallery/g-06.png", category: "Classrooms" },
-  { src: "/assets/images/gallery/g-07.png", category: "Sports" },
-  { src: "/assets/images/gallery/g-08.png", category: "Activities" },
-  { src: "/assets/images/gallery/g-09.png", category: "Labs" },
-  { src: "/assets/images/gallery/g-10.png", category: "Activities" },
-  { src: "/assets/images/gallery/g-11.png", category: "Classrooms" },
-  { src: "/assets/images/gallery/g-12.png", category: "Sports" },
-  { src: "/assets/images/gallery/g-13.png", category: "Activities" },
-  { src: "/assets/images/gallery/g-14.png", category: "Labs" },
-  { src: "/assets/images/gallery/g-15.png", category: "Activities" },
-  { src: "/assets/images/gallery/g-16.png", category: "Classrooms" },
-  { src: "/assets/images/gallery/g-17.png", category: "Sports" },
-  { src: "/assets/images/gallery/g-18.png", category: "Activities" },
-  { src: "/assets/images/gallery/g-19.png", category: "Labs" },
-  { src: "/assets/images/gallery/g-20.png", category: "Activities" },
-  { src: "/assets/images/gallery/g-21.png", category: "Classrooms" },
-  { src: "/assets/images/gallery/g-22.png", category: "Sports" },
-  { src: "/assets/images/gallery/g-23.png", category: "Activities" },
-  { src: "/assets/images/gallery/g-24.png", category: "Labs" },
+  { src: siteMedia.gallery(1), category: "Classrooms" },
+  { src: siteMedia.gallery(2), category: "Sports" },
+  { src: siteMedia.gallery(3), category: "Activities" },
+  { src: siteMedia.gallery(4), category: "Labs" },
+  { src: siteMedia.gallery(5), category: "Activities" },
+  { src: siteMedia.gallery(6), category: "Classrooms" },
+  { src: siteMedia.gallery(7), category: "Sports" },
+  { src: siteMedia.gallery(8), category: "Activities" },
+  { src: siteMedia.gallery(9), category: "Labs" },
+  { src: siteMedia.gallery(10), category: "Activities" },
+  { src: siteMedia.gallery(11), category: "Classrooms" },
+  { src: siteMedia.gallery(12), category: "Sports" },
+  { src: siteMedia.gallery(13), category: "Activities" },
+  { src: siteMedia.gallery(14), category: "Labs" },
+  { src: siteMedia.gallery(15), category: "Activities" },
+  { src: siteMedia.gallery(16), category: "Classrooms" },
+  { src: siteMedia.gallery(17), category: "Sports" },
+  { src: siteMedia.gallery(18), category: "Activities" },
+  { src: siteMedia.gallery(19), category: "Labs" },
+  { src: siteMedia.gallery(20), category: "Activities" },
+  { src: siteMedia.gallery(21), category: "Classrooms" },
+  { src: siteMedia.gallery(22), category: "Sports" },
+  { src: siteMedia.gallery(23), category: "Activities" },
+  { src: siteMedia.gallery(24), category: "Labs" },
 ];
 
 export default function FacilitiesPage() {

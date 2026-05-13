@@ -1,5 +1,6 @@
 "use client";
 
+import { siteMedia } from "@/lib/media/assetLinks";
 import { useState } from "react";
 import Image from "next/image";
 
@@ -7,7 +8,7 @@ const SCHOOLS = [
   {
     id: "creche",
     name: "Crèche",
-    image: "/assets/images/programs/creche.png",
+    image: siteMedia.programs.creche,
     blurb:
       "A nurturing environment where children feel secure, curious, and excited to learn.",
     features: ["Small class groups", "Daily play-and-learn routine", "Trained caregivers"],
@@ -16,7 +17,7 @@ const SCHOOLS = [
   {
     id: "nursery",
     name: "Nursery",
-    image: "/assets/images/programs/nursery.png",
+    image: siteMedia.programs.nursery,
     blurb:
       "Early literacy, numeracy, and confidence-building through structured playful learning.",
     features: ["Phonics-rich classrooms", "Creative art and music", "Faith-based formation"],
@@ -25,7 +26,7 @@ const SCHOOLS = [
   {
     id: "primary",
     name: "Primary",
-    image: "/assets/images/programs/primary.png",
+    image: siteMedia.programs.primary,
     blurb:
       "A balanced curriculum that develops critical thinking, discipline, and leadership.",
     features: ["Strong core subjects", "Science and discovery", "Character training"],
@@ -34,7 +35,7 @@ const SCHOOLS = [
   {
     id: "college",
     name: "College",
-    image: "/assets/images/programs/college.png",
+    image: siteMedia.programs.college,
     blurb:
       "Comprehensive secondary education preparing students for excellent exam outcomes.",
     features: ["Exam-focused mentorship", "Digital learning support", "Career readiness"],

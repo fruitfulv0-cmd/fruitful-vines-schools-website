@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { siteMedia } from "@/lib/media/assetLinks";
 import Image from "next/image";
 
 export const metadata: Metadata = {
@@ -13,10 +14,10 @@ const UPCOMING = [
 ];
 
 const HIGHLIGHTS = [
-  "/assets/images/gallery/g-12.png",
-  "/assets/images/gallery/g-18.png",
-  "/assets/images/gallery/g-24.png",
-  "/assets/images/gallery/g-30.png",
+  siteMedia.gallery(12),
+  siteMedia.gallery(18),
+  siteMedia.gallery(24),
+  siteMedia.gallery(30),
 ];
 
 export default function EventsPage() {

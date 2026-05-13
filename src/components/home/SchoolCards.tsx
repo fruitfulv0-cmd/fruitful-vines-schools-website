@@ -1,28 +1,29 @@
+import { siteMedia } from "@/lib/media/assetLinks";
 import Image from "next/image";
 
 const CARDS = [
   {
     name: "Crèche",
     desc: "Safe early-child care with structured play, learning, and social development.",
-    image: "/assets/images/programs/creche.png",
+    image: siteMedia.programs.creche,
     tone: "from-brand-blue/90 to-brand-blue/55",
   },
   {
     name: "Nursery",
     desc: "Strong literacy and numeracy foundation delivered through joyful classroom routines.",
-    image: "/assets/images/programs/nursery.png",
+    image: siteMedia.programs.nursery,
     tone: "from-brand-green/90 to-brand-green/55",
   },
   {
     name: "Primary",
     desc: "Balanced academics, discipline, and confidence-building co-curricular activities.",
-    image: "/assets/images/programs/primary.png",
+    image: siteMedia.programs.primary,
     tone: "from-brand-red/90 to-brand-red/55",
   },
   {
     name: "College",
     desc: "Rigorous college preparation with mentorship and modern learning resources.",
-    image: "/assets/images/programs/college.png",
+    image: siteMedia.programs.college,
     tone: "from-brand-yellow/95 to-brand-yellow/60",
   },
 ];

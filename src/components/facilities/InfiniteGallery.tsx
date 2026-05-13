@@ -1,5 +1,6 @@
 "use client";
 
+import { siteMedia } from "@/lib/media/assetLinks";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
@@ -11,9 +12,7 @@ const LOAD_BATCH = 6;
 export default function InfiniteGallery() {
   const images = useMemo(
     () =>
-      Array.from({ length: TOTAL_IMAGES }, (_, i) =>
-        `/assets/images/gallery/g-${String(i + 1).padStart(2, "0")}.png`
-      ),
+      Array.from({ length: TOTAL_IMAGES }, (_, i) => siteMedia.gallery(i + 1)),
     []
   );
 
