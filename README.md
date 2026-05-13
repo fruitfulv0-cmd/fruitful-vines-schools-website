@@ -13,9 +13,6 @@ This repository contains the public marketing website and blog.
 - Auth, portal dashboards, admin dashboards
 - R2 uploads, DB-backed portal services, Docker deployment stack
 
-Those are now hosted in:
-`/Users/david/codes-and-scripts/projects/websites/fruitful-vines-schools-portal`
-
 ## Run
 
 ```bash
@@ -79,3 +76,71 @@ Setup summary:
 6. Store the webhook verification token in `NOTION_WEBHOOK_VERIFICATION_TOKEN`.
 7. Use `/api/notion/validate?secret=...` to inspect published post issues.
 8. Use `POST /api/blog/revalidate?secret=...` for emergency manual refresh.
+
+## Media Hosting & CDN Configuration
+
+### Overview
+All site media assets are served from a Cloudflare R2 bucket via custom domain **`site.media.fruitfulvineschools.org`** for site assets and **`media.fruitfulvineschools.org`** for blog content. This provides fast, globally distributed image delivery.
+
+### Environment Variables
+Add these to your `.env` file:
+
+```env
+# R2 CDN configuration for site images
+NEXT_PUBLIC_R2_URL=https://site.media.fruitfulvineschools.org
+
+# R2 API credentials (for migration scripts only, not deployed)
+R2_ACCOUNT_ID=your-cloudflare-account-id
+R2_ACCESS_KEY_ID=your-access-key-id
+R2_SECRET_ACCESS_KEY=your-secret-key
+R2_PUBLIC_URL=https://site.media.fruitfulvineschools.org
+R2_ENDPOINT=https://{account-id}.r2.cloudflarestorage.com
+```
+
+### How It Works
+- **Development (no `NEXT_PUBLIC_R2_URL`)**: Images are served locally from `/public/assets/site/`
+- **Production (with `NEXT_PUBLIC_R2_URL`)**: All images are served from the R2 CDN with automatic fallback to local assets if the environment variable is not set
+
+### Asset Organization
+Images in R2 are organized by type:
+- **Gallery**: `site/gallery/{category}/g-{number}.webp`
+  - Activities (images 1–6): `activities/g-01.webp` through `g-06.webp`
+  - School (images 7–20): `school/g-01.webp` through `g-14.webp`
+  - Sports (images 21–27): `sport/g-01.webp`, `g-02.webp`, `g-13.webp`, `g-14.webp`, `g-15.webp`, `g-16.webp`, `g-23.webp`
+- **Logos**: `site/logos/`
+- **Home section**: `site/home/`
+- **Programs**: `site/programs/`
+- **Team**: `site/team/`
+- **About**: `site/about/`
+- **Shared**: `site/shared/`
+- **Events**: `site/events/`
+- **Portal**: `site/portal/`
+
+### Image URL Resolution
+The `r2()` helper function in `src/lib/media/assetLinks.ts` automatically constructs URLs:
+
+```typescript
+function r2(sitePath: string): string {
+  return R2_BASE ? `${R2_BASE}/site/${sitePath}` : `/assets/site/${sitePath}`;
+}
+```
+
+Example: `r2("logos/Fruitful-Logo-2-300x240.webp")` → `https://site.media.fruitfulvineschools.org/site/logos/Fruitful-Logo-2-300x240.webp` (or `/assets/site/logos/...` in dev)
+
+### Uploading New Assets to R2
+1. Add images to the appropriate folder in `public/assets/site/`
+2. Update `src/lib/media/assetLinks.ts` to reference the new images using the `r2()` helper
+3. To upload to R2, use the migration script:
+   ```bash
+   bun migration/website-r2-media/scripts/migrate-website-media.ts --upload-only
+   ```
+   Requires `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, and `R2_PUBLIC_URL` in your environment.
+
+### Image Optimization
+Next.js automatically optimizes images on the first request. Device sizes are capped at 1920px (set in `next.config.ts`) to prevent expensive 4K image processing in development.
+
+Remote image patterns in `next.config.ts` allow optimization for:
+- Notion images (blog content)
+- Unsplash (external references)
+- `media.fruitfulvineschools.org` (blog images)
+- Dynamically configured R2 domain (from `R2_PUBLIC_URL`)
