@@ -8,6 +8,10 @@ export const metadata: Metadata = {
   },
   description:
     "Fruitful Vines Schools – Excellence in education from Crèche to College, Ibadan, Nigeria.",
+  icons: {
+    icon: "/favicon.png",
+    apple: "/apple-touch-icon.png",
+  },
 };
 
 export default function RootLayout({
