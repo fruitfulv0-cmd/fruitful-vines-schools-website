@@ -1,5 +1,6 @@
 import { NotionPageMock, NotionBlockMock } from "../notion/types";
 import { BlogPost, BlogPostCard } from "./types";
+import { DEFAULT_BLOG_CATEGORY } from "./constants";
 
 export function mapNotionPageToCard(page: NotionPageMock): BlogPostCard {
     const title = page.properties.Title?.title?.[0]?.plain_text || "Untitled";
@@ -25,6 +26,8 @@ export function mapNotionPageToCard(page: NotionPageMock): BlogPostCard {
         tags,
         thumbnailUrl,
         author,
+        category: tags[0] || DEFAULT_BLOG_CATEGORY,
+        featured: false,
     };
 }
 
