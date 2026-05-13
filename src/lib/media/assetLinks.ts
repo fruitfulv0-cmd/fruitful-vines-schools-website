@@ -1,77 +1,155 @@
 /**
- * Single source of truth for all site image URLs.
- *
- * When R2_PUBLIC_URL is set, every constant resolves to an R2 CDN URL.
- * When not set, constants with a `localFallback` resolve to /assets/... paths
- * (served from public/ in dev). Remote-sourced team photos have no local fallback
- * and require R2_PUBLIC_URL to be set.
- *
- * After running `bun run migrate:r2:process -- --upload`, images on R2 will be
- * .webp. The EXT constant below switches the extension for local assets.
+ * Single source of truth for all site image URLs, organized by page.
+ * Images are served from /assets/site/ (public folder).
+ * When ready to switch to R2, replace each string literal with an r2() call.
  */
 
-const BASE = (process.env.R2_PUBLIC_URL ?? "").replace(/\/+$/, "");
+export type GalleryCategory = "School" | "Sports" | "Activities";
 
-// Switch to "webp" after running migrate:r2:process --upload for local assets
-const EXT = "png";
+// Gallery image classifications
+export const galleryClassifications: Record<number, GalleryCategory> = {
+  1: "Activities",
+  2: "School",
+  3: "School",
+  4: "School",
+  5: "School",
+  6: "School",
+  7: "Activities",
+  8: "School",
+  9: "Sports",
+  10: "School",
+  11: "School",
+  12: "School",
+  13: "School",
+  14: "Activities",
+  15: "Activities",
+  16: "Activities",
+  17: "Activities",
+  18: "Sports",
+  19: "Activities",
+  20: "Activities",
+  21: "Activities",
+  22: "Activities",
+  23: "School",
+  24: "Activities",
+  25: "Activities",
+  26: "Activities",
+  27: "Activities",
+  28: "Sports",
+  29: "Activities",
+  30: "School",
+  31: "School",
+  32: "Sports",
+  33: "Sports",
+  34: "Activities",
+  35: "School",
+  36: "School",
+  37: "School",
+  38: "Activities",
+  39: "Activities",
+  40: "Activities",
+  41: "Activities",
+  42: "Activities",
+  43: "Activities",
+  44: "Activities",
+  45: "School",
+  46: "Activities",
+  47: "Activities",
+  48: "Activities",
+  49: "Activities",
+  50: "Sports",
+};
 
-function r2(key: string, localFallback?: string): string {
-  if (BASE) return `${BASE}/${key}`;
-  return localFallback ?? "";
+/** Returns the URL for gallery image n (1-based). */
+export function galleryImage(n: number): string {
+  return `/assets/site/gallery/g-${String(n).padStart(2, "0")}.webp`;
+}
+
+/** Returns the category for gallery image n (1-based). */
+export function getGalleryCategory(n: number): GalleryCategory {
+  return galleryClassifications[n] || "Activities";
 }
 
 export const siteMedia = {
-  logos: {
-    primary: r2(`site/logos/Fruitful-Logo-2-300x240.${EXT}`, "/assets/logos/Fruitful-Logo-2-300x240.png"),
-    secondary: r2(`site/logos/Fruitful-Logo-1-300x240.${EXT}`, "/assets/logos/Fruitful-Logo-1-300x240.png"),
-    favicon: r2(`site/logos/favicon.${EXT}`, "/assets/logos/favicon.png"),
-    fav: r2(`site/logos/fav.${EXT}`, "/assets/logos/fav.png"),
+  // SiteHeader
+  header: {
+    logo: "/assets/site/logos/Fruitful-Logo-2-300x240.webp",
   },
 
+  // SiteFooter
+  footer: {
+    logo: "/assets/site/logos/Fruitful-Logo-2-300x240.webp",
+    favicon: "/assets/site/logos/favicon.webp",
+    fav: "/assets/site/logos/fav.webp",
+    logoAlt: "/assets/site/logos/Fruitful-Logo-1-300x240.webp",
+  },
+
+  // Home page  /
+  home: {
+    heroSectionBg: "/assets/site/home/MainHero.webp",
+    builtOnPurpose1: "/assets/site/home/SchoolBuiltonPurpose1.webp",
+    builtOnPurpose2: "/assets/site/home/SchoolBuiltOnPurpose2.webp",
+    ourSchoolsTabCrecheImage: "/assets/site/home/ChooseRightStageCreche.webp",
+    ourSchoolsTabNurseryImage: "/assets/site/home/ChooseRightStageNursery.webp",
+    ourSchoolsTabPrimaryImage: "/assets/site/home/ChooseRightStagePrimary.webp",
+    ourSchoolsTabCollegeImage: "/assets/site/home/ChooseRightStageCollege.webp",
+    schoolCardsCrecheImage: "/assets/site/home/HeroCreche.webp",
+    schoolCardsNurseryImage: "/assets/site/home/HeroNursery.webp",
+    schoolCardsPrimaryImage: "/assets/site/home/HeroPrimary.webp",
+    schoolCardsCollegeImage: "/assets/site/home/HeroCollege.webp",
+    ourTeamSectionImage: "/assets/site/home/Team.webp",
+    enrollCtaSectionBg: "/assets/site/home/EnrolYourChild.webp",
+  },
+
+  // About page  /about
   about: {
-    proprietors: r2("site/about/proprietors.webp"),
+    gallerySpotlight: galleryImage(45),
+    growingMindsImage: "/assets/site/about/GrowingMinds.webp",
   },
 
-  team: {
-    hero: r2("site/team/team-hero.webp"),
-    professionals: r2("site/team/team-professionals.webp"),
-    mrsTitilayoOlukanni: r2("site/team/mrs-titilayo-olukanni.webp"),
-    mrOluwoleIkusanu: r2("site/team/mr-oluwole-ikusanu.webp"),
-    mrAdegoke: r2("site/team/mr-adegoke.webp"),
-    mrsPatrick: r2("site/team/mrs-patrick.webp"),
-    mrsAdedigba: r2("site/team/mrs-adedigba.webp"),
-    profOlatunjiAdeoti: r2("site/team/prof-olatunji-adeoti.webp"),
-    profAdetolaAdeoti: r2("site/team/prof-adetola-adeoti.webp"),
-    profIsiahAdemola: r2("site/team/prof-isiah-ademola.webp"),
-    drMikeOkeniyi: r2("site/team/dr-mike-okeniyi.webp"),
+  // Our Team page  /about/our-team
+  ourTeam: {
+    heroBanner: "/assets/site/team/team-hero.webp",
+    professionalsGroup: "/assets/site/team/team-professionals.webp",
+    proprietorsPhoto: "/assets/site/about/proprietors.webp",
+    // School management
+    mgmtPrincipal: "/assets/site/team/mrs-titilayo-olukanni.webp",
+    mgmtDeputy: "/assets/site/team/mr-oluwole-ikusanu.webp",
+    mgmtMrAdegoke: "/assets/site/team/mr-adegoke.webp",
+    mgmtMrsPatrick: "/assets/site/team/mrs-patrick.webp",
+    mgmtMrsAdedigba: "/assets/site/team/mrs-adedigba.webp",
+    // Governing board
+    boardPrincipal: "/assets/site/team/mrs-titilayo-olukanni.webp",
+    boardProfOlatunjiAdeoti: "/assets/site/team/prof-olatunji-adeoti.webp",
+    boardProfAdetolaAdeoti: "/assets/site/team/prof-adetola-adeoti.webp",
+    boardProfIsiahAdemola: "/assets/site/team/prof-isiah-ademola.webp",
+    boardDrMikeOkeniyi: "/assets/site/team/dr-mike-okeniyi.webp",
   },
 
-  programs: {
-    nursery: r2(`site/programs/nursery.${EXT}`, "/assets/images/programs/nursery.png"),
-    primary: r2(`site/programs/primary.${EXT}`, "/assets/images/programs/primary.png"),
-    college: r2(`site/programs/college.${EXT}`, "/assets/images/programs/college.png"),
-    creche: r2(`site/programs/creche.${EXT}`, "/assets/images/programs/creche.png"),
-    team: r2(`site/programs/team.${EXT}`, "/assets/images/programs/team.png"),
-    environmentalProgram: r2(
-      `site/programs/environmental-program.${EXT}`,
-      "/assets/images/programs/environmental-program.png"
-    ),
+  // Schools page  /schools
+  schools: {
+    schoolsPageCrecheCard: "/assets/site/programs/creche.webp",
+    schoolsPageNurseryCard: "/assets/site/programs/nursery.webp",
+    schoolsPagePrimaryCard: "/assets/site/programs/primary.webp",
+    schoolsPageCollegeCard: "/assets/site/programs/college.webp",
   },
 
-  shared: {
-    entranceExam: r2(`site/shared/entrance-exam.${EXT}`, "/assets/images/announcements/entrance-exam.png"),
-    beceResult: r2(`site/shared/bece-result.${EXT}`, "/assets/images/announcements/bece-result.png"),
-    enrollA: r2(`site/shared/enroll-a.${EXT}`, "/assets/images/announcements/EnrollA.png"),
+  // Academics page  /academics
+  academics: {
+    academicsPageNurseryCard: "/assets/site/programs/nursery.webp",
+    academicsPagePrimaryCard: "/assets/site/programs/primary.webp",
+    academicsPageCollegeCard: "/assets/site/programs/college.webp",
   },
 
-  /** Returns the URL for gallery image number n (1-based). */
-  gallery: (n: number): string => {
-    const name = `g-${String(n).padStart(2, "0")}.${EXT}`;
-    return r2(`site/gallery/${name}`, `/assets/images/gallery/g-${String(n).padStart(2, "0")}.png`);
+  // Admissions page  /admissions
+  admissions: {
+    entranceExam: "/assets/site/shared/entrance-exam.webp",
+    beceResult: "/assets/site/shared/bece-result.webp",
+    enrollForm: "/assets/site/shared/enroll-a.webp",
+  },
+
+  // Portal page  /portal
+  portal: {
+    comingSoonBg: "/assets/site/portal/portal-coming-soon.webp",
   },
 };
-
-/** Build an arbitrary R2-hosted URL from a storage key. */
-export function mediaUrl(key: string): string {
-  return r2(key);
-}
