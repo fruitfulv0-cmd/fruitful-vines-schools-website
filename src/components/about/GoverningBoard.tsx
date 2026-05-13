@@ -1,30 +1,31 @@
+import { siteMedia } from "@/lib/media/assetLinks";
 import ProfileCard from "./ProfileCard";
 
 const BOARD_MEMBERS = [
     {
         name: "Prof Olatunji Adeoti",
         role: "Chairman",
-        img: "https://cdn.builder.io/api/v1/image/assets%2F3500d39385934ed98dbf189870fe2d8f%2Fe86b85494a1840039dbcab9de9783dc8?format=webp&width=800&height=1200",
+        img: siteMedia.team.profOlatunjiAdeoti,
     },
     {
         name: "Prof (Mrs) Adetola Adeoti",
         role: "Member",
-        img: "https://cdn.builder.io/api/v1/image/assets%2F3500d39385934ed98dbf189870fe2d8f%2Ff9a333f6b2954edbb3e576ff404ffa18?format=webp&width=800&height=1200",
+        img: siteMedia.team.profAdetolaAdeoti,
     },
     {
         name: "Prof Isiah Ademola",
         role: "Member",
-        img: "https://cdn.builder.io/api/v1/image/assets%2F3500d39385934ed98dbf189870fe2d8f%2Ffe9dd24792a74b63842d2c3f987c1def?format=webp&width=800&height=1200",
+        img: siteMedia.team.profIsiahAdemola,
     },
     {
         name: "Dr. Mike Okeniyi",
         role: "Member",
-        img: "https://lh3.googleusercontent.com/aida-public/AB6AXuCuUwpBGFv4cT_af_qcfZBuAv0pYnaPDw5djAVfLL17sfRYRHi6blwqDXvU2gDKlBLWMKn09S5W7w83R1SndnSlnYBAMsC8IIWInoRnk8h2WHRguKN4bfegF3UuOX7FuuQpJXeka8PQjmT7IAki5TZT9XiX3KWumv4h2BbpMZSy2WhvYYbjRG3YmF6PX6V3WPQ4uY0KEZaN9Y4PgU95CTh68WjXtHUtoBEKQlJ0O5xLx4OXUNDdd67_J48Clamk4xQLF8_DHDJD3rSV",
+        img: siteMedia.team.drMikeOkeniyi,
     },
     {
         name: "Mrs. Titilayo Olukani",
         role: "Secretary",
-        img: "https://cdn.builder.io/api/v1/image/assets%2F3500d39385934ed98dbf189870fe2d8f%2Fc7026f8c88954050958e67316ffdf919?format=webp&width=800&height=1200",
+        img: siteMedia.team.mrsTitilayoOlukanni,
     },
 ];
 

@@ -1,3 +1,4 @@
+import { siteMedia } from "@/lib/media/assetLinks";
 import Image from "next/image";
 
 export default function TeamPageHero() {
@@ -5,7 +6,7 @@ export default function TeamPageHero() {
         <div className="relative bg-primary py-24 sm:py-32 overflow-hidden">
             <div className="absolute inset-0">
                 <Image
-                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuCVpIWq2dbJwWZLjowAEh5qgWyckIEQT-jOB0GPN18FGfIg87Vd_QCucwZtXxEDQ7L8n1-7kjzC5J8gULnRWl2vL4Zrcfca6F4hzRirufocavR3QA5ICPJdgAMrHs-XIXDVofpRTuHAptLVtMjvib1nK9CqnSDFFcxSAiCFRNEnc0qjchesIi7YDH8RZBvLrHI9gnnc47hZ8z1X8RXNiKmrqokL-Lx6cXg4Y4Xud5CbJ2U65ffRO6hG-_dcuuuPuMIRYKV9ds11pGVv"
+                    src={siteMedia.team.hero}
                     alt="School campus"
                     fill
                     className="object-cover opacity-10"
