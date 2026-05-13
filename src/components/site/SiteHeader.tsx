@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { usePathname } from "next/navigation";
+import { siteMedia } from "@/lib/media/assetLinks";
 import { cn } from "@/lib/utils";
 import ThemeToggle from "./ThemeToggle";
 
@@ -36,7 +37,7 @@ export default function SiteHeader() {
         <Link href="/" className="flex items-center gap-3">
           <div className="relative h-12 w-12 overflow-hidden rounded-full border border-primary/15 bg-white shadow-sm">
             <Image
-              src="/assets/logos/Fruitful-Logo-2-300x240.png"
+              src={siteMedia.header.logo}
               alt="Fruitful Vines logo"
               fill
               className="object-contain p-1"

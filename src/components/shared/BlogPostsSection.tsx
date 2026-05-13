@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { blogService } from "@/blog/service/blogService";
 import { format } from "date-fns";
+import { shouldBypassImageOptimization } from "@/components/blog/imageHosts";
 
 export default async function BlogPostsSection() {
   const allPosts = await blogService.listPublishedCards().catch(() => []);
@@ -28,7 +29,13 @@ export default async function BlogPostsSection() {
               <article className="flex flex-col flex-grow w-full">
                 <div className="relative h-48">
                   {post.thumbnailUrl ? (
-                    <Image src={post.thumbnailUrl} alt={post.title} fill className="object-cover" />
+                    <Image
+                      src={post.thumbnailUrl}
+                      alt={post.title}
+                      fill
+                      className="object-cover"
+                      unoptimized={shouldBypassImageOptimization(post.thumbnailUrl)}
+                    />
                   ) : (
                     <div className="w-full h-full bg-gray-100 flex items-center justify-center">
                       <span className="text-2xl font-bold text-gray-300">FV</span>

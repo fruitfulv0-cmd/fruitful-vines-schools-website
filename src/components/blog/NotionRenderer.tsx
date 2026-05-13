@@ -1,7 +1,13 @@
-import type { BlockObjectResponse } from "@notionhq/client/build/src/api-endpoints";
 import Image from "next/image";
+import type { BlogContentBlock } from "@/blog/domain/types";
+import { shouldBypassImageOptimization } from "./imageHosts";
+import { extractStandaloneImageUrl } from "./notionImageUtils";
 
-type RichText = { plain_text: string; annotations: { bold: boolean; italic: boolean; code: boolean; strikethrough: boolean }; href: string | null };
+type RichText = {
+  plain_text: string;
+  annotations?: { bold?: boolean; italic?: boolean; code?: boolean; strikethrough?: boolean };
+  href?: string | null;
+};
 
 function RichTextSpan({ rt }: { rt: RichText }) {
   let node: React.ReactNode = rt.plain_text;
@@ -17,24 +23,61 @@ function RichTextContent({ items }: { items: RichText[] }) {
   return <>{items.map((rt, i) => <RichTextSpan key={i} rt={rt} />)}</>;
 }
 
-import { NotionBlockMock } from "@/blog/notion/types";
-
 interface NotionRendererProps {
-  blocks: (BlockObjectResponse | NotionBlockMock)[];
+  blocks: BlogContentBlock[];
+  skipImageUrl?: string | null;
+  skipFirstImage?: boolean;
+  pageTitle?: string;
 }
 
-export default function NotionRenderer({ blocks }: NotionRendererProps) {
+function normalizeText(value: string) {
+  return value.replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+export default function NotionRenderer({ blocks, skipImageUrl, skipFirstImage = false, pageTitle }: NotionRendererProps) {
+  let hasSkippedImage = false;
+  let hasSkippedDuplicateTitle = false;
+
   return (
     <div className="notion-content">
       {blocks.map((block) => {
         switch (block.type) {
           case "paragraph":
-            return (
-              <p key={block.id}>
-                <RichTextContent items={block.paragraph.rich_text as unknown as RichText[]} />
-              </p>
-            );
+            {
+              const richTextItems = block.paragraph.rich_text as unknown as RichText[];
+              const imageUrl = extractStandaloneImageUrl(richTextItems);
+
+              if (imageUrl) {
+                if (skipFirstImage && !hasSkippedImage) {
+                  hasSkippedImage = true;
+                  return null;
+                }
+
+                if (skipImageUrl && imageUrl === skipImageUrl) {
+                  return null;
+                }
+
+                return (
+                  <div key={block.id} className="relative w-full h-64 my-6 rounded-xl overflow-hidden bg-white">
+                    <Image src={imageUrl} alt="Blog image" fill className="object-contain" unoptimized={shouldBypassImageOptimization(imageUrl)} />
+                  </div>
+                );
+              }
+
+              return (
+                <p key={block.id}>
+                  <RichTextContent items={richTextItems} />
+                </p>
+              );
+            }
           case "heading_1":
+            {
+              const headingText = (block.heading_1.rich_text as unknown as RichText[]).map((item) => item.plain_text).join("");
+              if (!hasSkippedDuplicateTitle && pageTitle && normalizeText(headingText) === normalizeText(pageTitle)) {
+                hasSkippedDuplicateTitle = true;
+                return null;
+              }
+            }
             return (
               <h1 key={block.id}>
                 <RichTextContent items={block.heading_1.rich_text as unknown as RichText[]} />
@@ -70,6 +113,12 @@ export default function NotionRenderer({ blocks }: NotionRendererProps) {
                 <RichTextContent items={block.quote.rich_text as unknown as RichText[]} />
               </blockquote>
             );
+          case "callout":
+            return (
+              <aside key={block.id} className="my-5 rounded-lg border border-primary/20 bg-primary/5 p-4 text-gray-700 dark:text-gray-200">
+                <RichTextContent items={block.callout.rich_text as unknown as RichText[]} />
+              </aside>
+            );
           case "code":
             return (
               <pre key={block.id}>
@@ -83,11 +132,17 @@ export default function NotionRenderer({ blocks }: NotionRendererProps) {
           case "image": {
             const url =
               block.image.type === "external"
-                ? block.image.external.url
-                : block.image.file.url;
+                ? block.image.external?.url
+                : block.image.file?.url;
+            if (!url) return null;
+            if (skipFirstImage && !hasSkippedImage) {
+              hasSkippedImage = true;
+              return null;
+            }
+            if (skipImageUrl && url === skipImageUrl) return null;
             return (
-              <div key={block.id} className="relative w-full h-64 my-6 rounded-xl overflow-hidden">
-                <Image src={url} alt="Blog image" fill className="object-cover" />
+              <div key={block.id} className="relative w-full h-64 my-6 rounded-xl overflow-hidden bg-white">
+                <Image src={url} alt="Blog image" fill className="object-contain" unoptimized={shouldBypassImageOptimization(url)} />
               </div>
             );
           }

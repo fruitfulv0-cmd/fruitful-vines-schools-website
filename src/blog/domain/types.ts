@@ -1,5 +1,7 @@
 import type { BlockObjectResponse } from "@notionhq/client/build/src/api-endpoints";
-import { NotionBlockMock } from "../notion/types";
+
+export type BlogContentBlock = BlockObjectResponse | { id: string; type: string; [key: string]: any };
+export type BlogThumbnailSource = "explicit" | "body-image" | "cover" | "default";
 
 export interface BlogPostCard {
     id: string;
@@ -10,8 +12,12 @@ export interface BlogPostCard {
     tags: string[];
     thumbnailUrl: string | null;
     author: string;
+    category: string;
+    featured: boolean;
+    thumbnailSource?: BlogThumbnailSource;
+    warnings?: string[];
 }
 
 export interface BlogPost extends BlogPostCard {
-    contentBlocks: (BlockObjectResponse | NotionBlockMock)[];
+    contentBlocks: BlogContentBlock[];
 }

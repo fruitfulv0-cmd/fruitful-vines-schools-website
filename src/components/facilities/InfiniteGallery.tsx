@@ -1,27 +1,46 @@
 "use client";
 
+import {
+  GALLERY_IMAGE_COUNT,
+  galleryImage,
+  getGalleryCategory,
+  type GalleryCategory,
+} from "@/lib/media/assetLinks";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
-const TOTAL_IMAGES = 49;
 const INITIAL_BATCH = 8;
 const LOAD_BATCH = 6;
+const CATEGORIES: GalleryCategory[] = ["School", "Sports", "Activities"];
 
 export default function InfiniteGallery() {
-  const images = useMemo(
+  const allImages = useMemo(
     () =>
-      Array.from({ length: TOTAL_IMAGES }, (_, i) =>
-        `/assets/images/gallery/g-${String(i + 1).padStart(2, "0")}.png`
-      ),
+      Array.from({ length: GALLERY_IMAGE_COUNT }, (_, i) => ({
+        index: i + 1,
+        src: galleryImage(i + 1),
+        category: getGalleryCategory(i + 1),
+      })),
     []
   );
 
+  const [selectedCategory, setSelectedCategory] = useState<GalleryCategory | null>(null);
   const [visibleCount, setVisibleCount] = useState(INITIAL_BATCH);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const loaderRef = useRef<HTMLDivElement | null>(null);
 
-  const hasMore = visibleCount < images.length;
+  const filteredImages = useMemo(
+    () => (selectedCategory ? allImages.filter((img) => img.category === selectedCategory) : allImages),
+    [selectedCategory, allImages]
+  );
+
+  const displayedImages = filteredImages.slice(0, visibleCount);
+  const hasMore = visibleCount < filteredImages.length;
+
+  useEffect(() => {
+    setVisibleCount(INITIAL_BATCH);
+  }, [selectedCategory]);
 
   useEffect(() => {
     if (!hasMore || !loaderRef.current) return;
@@ -29,23 +48,23 @@ export default function InfiniteGallery() {
     const observer = new IntersectionObserver(
       (entries) => {
         if (!entries[0]?.isIntersecting) return;
-        setVisibleCount((prev) => Math.min(prev + LOAD_BATCH, images.length));
+        setVisibleCount((prev) => Math.min(prev + LOAD_BATCH, filteredImages.length));
       },
       { rootMargin: "240px" }
     );
 
     observer.observe(loaderRef.current);
     return () => observer.disconnect();
-  }, [hasMore, images.length]);
+  }, [hasMore, filteredImages.length]);
 
   useEffect(() => {
     if (activeIndex === null) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setActiveIndex(null);
-      if (event.key === "ArrowRight") setActiveIndex((prev) => (prev === null ? 0 : (prev + 1) % images.length));
+      if (event.key === "ArrowRight") setActiveIndex((prev) => (prev === null ? 0 : (prev + 1) % filteredImages.length));
       if (event.key === "ArrowLeft") {
-        setActiveIndex((prev) => (prev === null ? 0 : (prev - 1 + images.length) % images.length));
+        setActiveIndex((prev) => (prev === null ? 0 : (prev - 1 + filteredImages.length) % filteredImages.length));
       }
     };
 
@@ -56,30 +75,59 @@ export default function InfiniteGallery() {
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = "";
     };
-  }, [activeIndex, images.length]);
+  }, [activeIndex, filteredImages.length]);
 
   function goNext() {
-    setActiveIndex((prev) => (prev === null ? 0 : (prev + 1) % images.length));
+    setActiveIndex((prev) => (prev === null ? 0 : (prev + 1) % filteredImages.length));
   }
 
   function goPrev() {
-    setActiveIndex((prev) => (prev === null ? 0 : (prev - 1 + images.length) % images.length));
+    setActiveIndex((prev) => (prev === null ? 0 : (prev - 1 + filteredImages.length) % filteredImages.length));
   }
 
   return (
     <>
       <div className="mx-auto max-w-5xl">
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-          {images.slice(0, visibleCount).map((src, index) => (
+        {/* Filter buttons */}
+        <div className="mb-8 flex flex-wrap justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => setSelectedCategory(null)}
+            className={`rounded-full px-6 py-2 font-medium transition ${
+              selectedCategory === null
+                ? "bg-primary text-white"
+                : "bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-200"
+            }`}
+          >
+            All
+          </button>
+          {CATEGORIES.map((category) => (
             <button
-              key={src}
+              key={category}
+              type="button"
+              onClick={() => setSelectedCategory(category)}
+              className={`rounded-full px-6 py-2 font-medium transition ${
+                selectedCategory === category
+                  ? "bg-primary text-white"
+                  : "bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-200"
+              }`}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          {displayedImages.map((img, index) => (
+            <button
+              key={img.src}
               type="button"
               onClick={() => setActiveIndex(index)}
               className="group relative aspect-[4/5] overflow-hidden rounded-2xl bg-white shadow-md transition hover:-translate-y-0.5"
             >
               <Image
-                src={src}
-                alt={`Gallery image ${index + 1}`}
+                src={img.src}
+                alt={`Gallery image ${img.index}`}
                 fill
                 className="object-cover transition duration-500 group-hover:scale-105"
                 sizes="(max-width: 640px) 100vw, 50vw"
@@ -117,8 +165,8 @@ export default function InfiniteGallery() {
 
           <div className="relative h-[75vh] w-full max-w-5xl overflow-hidden rounded-xl">
             <Image
-              src={images[activeIndex]}
-              alt={`Gallery image ${activeIndex + 1}`}
+              src={filteredImages[activeIndex].src}
+              alt={`Gallery image ${filteredImages[activeIndex].index}`}
               fill
               className="object-contain"
               sizes="100vw"

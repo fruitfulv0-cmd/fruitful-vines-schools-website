@@ -1,41 +1,25 @@
 "use client";
 
+import {
+  GALLERY_IMAGE_COUNT,
+  galleryImage,
+  getGalleryCategory,
+  type GalleryCategory,
+} from "@/lib/media/assetLinks";
 import { useState } from "react";
 import Image from "next/image";
 import GalleryLightbox from "@/components/shared/GalleryLightbox";
 import { cn } from "@/lib/utils";
 
-const CATEGORIES = ["All", "Classrooms", "Labs", "Sports", "Activities"];
+const CATEGORIES: (GalleryCategory | "All")[] = ["All", "School", "Sports", "Activities"];
 
-const GALLERY_DATA = [
-  { src: "/assets/images/gallery/g-01.png", category: "Classrooms" },
-  { src: "/assets/images/gallery/g-02.png", category: "Sports" },
-  { src: "/assets/images/gallery/g-03.png", category: "Activities" },
-  { src: "/assets/images/gallery/g-04.png", category: "Labs" },
-  { src: "/assets/images/gallery/g-05.png", category: "Activities" },
-  { src: "/assets/images/gallery/g-06.png", category: "Classrooms" },
-  { src: "/assets/images/gallery/g-07.png", category: "Sports" },
-  { src: "/assets/images/gallery/g-08.png", category: "Activities" },
-  { src: "/assets/images/gallery/g-09.png", category: "Labs" },
-  { src: "/assets/images/gallery/g-10.png", category: "Activities" },
-  { src: "/assets/images/gallery/g-11.png", category: "Classrooms" },
-  { src: "/assets/images/gallery/g-12.png", category: "Sports" },
-  { src: "/assets/images/gallery/g-13.png", category: "Activities" },
-  { src: "/assets/images/gallery/g-14.png", category: "Labs" },
-  { src: "/assets/images/gallery/g-15.png", category: "Activities" },
-  { src: "/assets/images/gallery/g-16.png", category: "Classrooms" },
-  { src: "/assets/images/gallery/g-17.png", category: "Sports" },
-  { src: "/assets/images/gallery/g-18.png", category: "Activities" },
-  { src: "/assets/images/gallery/g-19.png", category: "Labs" },
-  { src: "/assets/images/gallery/g-20.png", category: "Activities" },
-  { src: "/assets/images/gallery/g-21.png", category: "Classrooms" },
-  { src: "/assets/images/gallery/g-22.png", category: "Sports" },
-  { src: "/assets/images/gallery/g-23.png", category: "Activities" },
-  { src: "/assets/images/gallery/g-24.png", category: "Labs" },
-];
+const GALLERY_DATA = Array.from({ length: GALLERY_IMAGE_COUNT }, (_, i) => ({
+  src: galleryImage(i + 1),
+  category: getGalleryCategory(i + 1),
+}));
 
 export default function FacilitiesPage() {
-  const [activeCategory, setActiveCategory] = useState("All");
+  const [activeCategory, setActiveCategory] = useState<GalleryCategory | "All">("All");
   const [displayCount, setDisplayCount] = useState(12);
   const [lightbox, setLightbox] = useState<{ isOpen: boolean; index: number }>({
     isOpen: false,
@@ -87,7 +71,7 @@ export default function FacilitiesPage() {
 
       <main className="section-shell pb-24">
         {/* Filters */}
-        <div className="mb-12 flex flex-wrap justify-center gap-3">
+        <div className="mt-2 mb-12 flex flex-wrap justify-center gap-3">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}

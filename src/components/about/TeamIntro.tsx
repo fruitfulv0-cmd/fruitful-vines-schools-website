@@ -1,3 +1,4 @@
+import { siteMedia } from "@/lib/media/assetLinks";
 import Image from "next/image";
 
 const HIGHLIGHTS = [
@@ -37,7 +38,7 @@ export default function TeamIntro() {
                     <div className="lg:w-1/2">
                         <div className="relative rounded-3xl overflow-hidden shadow-2xl group h-[420px]">
                             <Image
-                                src="https://cdn.builder.io/api/v1/image/assets%2F3500d39385934ed98dbf189870fe2d8f%2F48c15a3c784c4e269253b4531756dbbf?format=webp&width=800&height=1200"
+                                src={siteMedia.ourTeam.professionalsGroup}
                                 alt="Qualified Professionals"
                                 fill
                                 className="object-cover transition-transform duration-500 group-hover:scale-105"

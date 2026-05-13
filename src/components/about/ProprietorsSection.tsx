@@ -1,3 +1,4 @@
+import { siteMedia } from "@/lib/media/assetLinks";
 import Image from "next/image";
 
 export default function ProprietorsSection() {
@@ -14,7 +15,7 @@ export default function ProprietorsSection() {
                     <div className="flex flex-col md:flex-row bg-surface-light dark:bg-surface-dark rounded-2xl overflow-hidden shadow-xl border border-muted-light/10 dark:border-muted-dark/20">
                         <div className="md:w-1/2 h-96 md:h-auto relative">
                             <Image
-                                src="https://cdn.builder.io/api/v1/image/assets%2F3500d39385934ed98dbf189870fe2d8f%2F9b320b2681554e4fb0c7ebfa8b07a961?format=webp&width=800&height=1200"
+                                src={siteMedia.ourTeam.proprietorsPhoto}
                                 alt="Prof & Prof (Mrs) Adeoti"
                                 fill
                                 className="object-cover"

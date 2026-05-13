@@ -1,3 +1,4 @@
+import { siteMedia } from "@/lib/media/assetLinks";
 import Image from "next/image";
 import Link from "next/link";
 import { MapPin, Phone, Mail } from "lucide-react";
@@ -20,7 +21,7 @@ export default function SiteFooter() {
             <div className="mb-4 flex items-center gap-3">
               <div className="relative h-12 w-12 overflow-hidden rounded-full border border-navy/20 bg-white dark:border-white/30">
                 <Image
-                  src="/assets/logos/Fruitful-Logo-2-300x240.png"
+                  src={siteMedia.footer.logo}
                   alt="Fruitful Vines logo"
                   fill
                   className="object-contain p-1"

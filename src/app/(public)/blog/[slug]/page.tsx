@@ -4,6 +4,7 @@ import { format } from "date-fns";
 import { blogService } from "@/blog/service/blogService";
 import NotionRenderer from "@/components/blog/NotionRenderer";
 import type { Metadata } from "next";
+import { shouldBypassImageOptimization } from "@/components/blog/imageHosts";
 
 export const revalidate = 900;
 
@@ -28,18 +29,21 @@ export default async function BlogPostPage({ params }: Props) {
   if (!post) notFound();
 
   const blocks = post.contentBlocks || [];
+  const skipImageUrl = post.thumbnailSource === "body-image" ? post.thumbnailUrl : null;
+  const skipFirstImage = post.thumbnailSource === "body-image";
 
   return (
     <article className="container mx-auto px-4 py-16 max-w-3xl">
       {/* Cover */}
       {post.thumbnailUrl && (
-        <div className="relative w-full h-64 md:h-96 rounded-2xl overflow-hidden mb-10">
+        <div className="relative w-full h-64 md:h-96 rounded-2xl overflow-hidden mb-10 bg-white">
           <Image
             src={post.thumbnailUrl}
             alt={post.title}
             fill
-            className="object-cover"
+            className={post.thumbnailSource === "explicit" ? "object-cover" : "object-contain p-3"}
             priority
+            unoptimized={shouldBypassImageOptimization(post.thumbnailUrl)}
           />
         </div>
       )}
@@ -72,7 +76,12 @@ export default async function BlogPostPage({ params }: Props) {
       </div>
 
       {/* Content */}
-      <NotionRenderer blocks={blocks} />
+      <NotionRenderer
+        blocks={blocks}
+        skipImageUrl={skipImageUrl}
+        skipFirstImage={skipFirstImage}
+        pageTitle={post.title}
+      />
     </article>
   );
 }
