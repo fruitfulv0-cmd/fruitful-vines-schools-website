@@ -6,7 +6,7 @@ export default function TeamPageHero() {
         <div className="relative bg-primary py-24 sm:py-32 overflow-hidden">
             <div className="absolute inset-0">
                 <Image
-                    src={siteMedia.team.hero}
+                    src={siteMedia.ourTeam.heroBanner}
                     alt="School campus"
                     fill
                     className="object-cover opacity-10"

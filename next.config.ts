@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       { hostname: "**.notion.so" },
+      { hostname: "files.notion.so" },
+      { hostname: "prod-files-secure.s3.us-west-2.amazonaws.com" },
       { hostname: "images.unsplash.com" },
       { hostname: "thegreengrowth.org" },
       ...(r2RemotePattern ? [r2RemotePattern] : []),

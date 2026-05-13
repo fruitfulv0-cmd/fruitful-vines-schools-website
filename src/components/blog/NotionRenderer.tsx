@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { BlogContentBlock } from "@/blog/domain/types";
+import { shouldBypassImageOptimization } from "./imageHosts";
 import { extractStandaloneImageUrl } from "./notionImageUtils";
 
 type RichText = {
@@ -24,9 +25,19 @@ function RichTextContent({ items }: { items: RichText[] }) {
 
 interface NotionRendererProps {
   blocks: BlogContentBlock[];
+  skipImageUrl?: string | null;
+  skipFirstImage?: boolean;
+  pageTitle?: string;
 }
 
-export default function NotionRenderer({ blocks }: NotionRendererProps) {
+function normalizeText(value: string) {
+  return value.replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+export default function NotionRenderer({ blocks, skipImageUrl, skipFirstImage = false, pageTitle }: NotionRendererProps) {
+  let hasSkippedImage = false;
+  let hasSkippedDuplicateTitle = false;
+
   return (
     <div className="notion-content">
       {blocks.map((block) => {
@@ -37,9 +48,18 @@ export default function NotionRenderer({ blocks }: NotionRendererProps) {
               const imageUrl = extractStandaloneImageUrl(richTextItems);
 
               if (imageUrl) {
+                if (skipFirstImage && !hasSkippedImage) {
+                  hasSkippedImage = true;
+                  return null;
+                }
+
+                if (skipImageUrl && imageUrl === skipImageUrl) {
+                  return null;
+                }
+
                 return (
-                  <div key={block.id} className="relative w-full h-64 my-6 rounded-xl overflow-hidden">
-                    <Image src={imageUrl} alt="Blog image" fill className="object-cover" />
+                  <div key={block.id} className="relative w-full h-64 my-6 rounded-xl overflow-hidden bg-white">
+                    <Image src={imageUrl} alt="Blog image" fill className="object-contain" unoptimized={shouldBypassImageOptimization(imageUrl)} />
                   </div>
                 );
               }
@@ -51,6 +71,13 @@ export default function NotionRenderer({ blocks }: NotionRendererProps) {
               );
             }
           case "heading_1":
+            {
+              const headingText = (block.heading_1.rich_text as unknown as RichText[]).map((item) => item.plain_text).join("");
+              if (!hasSkippedDuplicateTitle && pageTitle && normalizeText(headingText) === normalizeText(pageTitle)) {
+                hasSkippedDuplicateTitle = true;
+                return null;
+              }
+            }
             return (
               <h1 key={block.id}>
                 <RichTextContent items={block.heading_1.rich_text as unknown as RichText[]} />
@@ -108,9 +135,14 @@ export default function NotionRenderer({ blocks }: NotionRendererProps) {
                 ? block.image.external?.url
                 : block.image.file?.url;
             if (!url) return null;
+            if (skipFirstImage && !hasSkippedImage) {
+              hasSkippedImage = true;
+              return null;
+            }
+            if (skipImageUrl && url === skipImageUrl) return null;
             return (
-              <div key={block.id} className="relative w-full h-64 my-6 rounded-xl overflow-hidden">
-                <Image src={url} alt="Blog image" fill className="object-cover" />
+              <div key={block.id} className="relative w-full h-64 my-6 rounded-xl overflow-hidden bg-white">
+                <Image src={url} alt="Blog image" fill className="object-contain" unoptimized={shouldBypassImageOptimization(url)} />
               </div>
             );
           }

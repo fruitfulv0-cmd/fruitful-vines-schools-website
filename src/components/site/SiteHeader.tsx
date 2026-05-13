@@ -37,7 +37,7 @@ export default function SiteHeader() {
         <Link href="/" className="flex items-center gap-3">
           <div className="relative h-12 w-12 overflow-hidden rounded-full border border-primary/15 bg-white shadow-sm">
             <Image
-              src={siteMedia.logos.primary}
+              src={siteMedia.header.logo}
               alt="Fruitful Vines logo"
               fill
               className="object-contain p-1"

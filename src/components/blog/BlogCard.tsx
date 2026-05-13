@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { format } from "date-fns";
 import type { BlogPostCard } from "@/blog/domain/types";
+import { shouldBypassImageOptimization } from "./imageHosts";
 
 interface BlogCardProps {
   post: BlogPostCard;
@@ -20,8 +21,9 @@ export default function BlogCard({ post }: BlogCardProps) {
             src={post.thumbnailUrl}
             alt={post.title}
             fill
-            className="object-cover group-hover:scale-105 transition-transform duration-500"
+            className={`${post.thumbnailSource === "explicit" ? "object-cover group-hover:scale-105" : "object-contain p-2"} transition-transform duration-500`}
             sizes="(max-width: 768px) 100vw, 33vw"
+            unoptimized={shouldBypassImageOptimization(post.thumbnailUrl)}
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-primary/10">

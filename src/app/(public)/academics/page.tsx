@@ -11,17 +11,17 @@ const TRACKS = [
   {
     title: "Early Years (Crèche & Nursery)",
     points: ["Play-based learning", "Literacy and numeracy foundation", "Social-emotional development"],
-    image: siteMedia.programs.nursery,
+    image: siteMedia.academics.academicsPageNurseryCard,
   },
   {
     title: "Primary School",
     points: ["Core subjects mastery", "Hands-on science exposure", "Creative and co-curricular activities"],
-    image: siteMedia.programs.primary,
+    image: siteMedia.academics.academicsPagePrimaryCard,
   },
   {
     title: "College",
     points: ["Junior and Senior Secondary curriculum", "Exam readiness and mentoring", "Leadership and discipline culture"],
-    image: siteMedia.programs.college,
+    image: siteMedia.academics.academicsPageCollegeCard,
   },
 ];
 

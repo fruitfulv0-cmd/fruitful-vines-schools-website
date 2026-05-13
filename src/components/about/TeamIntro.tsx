@@ -38,7 +38,7 @@ export default function TeamIntro() {
                     <div className="lg:w-1/2">
                         <div className="relative rounded-3xl overflow-hidden shadow-2xl group h-[420px]">
                             <Image
-                                src={siteMedia.team.professionals}
+                                src={siteMedia.ourTeam.professionalsGroup}
                                 alt="Qualified Professionals"
                                 fill
                                 className="object-cover transition-transform duration-500 group-hover:scale-105"

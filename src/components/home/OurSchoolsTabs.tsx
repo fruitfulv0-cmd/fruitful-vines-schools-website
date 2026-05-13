@@ -1,14 +1,14 @@
 "use client";
 
 import { siteMedia } from "@/lib/media/assetLinks";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 
 const SCHOOLS = [
   {
     id: "creche",
     name: "Crèche",
-    image: siteMedia.programs.creche,
+    image: siteMedia.home.ourSchoolsTabCrecheImage,
     blurb:
       "A nurturing environment where children feel secure, curious, and excited to learn.",
     features: ["Small class groups", "Daily play-and-learn routine", "Trained caregivers"],
@@ -17,7 +17,7 @@ const SCHOOLS = [
   {
     id: "nursery",
     name: "Nursery",
-    image: siteMedia.programs.nursery,
+    image: siteMedia.home.ourSchoolsTabNurseryImage,
     blurb:
       "Early literacy, numeracy, and confidence-building through structured playful learning.",
     features: ["Phonics-rich classrooms", "Creative art and music", "Faith-based formation"],
@@ -26,7 +26,7 @@ const SCHOOLS = [
   {
     id: "primary",
     name: "Primary",
-    image: siteMedia.programs.primary,
+    image: siteMedia.home.ourSchoolsTabPrimaryImage,
     blurb:
       "A balanced curriculum that develops critical thinking, discipline, and leadership.",
     features: ["Strong core subjects", "Science and discovery", "Character training"],
@@ -35,7 +35,7 @@ const SCHOOLS = [
   {
     id: "college",
     name: "College",
-    image: siteMedia.programs.college,
+    image: siteMedia.home.ourSchoolsTabCollegeImage,
     blurb:
       "Comprehensive secondary education preparing students for excellent exam outcomes.",
     features: ["Exam-focused mentorship", "Digital learning support", "Career readiness"],
@@ -46,6 +46,18 @@ const SCHOOLS = [
 export default function OurSchoolsTabs() {
   const [active, setActive] = useState("creche");
   const current = SCHOOLS.find((s) => s.id === active) ?? SCHOOLS[0];
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setActive((prev) => {
+        const currentIndex = SCHOOLS.findIndex((s) => s.id === prev);
+        const nextIndex = (currentIndex + 1) % SCHOOLS.length;
+        return SCHOOLS[nextIndex].id;
+      });
+    }, 2000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <section className="py-20">

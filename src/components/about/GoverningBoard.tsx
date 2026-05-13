@@ -5,27 +5,27 @@ const BOARD_MEMBERS = [
     {
         name: "Prof Olatunji Adeoti",
         role: "Chairman",
-        img: siteMedia.team.profOlatunjiAdeoti,
+        img: siteMedia.ourTeam.boardProfOlatunjiAdeoti,
     },
     {
         name: "Prof (Mrs) Adetola Adeoti",
         role: "Member",
-        img: siteMedia.team.profAdetolaAdeoti,
+        img: siteMedia.ourTeam.boardProfAdetolaAdeoti,
     },
     {
         name: "Prof Isiah Ademola",
         role: "Member",
-        img: siteMedia.team.profIsiahAdemola,
+        img: siteMedia.ourTeam.boardProfIsiahAdemola,
     },
     {
         name: "Dr. Mike Okeniyi",
         role: "Member",
-        img: siteMedia.team.drMikeOkeniyi,
+        img: siteMedia.ourTeam.boardDrMikeOkeniyi,
     },
     {
         name: "Mrs. Titilayo Olukani",
         role: "Secretary",
-        img: siteMedia.team.mrsTitilayoOlukanni,
+        img: siteMedia.ourTeam.boardPrincipal,
     },
 ];
 

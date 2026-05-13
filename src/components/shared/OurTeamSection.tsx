@@ -8,7 +8,7 @@ export default function OurTeamSection() {
       <div className="section-shell grid gap-7 lg:grid-cols-[1fr_1.1fr]">
         <div className="relative min-h-[320px] overflow-hidden rounded-3xl shadow-lg">
           <Image
-            src={siteMedia.programs.team}
+            src={siteMedia.home.ourTeamSectionImage}
             alt="Fruitful Vines team"
             fill
             className="object-cover"

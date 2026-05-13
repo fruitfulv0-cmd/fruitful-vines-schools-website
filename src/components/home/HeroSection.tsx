@@ -8,7 +8,7 @@ export default function HeroSection() {
       <div className="absolute inset-0 -z-20 bg-gradient-to-br from-gray-100 via-gray-50 to-violet-100 dark:from-navy dark:via-[#1b365f] dark:to-primary" />
       <div className="absolute inset-0 -z-10 opacity-20 dark:opacity-25">
         <Image
-          src={siteMedia.gallery(48)}
+          src={siteMedia.home.heroSectionBg}
           alt="Fruitful Vines students"
           fill
           className="object-cover"

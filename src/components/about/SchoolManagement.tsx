@@ -5,27 +5,27 @@ const MANAGEMENT = [
     {
         name: "Mrs Titilayo Olukanni",
         role: "Head of School / Principal, FVC",
-        img: siteMedia.team.mrsTitilayoOlukanni,
+        img: siteMedia.ourTeam.mgmtPrincipal,
     },
     {
         name: "Mr Oluwole Ikusanu",
         role: "Vice Principal, FVC",
-        img: siteMedia.team.mrOluwoleIkusanu,
+        img: siteMedia.ourTeam.mgmtDeputy,
     },
     {
         name: "Mr Adegoke",
         role: "Vice Principal 2, FVC",
-        img: siteMedia.team.mrAdegoke,
+        img: siteMedia.ourTeam.mgmtMrAdegoke,
     },
     {
         name: "Mrs Patrick",
         role: "Administrator, FVPS",
-        img: siteMedia.team.mrsPatrick,
+        img: siteMedia.ourTeam.mgmtMrsPatrick,
     },
     {
         name: "Mrs Adedigba",
         role: "Asst. Administrator, Love Estate",
-        img: siteMedia.team.mrsAdedigba,
+        img: siteMedia.ourTeam.mgmtMrsAdedigba,
     },
 ];
 

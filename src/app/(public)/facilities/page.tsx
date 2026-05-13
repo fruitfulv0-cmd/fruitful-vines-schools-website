@@ -1,42 +1,20 @@
 "use client";
 
-import { siteMedia } from "@/lib/media/assetLinks";
+import { galleryImage, getGalleryCategory, type GalleryCategory } from "@/lib/media/assetLinks";
 import { useState } from "react";
 import Image from "next/image";
 import GalleryLightbox from "@/components/shared/GalleryLightbox";
 import { cn } from "@/lib/utils";
 
-const CATEGORIES = ["All", "Classrooms", "Labs", "Sports", "Activities"];
+const CATEGORIES: (GalleryCategory | "All")[] = ["All", "School", "Sports", "Activities"];
 
-const GALLERY_DATA = [
-  { src: siteMedia.gallery(1), category: "Classrooms" },
-  { src: siteMedia.gallery(2), category: "Sports" },
-  { src: siteMedia.gallery(3), category: "Activities" },
-  { src: siteMedia.gallery(4), category: "Labs" },
-  { src: siteMedia.gallery(5), category: "Activities" },
-  { src: siteMedia.gallery(6), category: "Classrooms" },
-  { src: siteMedia.gallery(7), category: "Sports" },
-  { src: siteMedia.gallery(8), category: "Activities" },
-  { src: siteMedia.gallery(9), category: "Labs" },
-  { src: siteMedia.gallery(10), category: "Activities" },
-  { src: siteMedia.gallery(11), category: "Classrooms" },
-  { src: siteMedia.gallery(12), category: "Sports" },
-  { src: siteMedia.gallery(13), category: "Activities" },
-  { src: siteMedia.gallery(14), category: "Labs" },
-  { src: siteMedia.gallery(15), category: "Activities" },
-  { src: siteMedia.gallery(16), category: "Classrooms" },
-  { src: siteMedia.gallery(17), category: "Sports" },
-  { src: siteMedia.gallery(18), category: "Activities" },
-  { src: siteMedia.gallery(19), category: "Labs" },
-  { src: siteMedia.gallery(20), category: "Activities" },
-  { src: siteMedia.gallery(21), category: "Classrooms" },
-  { src: siteMedia.gallery(22), category: "Sports" },
-  { src: siteMedia.gallery(23), category: "Activities" },
-  { src: siteMedia.gallery(24), category: "Labs" },
-];
+const GALLERY_DATA = Array.from({ length: 50 }, (_, i) => ({
+  src: galleryImage(i + 1),
+  category: getGalleryCategory(i + 1),
+}));
 
 export default function FacilitiesPage() {
-  const [activeCategory, setActiveCategory] = useState("All");
+  const [activeCategory, setActiveCategory] = useState<GalleryCategory | "All">("All");
   const [displayCount, setDisplayCount] = useState(12);
   const [lightbox, setLightbox] = useState<{ isOpen: boolean; index: number }>({
     isOpen: false,

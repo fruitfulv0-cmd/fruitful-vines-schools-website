@@ -1,6 +1,7 @@
 import type { BlockObjectResponse } from "@notionhq/client/build/src/api-endpoints";
 
 export type BlogContentBlock = BlockObjectResponse | { id: string; type: string; [key: string]: any };
+export type BlogThumbnailSource = "explicit" | "body-image" | "cover" | "default";
 
 export interface BlogPostCard {
     id: string;
@@ -13,6 +14,7 @@ export interface BlogPostCard {
     author: string;
     category: string;
     featured: boolean;
+    thumbnailSource?: BlogThumbnailSource;
     warnings?: string[];
 }
 

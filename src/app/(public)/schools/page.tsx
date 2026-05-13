@@ -11,25 +11,25 @@ const PROGRAMS = [
   {
     title: "Crèche",
     summary: "A caring home-away-from-home for early childhood growth.",
-    image: siteMedia.programs.creche,
+    image: siteMedia.schools.schoolsPageCrecheCard,
     points: ["Safe care routines", "Guided play", "Early social skills"],
   },
   {
     title: "Nursery",
     summary: "Play-based learning that builds confidence and foundational literacy.",
-    image: siteMedia.programs.nursery,
+    image: siteMedia.schools.schoolsPageNurseryCard,
     points: ["Phonics and numeracy", "Creativity sessions", "Faith-based values"],
   },
   {
     title: "Primary",
     summary: "Strong academic pathways with leadership and discipline training.",
-    image: siteMedia.programs.primary,
+    image: siteMedia.schools.schoolsPagePrimaryCard,
     points: ["Core subject excellence", "Practical learning", "Character education"],
   },
   {
     title: "College",
     summary: "Comprehensive secondary education with exam readiness and mentorship.",
-    image: siteMedia.programs.college,
+    image: siteMedia.schools.schoolsPageCollegeCard,
     points: ["WAEC/NECO focus", "Digital learning", "Career development"],
   },
 ];

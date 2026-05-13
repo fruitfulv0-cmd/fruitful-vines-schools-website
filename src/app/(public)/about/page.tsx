@@ -45,7 +45,7 @@ export default function AboutPage() {
             </Link>
           </div>
           <div className="relative min-h-[320px] overflow-hidden rounded-3xl shadow-lg">
-            <Image src={siteMedia.gallery(45)} alt="Fruitful Vines students" fill className="object-cover" />
+            <Image src={siteMedia.about.growingMindsImage} alt="Fruitful Vines students" fill className="object-cover" />
           </div>
         </div>
       </section>

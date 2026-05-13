@@ -15,7 +15,7 @@ export default function ProprietorsSection() {
                     <div className="flex flex-col md:flex-row bg-surface-light dark:bg-surface-dark rounded-2xl overflow-hidden shadow-xl border border-muted-light/10 dark:border-muted-dark/20">
                         <div className="md:w-1/2 h-96 md:h-auto relative">
                             <Image
-                                src={siteMedia.about.proprietors}
+                                src={siteMedia.ourTeam.proprietorsPhoto}
                                 alt="Prof & Prof (Mrs) Adeoti"
                                 fill
                                 className="object-cover"

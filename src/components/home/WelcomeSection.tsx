@@ -30,10 +30,10 @@ export default function WelcomeSection() {
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-1">
           <div className="relative h-52 overflow-hidden rounded-2xl shadow-lg">
-            <Image src={siteMedia.programs.team} alt="School team" fill className="object-cover" />
+            <Image src={siteMedia.home.builtOnPurpose1} alt="School team" fill className="object-cover" />
           </div>
           <div className="relative h-52 overflow-hidden rounded-2xl shadow-lg">
-            <Image src={siteMedia.programs.environmentalProgram} alt="Environmental program" fill className="object-cover" />
+            <Image src={siteMedia.home.builtOnPurpose2} alt="Environmental program" fill className="object-cover" />
           </div>
         </div>
       </div>

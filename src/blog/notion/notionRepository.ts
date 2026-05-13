@@ -61,6 +61,28 @@ function getCoverUrl(page: PageObjectResponse): string | null {
   return null;
 }
 
+const PARAGRAPH_IMAGE_URL_PATTERN = /^https?:\/\/\S+\.(avif|gif|jpe?g|png|svg|webp)(\?\S*)?$/i;
+
+function getFirstImageUrl(blocks: BlockObjectResponse[] | undefined): string | null {
+  if (!blocks) return null;
+
+  for (const block of blocks) {
+    if (block.type === "image") {
+      if (block.image.type === "external") return block.image.external?.url || null;
+      if (block.image.type === "file") return block.image.file?.url || null;
+    }
+    if (block.type === "paragraph") {
+      const items = block.paragraph.rich_text;
+      if (items.length === 1) {
+        const item = items[0] as { plain_text?: string; href?: string | null };
+        const candidate = item.href?.trim() || item.plain_text?.trim() || "";
+        if (PARAGRAPH_IMAGE_URL_PATTERN.test(candidate)) return candidate;
+      }
+    }
+  }
+  return null;
+}
+
 function excerptFromBlocks(blocks: BlockObjectResponse[]): string {
   const paragraph = blocks.find((block) => block.type === "paragraph");
   if (!paragraph || paragraph.type !== "paragraph") return "Read the latest update from Fruitful Vines Schools.";
@@ -76,11 +98,22 @@ function mapPageToCard(page: PageObjectResponse, blocks?: BlockObjectResponse[])
   const explicitExcerpt = getRichText(page.properties.Excerpt);
   const author = getRichText(page.properties.Author);
   const category = getSelectName(page.properties.Category);
-  const explicitThumbnailUrl = getUrl(page.properties["Thumbnail URL"]) || getCoverUrl(page);
-  const thumbnailUrl = getUrl(page.properties["Thumbnail URL"]) || getCoverUrl(page) || DEFAULT_BLOG_THUMBNAIL;
+  const explicitThumbnailUrl = getUrl(page.properties["Thumbnail URL"]);
+  const firstBodyImageUrl = getFirstImageUrl(blocks);
+  const coverUrl = getCoverUrl(page);
+  const thumbnailUrl = explicitThumbnailUrl || firstBodyImageUrl || coverUrl || DEFAULT_BLOG_THUMBNAIL;
+  const thumbnailSource = explicitThumbnailUrl
+    ? "explicit"
+    : firstBodyImageUrl
+      ? "body-image"
+      : coverUrl
+        ? "cover"
+        : "default";
   const warnings = [
     !explicitExcerpt ? "Missing excerpt; using a fallback summary." : null,
-    !explicitThumbnailUrl ? "Missing Thumbnail URL; using the default branded image." : null,
+    !explicitThumbnailUrl && !firstBodyImageUrl && !coverUrl
+      ? "Missing Thumbnail URL; using the default branded image."
+      : null,
     !author ? "Missing author; using Fruitful Vines Schools." : null,
     !category ? "Missing category; using News." : null,
   ].filter((warning): warning is string => Boolean(warning));
@@ -96,6 +129,7 @@ function mapPageToCard(page: PageObjectResponse, blocks?: BlockObjectResponse[])
     author: author || DEFAULT_BLOG_AUTHOR,
     category: category || DEFAULT_BLOG_CATEGORY,
     featured: getCheckbox(page.properties.Featured),
+    thumbnailSource,
     warnings,
   };
 }
@@ -154,7 +188,7 @@ async function fetchBlocks(pageId: string): Promise<BlockObjectResponse[]> {
   return blocks;
 }
 
-async function listPublishedInternal(includeBlocksForExcerpt = false): Promise<{
+async function listPublishedInternal(includeBlocks = false): Promise<{
   posts: BlogPostCard[];
   excluded: BlogValidationIssue[];
 }> {
@@ -164,7 +198,7 @@ async function listPublishedInternal(includeBlocksForExcerpt = false): Promise<{
   const seenSlugs = new Set<string>();
 
   for (const page of pages) {
-    const blocks = includeBlocksForExcerpt ? await fetchBlocks(page.id) : undefined;
+    const blocks = includeBlocks ? await fetchBlocks(page.id) : undefined;
     const card = mapPageToCard(page, blocks);
     const validation = validatePublishedCard(card);
 
@@ -193,7 +227,7 @@ async function listPublishedInternal(includeBlocksForExcerpt = false): Promise<{
 
 export const notionRepository = {
   async listPublishedCards(): Promise<BlogPostCard[]> {
-    const { posts } = await listPublishedInternal(false);
+    const { posts } = await listPublishedInternal(true);
     return posts;
   },
 
@@ -221,4 +255,5 @@ export const notionRepository = {
     const { posts, excluded } = await listPublishedInternal(true);
     return createValidationReport(posts, excluded);
   },
+  __test_mapPageToCard: mapPageToCard,
 };

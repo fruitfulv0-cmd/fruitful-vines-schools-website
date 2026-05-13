@@ -2,7 +2,7 @@ export const BLOG_REVALIDATE_TAG = "blog-posts";
 
 export const DEFAULT_BLOG_AUTHOR = "Fruitful Vines Schools";
 export const DEFAULT_BLOG_CATEGORY = "News";
-export const DEFAULT_BLOG_THUMBNAIL = "/assets/logos/Fruitful-Logo-1-300x240.png";
+export const DEFAULT_BLOG_THUMBNAIL = "/assets/site/logos/Fruitful-Logo-1-300x240.webp";
 
 export const BLOG_CATEGORIES = [
   "News",
