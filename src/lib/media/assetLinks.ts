@@ -1,89 +1,100 @@
 /**
  * Single source of truth for all site image URLs, organized by page.
- * Images are served from /assets/site/ (public folder).
- * When ready to switch to R2, replace each string literal with an r2() call.
+ * Images are served from R2 (media.fruitfulvineschools.org) when NEXT_PUBLIC_R2_URL is set,
+ * falling back to local /assets/site/ (public folder) for local dev without R2.
  */
 
-export type GalleryCategory = "School" | "Sports" | "Activities";
+const R2_BASE = process.env.NEXT_PUBLIC_R2_URL ?? "";
 
-// Gallery image classifications
+function r2(sitePath: string): string {
+  return R2_BASE ? `${R2_BASE}/site/${sitePath}` : `/assets/site/${sitePath}`;
+}
+
+export type GalleryCategory = "School" | "Sports" | "Activities";
+export const GALLERY_IMAGE_COUNT = 27;
+
+const galleryCategoryFolders: Record<GalleryCategory, string> = {
+  School: "school",
+  Sports: "sport",
+  Activities: "activities",
+};
+
+// Gallery image classifications based on subfolder organization
+// activities: 1-6, school: 7-20, sport: 21-27
 export const galleryClassifications: Record<number, GalleryCategory> = {
   1: "Activities",
-  2: "School",
-  3: "School",
-  4: "School",
-  5: "School",
-  6: "School",
-  7: "Activities",
+  2: "Activities",
+  3: "Activities",
+  4: "Activities",
+  5: "Activities",
+  6: "Activities",
+  7: "School",
   8: "School",
-  9: "Sports",
+  9: "School",
   10: "School",
   11: "School",
   12: "School",
   13: "School",
-  14: "Activities",
-  15: "Activities",
-  16: "Activities",
-  17: "Activities",
-  18: "Sports",
-  19: "Activities",
-  20: "Activities",
-  21: "Activities",
-  22: "Activities",
-  23: "School",
-  24: "Activities",
-  25: "Activities",
-  26: "Activities",
-  27: "Activities",
-  28: "Sports",
-  29: "Activities",
-  30: "School",
-  31: "School",
-  32: "Sports",
-  33: "Sports",
-  34: "Activities",
-  35: "School",
-  36: "School",
-  37: "School",
-  38: "Activities",
-  39: "Activities",
-  40: "Activities",
-  41: "Activities",
-  42: "Activities",
-  43: "Activities",
-  44: "Activities",
-  45: "School",
-  46: "Activities",
-  47: "Activities",
-  48: "Activities",
-  49: "Activities",
-  50: "Sports",
-  // Student photos (51-70)
-  51: "School",
-  52: "School",
-  53: "School",
-  54: "School",
-  55: "School",
-  56: "School",
-  57: "School",
-  58: "School",
-  59: "School",
-  60: "School",
-  61: "School",
-  62: "School",
-  63: "School",
-  64: "School",
-  65: "School",
-  66: "School",
-  67: "School",
-  68: "School",
-  69: "School",
-  70: "School",
+  14: "School",
+  15: "School",
+  16: "School",
+  17: "School",
+  18: "School",
+  19: "School",
+  20: "School",
+  21: "Sports",
+  22: "Sports",
+  23: "Sports",
+  24: "Sports",
+  25: "Sports",
+  26: "Sports",
+  27: "Sports",
+};
+
+// Map global indices to local file names within each category folder
+// This accounts for files being numbered locally within each folder
+const galleryCategoryIndex: Record<number, string> = {
+  // Activities (1-6) → g-01.webp to g-06.webp
+  1: "01",
+  2: "02",
+  3: "03",
+  4: "04",
+  5: "05",
+  6: "06",
+  // School (7-20) → g-01.webp to g-14.webp
+  7: "01",
+  8: "02",
+  9: "03",
+  10: "04",
+  11: "05",
+  12: "06",
+  13: "07",
+  14: "08",
+  15: "09",
+  16: "10",
+  17: "11",
+  18: "12",
+  19: "13",
+  20: "14",
+  // Sport (21-27) → g-01.webp, g-02.webp, g-13.webp, g-14.webp, g-15.webp, g-16.webp, g-23.webp
+  21: "01",
+  22: "02",
+  23: "13",
+  24: "14",
+  25: "15",
+  26: "16",
+  27: "23",
 };
 
 /** Returns the URL for gallery image n (1-based). */
 export function galleryImage(n: number): string {
-  return `/assets/site/gallery/g-${String(n).padStart(2, "0")}.webp`;
+  if (n < 1 || n > GALLERY_IMAGE_COUNT) {
+    throw new RangeError(`Gallery image ${n} is out of range 1-${GALLERY_IMAGE_COUNT}`);
+  }
+
+  const category = getGalleryCategory(n);
+  const localIndex = galleryCategoryIndex[n];
+  return r2(`gallery/${galleryCategoryFolders[category]}/g-${localIndex}.webp`);
 }
 
 /** Returns the category for gallery image n (1-based). */
@@ -94,83 +105,83 @@ export function getGalleryCategory(n: number): GalleryCategory {
 export const siteMedia = {
   // SiteHeader
   header: {
-    logo: "/assets/site/logos/Fruitful-Logo-2-300x240.webp",
+    logo: r2("logos/Fruitful-Logo-2-300x240.webp"),
   },
 
   // SiteFooter
   footer: {
-    logo: "/assets/site/logos/Fruitful-Logo-2-300x240.webp",
-    favicon: "/assets/site/logos/favicon.webp",
-    fav: "/assets/site/logos/fav.webp",
-    logoAlt: "/assets/site/logos/Fruitful-Logo-1-300x240.webp",
+    logo: r2("logos/Fruitful-Logo-2-300x240.webp"),
+    favicon: r2("logos/favicon.webp"),
+    fav: r2("logos/fav.webp"),
+    logoAlt: r2("logos/Fruitful-Logo-1-300x240.webp"),
   },
 
   // Home page  /
   home: {
-    heroSectionBg: "/assets/site/home/MainHero.webp",
-    builtOnPurpose1: "/assets/site/home/SchoolBuiltonPurpose1.webp",
-    builtOnPurpose2: "/assets/site/home/SchoolBuiltOnPurpose2.webp",
-    ourSchoolsTabCrecheImage: "/assets/site/home/ChooseRightStageCreche.webp",
-    ourSchoolsTabNurseryImage: "/assets/site/home/ChooseRightStageNursery.webp",
-    ourSchoolsTabPrimaryImage: "/assets/site/home/ChooseRightStagePrimary.webp",
-    ourSchoolsTabCollegeImage: "/assets/site/home/ChooseRightStageCollege.webp",
-    schoolCardsCrecheImage: "/assets/site/home/HeroCreche.webp",
-    schoolCardsNurseryImage: "/assets/site/home/HeroNursery.webp",
-    schoolCardsPrimaryImage: "/assets/site/home/HeroPrimary.webp",
-    schoolCardsCollegeImage: "/assets/site/home/HeroCollege.webp",
-    ourTeamSectionImage: "/assets/site/home/Team.webp",
-    enrollCtaSectionBg: "/assets/site/home/EnrolYourChild.webp",
+    heroSectionBg: r2("home/MainHero.webp"),
+    builtOnPurpose1: r2("home/SchoolBuiltonPurpose1.webp"),
+    builtOnPurpose2: r2("home/SchoolBuiltOnPurpose2.webp"),
+    ourSchoolsTabCrecheImage: r2("home/ChooseRightStageCreche.webp"),
+    ourSchoolsTabNurseryImage: r2("home/ChooseRightStageNursery.webp"),
+    ourSchoolsTabPrimaryImage: r2("home/ChooseRightStagePrimary.webp"),
+    ourSchoolsTabCollegeImage: r2("home/ChooseRightStageCollege.webp"),
+    schoolCardsCrecheImage: r2("home/HeroCreche.webp"),
+    schoolCardsNurseryImage: r2("home/HeroNursery.webp"),
+    schoolCardsPrimaryImage: r2("home/HeroPrimary.webp"),
+    schoolCardsCollegeImage: r2("home/HeroCollege.webp"),
+    ourTeamSectionImage: r2("home/Team.webp"),
+    enrollCtaSectionBg: r2("home/EnrolYourChild.webp"),
   },
 
   // About page  /about
   about: {
-    gallerySpotlight: galleryImage(45),
-    growingMindsImage: "/assets/site/about/GrowingMinds.webp",
+    gallerySpotlight: galleryImage(23),
+    growingMindsImage: r2("about/GrowingMinds.webp"),
   },
 
   // Our Team page  /about/our-team
   ourTeam: {
-    heroBanner: "/assets/site/team/team-hero.webp",
-    professionalsGroup: "/assets/site/team/team-professionals.webp",
-    proprietorsPhoto: "/assets/site/about/proprietors.webp",
+    heroBanner: r2("team/team-hero.webp"),
+    professionalsGroup: r2("team/team-professionals.webp"),
+    proprietorsPhoto: r2("about/proprietors.webp"),
     // School management
-    mgmtPrincipal: "/assets/site/team/mrs-titilayo-olukanni.webp",
-    mgmtDeputy: "/assets/site/team/mr-oluwole-ikusanu.webp",
-    mgmtMrAdegoke: "/assets/site/team/mr-adegoke.webp",
-    mgmtMrsPatrick: "/assets/site/team/mrs-patrick.webp",
-    mgmtMrsAdedigba: "/assets/site/team/mrs-adedigba.webp",
+    mgmtPrincipal: r2("team/mrs-titilayo-olukanni.webp"),
+    mgmtDeputy: r2("team/mr-oluwole-ikusanu.webp"),
+    mgmtMrAdegoke: r2("team/mr-adegoke.webp"),
+    mgmtMrsPatrick: r2("team/mrs-rebecca-patrick.webp"),
+    mgmtMrsAdedigba: r2("team/mrs-adedigba.webp"),
     // Governing board
-    boardPrincipal: "/assets/site/team/mrs-titilayo-olukanni.webp",
-    boardProfOlatunjiAdeoti: "/assets/site/team/prof-olatunji-adeoti.webp",
-    boardProfAdetolaAdeoti: "/assets/site/team/prof-adetola-adeoti.webp",
-    boardProfIsiahAdemola: "/assets/site/team/prof-isiah-ademola.webp",
-    boardDrMikeOkeniyi: "/assets/site/team/dr-mike-okeniyi.webp",
+    boardPrincipal: r2("team/mrs-titilayo-olukanni.webp"),
+    boardProfOlatunjiAdeoti: r2("team/prof-olatunji-adeoti.webp"),
+    boardProfAdetolaAdeoti: r2("team/prof-adetola-adeoti.webp"),
+    boardProfIsiahAdemola: r2("team/prof-isiah-ademola.webp"),
+    boardDrMikeOkeniyi: r2("team/dr-mike-okeniyi.webp"),
   },
 
   // Schools page  /schools
   schools: {
-    schoolsPageCrecheCard: "/assets/site/programs/creche.webp",
-    schoolsPageNurseryCard: "/assets/site/programs/nursery.webp",
-    schoolsPagePrimaryCard: "/assets/site/programs/primary.webp",
-    schoolsPageCollegeCard: "/assets/site/programs/college.webp",
+    schoolsPageCrecheCard: r2("programs/creche.webp"),
+    schoolsPageNurseryCard: r2("programs/nursery.webp"),
+    schoolsPagePrimaryCard: r2("programs/primary.webp"),
+    schoolsPageCollegeCard: r2("programs/college.webp"),
   },
 
   // Academics page  /academics
   academics: {
-    academicsPageNurseryCard: "/assets/site/programs/nursery.webp",
-    academicsPagePrimaryCard: "/assets/site/programs/primary.webp",
-    academicsPageCollegeCard: "/assets/site/programs/college.webp",
+    academicsPageNurseryCard: r2("programs/nursery.webp"),
+    academicsPagePrimaryCard: r2("programs/primary.webp"),
+    academicsPageCollegeCard: r2("programs/college.webp"),
   },
 
   // Admissions page  /admissions
   admissions: {
-    entranceExam: "/assets/site/shared/entrance-exam.webp",
-    beceResult: "/assets/site/shared/bece-result.webp",
-    enrollForm: "/assets/site/shared/enroll-a.webp",
+    entranceExam: r2("shared/entrance-exam.webp"),
+    beceResult: r2("shared/bece-result.webp"),
+    enrollForm: r2("shared/enroll-a.webp"),
   },
 
   // Portal page  /portal
   portal: {
-    comingSoonBg: "/assets/site/portal/portal-coming-soon.webp",
+    comingSoonBg: r2("portal/portal-coming-soon.webp"),
   },
 };

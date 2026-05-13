@@ -1,11 +1,15 @@
 "use client";
 
-import { galleryImage, getGalleryCategory, type GalleryCategory } from "@/lib/media/assetLinks";
+import {
+  GALLERY_IMAGE_COUNT,
+  galleryImage,
+  getGalleryCategory,
+  type GalleryCategory,
+} from "@/lib/media/assetLinks";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
-const TOTAL_IMAGES = 50;
 const INITIAL_BATCH = 8;
 const LOAD_BATCH = 6;
 const CATEGORIES: GalleryCategory[] = ["School", "Sports", "Activities"];
@@ -13,7 +17,7 @@ const CATEGORIES: GalleryCategory[] = ["School", "Sports", "Activities"];
 export default function InfiniteGallery() {
   const allImages = useMemo(
     () =>
-      Array.from({ length: TOTAL_IMAGES }, (_, i) => ({
+      Array.from({ length: GALLERY_IMAGE_COUNT }, (_, i) => ({
         index: i + 1,
         src: galleryImage(i + 1),
         category: getGalleryCategory(i + 1),

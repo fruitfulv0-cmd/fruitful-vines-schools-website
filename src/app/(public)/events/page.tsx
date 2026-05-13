@@ -17,7 +17,7 @@ const HIGHLIGHTS = [
   galleryImage(12),
   galleryImage(18),
   galleryImage(24),
-  galleryImage(30),
+  galleryImage(26),
 ];
 
 export default function EventsPage() {

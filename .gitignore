@@ -34,3 +34,4 @@ code-exports/
 # Local image cache (source images before R2 migration — not tracked in git)
 to_be_cached/
 migration/
+public/assets/site/

@@ -52,7 +52,7 @@ export default function SchoolsPage() {
         <div className="grid gap-6 md:grid-cols-2">
           {PROGRAMS.map((program) => (
             <article key={program.title} className="overflow-hidden rounded-3xl bg-white shadow-lg dark:bg-slate-900 dark:border-white/10">
-              <div className="relative h-56">
+              <div className="relative h-96">
                 <Image src={program.image} alt={program.title} fill className="object-cover" />
               </div>
               <div className="p-6">

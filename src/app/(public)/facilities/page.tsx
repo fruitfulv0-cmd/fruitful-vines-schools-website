@@ -1,6 +1,11 @@
 "use client";
 
-import { galleryImage, getGalleryCategory, type GalleryCategory } from "@/lib/media/assetLinks";
+import {
+  GALLERY_IMAGE_COUNT,
+  galleryImage,
+  getGalleryCategory,
+  type GalleryCategory,
+} from "@/lib/media/assetLinks";
 import { useState } from "react";
 import Image from "next/image";
 import GalleryLightbox from "@/components/shared/GalleryLightbox";
@@ -8,7 +13,7 @@ import { cn } from "@/lib/utils";
 
 const CATEGORIES: (GalleryCategory | "All")[] = ["All", "School", "Sports", "Activities"];
 
-const GALLERY_DATA = Array.from({ length: 50 }, (_, i) => ({
+const GALLERY_DATA = Array.from({ length: GALLERY_IMAGE_COUNT }, (_, i) => ({
   src: galleryImage(i + 1),
   category: getGalleryCategory(i + 1),
 }));
@@ -66,7 +71,7 @@ export default function FacilitiesPage() {
 
       <main className="section-shell pb-24">
         {/* Filters */}
-        <div className="mb-12 flex flex-wrap justify-center gap-3">
+        <div className="mt-2 mb-12 flex flex-wrap justify-center gap-3">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
