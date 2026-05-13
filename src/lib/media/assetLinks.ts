@@ -58,6 +58,27 @@ export const galleryClassifications: Record<number, GalleryCategory> = {
   48: "Activities",
   49: "Activities",
   50: "Sports",
+  // Student photos (51-70)
+  51: "School",
+  52: "School",
+  53: "School",
+  54: "School",
+  55: "School",
+  56: "School",
+  57: "School",
+  58: "School",
+  59: "School",
+  60: "School",
+  61: "School",
+  62: "School",
+  63: "School",
+  64: "School",
+  65: "School",
+  66: "School",
+  67: "School",
+  68: "School",
+  69: "School",
+  70: "School",
 };
 
 /** Returns the URL for gallery image n (1-based). */
