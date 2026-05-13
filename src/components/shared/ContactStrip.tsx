@@ -36,7 +36,7 @@ export default function ContactStrip() {
           {CONTACT_ITEMS.map((item) => {
             const Icon = item.icon;
             return (
-              <article key={item.title} className="rounded-2xl bg-white p-6 shadow-lg dark:bg-slate-900">
+              <article key={item.title} className="rounded-2xl bg-white p-6 shadow-lg dark:bg-slate-900 transition-colors duration-300 hover:bg-navy/5 dark:hover:bg-white/5">
                 <div className="mb-4 inline-flex rounded-xl bg-navy/10 p-2.5 text-navy dark:bg-white/10 dark:text-white">
                   <Icon size={18} />
                 </div>
