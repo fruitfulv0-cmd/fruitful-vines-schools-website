@@ -1,6 +1,6 @@
 # Fruitful Vines Schools Website
 
-Public Next.js website for Fruitful Vines Schools / Fruitful Vines Comprehensive College.
+Public website, [https://fruitfulvineschools.org](https://fruitfulvineschools.org), for Fruitful Vines Schools / Fruitful Vines Comprehensive College.
 
 ## What’s in this repo
 
