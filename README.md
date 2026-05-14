@@ -1,6 +1,6 @@
 # Fruitful Vines Schools Website
 
-Public website, [https://fruitfulvineschools.org](https://fruitfulvineschools.org), for Fruitful Vines Schools / Fruitful Vines Comprehensive College.
+Public website for Fruitful Vines Schools / Fruitful Vines Comprehensive College. <br> [https://fruitfulvineschools.org](https://fruitfulvineschools.org)
 
 ## What’s in this repo
 
@@ -95,3 +95,4 @@ Asset references are managed in:
 ## Deployment
 
 Deployment occurs automatically to Vercel with the required Notion and R2 environment variables configured.
+
