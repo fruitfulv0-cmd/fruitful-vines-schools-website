@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const r2PublicUrl = process.env.R2_PUBLIC_URL;
+const r2PublicUrl = process.env.NEXT_PUBLIC_R2_URL || process.env.R2_PUBLIC_URL || "https://site.media.fruitfulvineschools.org";
 const r2RemotePattern = r2PublicUrl
   ? (() => {
       try {
