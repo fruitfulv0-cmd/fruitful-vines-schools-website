@@ -7,7 +7,7 @@ Official references:
 
 ## Goal
 
-Configure the production deployment so the website can read Notion, render R2-hosted images, and refresh blog content without redeploying for every post.
+Configure the production deployment so the website can read Notion blog content, render Notion-uploaded images, and refresh without redeploying for every post.
 
 ## Step 1: Open Project Environment Variables
 
@@ -27,11 +27,6 @@ NOTION_BLOG_DATA_SOURCE_ID=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 NOTION_BLOG_DATABASE_ID=
 NOTION_WEBHOOK_VERIFICATION_TOKEN=secret_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 BLOG_REVALIDATE_SECRET=replace-with-random-secret
-R2_PUBLIC_URL=https://media.fruitfulvineschools.org
-R2_ACCOUNT_ID=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-R2_ACCESS_KEY_ID=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-R2_SECRET_ACCESS_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-R2_BUCKET_NAME=fruitfulvines-blog-media
 ```
 
 Use `NOTION_BLOG_DATA_SOURCE_ID` when available. Keep `NOTION_BLOG_DATABASE_ID` empty unless the active Notion SDK/API setup needs the older database query path.
@@ -86,7 +81,7 @@ Expected success shape:
 }
 ```
 
-If there are warnings, fix them in Notion or R2.
+If there are warnings, fix them in Notion.
 
 ## Step 7: Manual Refresh
 
@@ -96,4 +91,4 @@ If a post was updated in Notion and the webhook did not refresh the website, cal
 POST https://your-production-domain.com/api/blog/revalidate?secret=YOUR_BLOG_REVALIDATE_SECRET
 ```
 
-The site still has ISR fallback, so content should refresh naturally within about 15 minutes even if manual refresh is not used.
+The site still has ISR fallback, so content should refresh naturally within about one hour even if manual refresh is not used.

@@ -48,7 +48,7 @@ Add these properties exactly. Property names are case-sensitive from the website
 | `Published Date` | Date | Yes |
 | `Category` | Select | Warning fallback if missing |
 | `Excerpt` | Rich text | Warning fallback if missing |
-| `Thumbnail URL` | URL | Warning fallback if missing |
+| `Thumbnail` | Files & media | Warning fallback if missing |
 | `Author` | Rich text | Warning fallback if missing |
 | `Featured` | Checkbox | No |
 
@@ -86,7 +86,7 @@ Template body:
 - [ ] Excerpt is filled.
 - [ ] Published Date is set.
 - [ ] Category is selected.
-- [ ] Thumbnail URL opens in the browser.
+- [ ] Thumbnail image is uploaded in the `Thumbnail` property.
 - [ ] Article body is complete.
 - [ ] Status is changed to Published only when ready.
 
@@ -182,7 +182,7 @@ Create a test row:
 | Published Date | `2026-05-12` |
 | Category | `Admissions` |
 | Excerpt | Applications are now open for the 2026 academic session. |
-| Thumbnail URL | R2 public image URL |
+| Thumbnail | Upload an image file |
 | Author | Fruitful Vines Schools |
 
 Then confirm:
@@ -191,4 +191,4 @@ Then confirm:
 - `/blog/admission-open-2026` opens the article.
 - The homepage latest posts section updates.
 
-If the post does not appear immediately, wait up to 15 minutes or use the manual revalidation endpoint.
+If the post does not appear immediately, wait up to one hour or use the manual revalidation endpoint.

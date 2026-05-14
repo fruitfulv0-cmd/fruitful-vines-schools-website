@@ -20,7 +20,7 @@ Each row is one public blog/news post. The article body is written inside the No
 | `Published Date` | Date | Required before publishing. |
 | `Category` | Select | Use `News`, `Events`, `Admissions`, `Academics`, `Awards`, `Community`. |
 | `Excerpt` | Rich text | Short card summary. Recommended. |
-| `Thumbnail URL` | URL | Public Cloudflare R2 image URL. Recommended. |
+| `Thumbnail` | Files & media | Recommended. Upload the main blog image here. |
 | `Author` | Rich text | Optional. Defaults to `Fruitful Vines Schools`. |
 | `Featured` | Checkbox | Optional future homepage/highlight control. |
 
@@ -38,14 +38,14 @@ The website excludes a published post when:
 The website still publishes the post, but reports a warning, when:
 
 - `Excerpt` is missing.
-- `Thumbnail URL` is missing.
+- `Thumbnail` is missing and the page has no cover.
 - `Author` is missing.
 - `Category` is missing.
 
 Fallbacks:
 
 - Missing excerpt: the first paragraph is used when available, otherwise a generic summary.
-- Missing thumbnail: default branded school image.
+- Missing thumbnail: Notion page cover, then the default branded school image.
 - Missing author: `Fruitful Vines Schools`.
 - Missing category: `News`.
 

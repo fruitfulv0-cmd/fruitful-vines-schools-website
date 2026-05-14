@@ -1,58 +1,42 @@
-# Cloudflare R2 Image Workflow
+# Notion Blog Image Workflow
 
-Use Cloudflare R2 for production blog images. Notion stores the public image URL, but the image itself lives in R2.
+School staff should manage blog images directly in Notion. Do not paste public media URLs into the blog database.
 
-## Folder Convention
+## Thumbnail Images
 
-Use this pattern:
-
-```text
-blog/YYYY/MM/post-slug/thumbnail.webp
-blog/YYYY/MM/post-slug/image-01.webp
-```
-
-Example:
+Use the Notion database property:
 
 ```text
-blog/2026/05/admission-open-2026/thumbnail.webp
+Thumbnail
 ```
 
-## Image Sizes
-
-- Thumbnail: `1200x675`.
-- Article images: maximum width `1600px`.
-- Preferred format: `.webp`.
-- Use clear file names such as `thumbnail.webp`, `students-in-class.webp`, or `award-presentation.webp`.
-
-## Upload Steps For Maintainers
-
-1. Open Cloudflare.
-2. Go to R2.
-3. Open the school blog media bucket.
-4. Upload the image into the correct folder.
-5. Copy the public URL from the configured custom domain.
-6. Paste the URL into the Notion `Thumbnail URL` property.
-7. For article images, paste the same R2 public URL into the Notion page body as an image.
-
-Production URLs should look like:
+Type:
 
 ```text
-https://media.fruitfulvinesschools.com/blog/2026/05/admission-open-2026/thumbnail.webp
+Files & media
 ```
+
+The website uses this image in three places:
+
+- Homepage blog cards.
+- `/blog` listing cards.
+- `/blog/[slug]` article hero.
+
+If `Thumbnail` is empty, the website uses the Notion page cover. If the page cover is also empty, the website uses the default branded school image.
+
+## Article Images
+
+Upload body images directly inside the Notion page body. Body images are article content only. They are not promoted into thumbnails or hero images.
+
+## Recommended Sizes
+
+- Thumbnail image: landscape, about `1200x675`.
+- Article images: up to about `1600px` wide.
+- Preferred format: `.jpg`, `.png`, or `.webp`.
 
 ## Important Rules
 
-- Do not use temporary Notion-uploaded image URLs for production thumbnails.
-- Do not use private R2 URLs.
-- Use the custom media domain, not a dashboard-only URL.
-- If a thumbnail is missing, the website uses the default branded image, but the validation endpoint reports a warning.
-
-## Developer Setup
-
-Set:
-
-```text
-R2_PUBLIC_URL=https://media.fruitfulvineschools.org
-```
-
-The Next.js image config reads this value and allows images from that host.
+- Do not paste media URLs for blog thumbnails.
+- Do not use a URL property for thumbnails.
+- Use the Notion `Thumbnail` Files & media property.
+- Keep body images inside the article body.
