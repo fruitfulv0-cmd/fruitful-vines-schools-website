@@ -36,10 +36,6 @@ function getRichText(property: PropertyValue | undefined): string {
   return property?.type === "rich_text" ? plainText(property.rich_text) : "";
 }
 
-function getUrl(property: PropertyValue | undefined): string | null {
-  return property?.type === "url" ? property.url : null;
-}
-
 function getDate(property: PropertyValue | undefined): string | null {
   return property?.type === "date" ? property.date?.start || null : null;
 }
@@ -61,25 +57,13 @@ function getCoverUrl(page: PageObjectResponse): string | null {
   return null;
 }
 
-const PARAGRAPH_IMAGE_URL_PATTERN = /^https?:\/\/\S+\.(avif|gif|jpe?g|png|svg|webp)(\?\S*)?$/i;
+function getThumbnailFileUrl(property: PropertyValue | undefined): string | null {
+  if (property?.type !== "files") return null;
 
-function getFirstImageUrl(blocks: BlockObjectResponse[] | undefined): string | null {
-  if (!blocks) return null;
-
-  for (const block of blocks) {
-    if (block.type === "image") {
-      if (block.image.type === "external") return block.image.external?.url || null;
-      if (block.image.type === "file") return block.image.file?.url || null;
-    }
-    if (block.type === "paragraph") {
-      const items = block.paragraph.rich_text;
-      if (items.length === 1) {
-        const item = items[0] as { plain_text?: string; href?: string | null };
-        const candidate = item.href?.trim() || item.plain_text?.trim() || "";
-        if (PARAGRAPH_IMAGE_URL_PATTERN.test(candidate)) return candidate;
-      }
-    }
-  }
+  const file = property.files[0];
+  if (!file) return null;
+  if (file.type === "external") return file.external.url;
+  if (file.type === "file") return file.file.url;
   return null;
 }
 
@@ -98,21 +82,14 @@ function mapPageToCard(page: PageObjectResponse, blocks?: BlockObjectResponse[])
   const explicitExcerpt = getRichText(page.properties.Excerpt);
   const author = getRichText(page.properties.Author);
   const category = getSelectName(page.properties.Category);
-  const explicitThumbnailUrl = getUrl(page.properties["Thumbnail URL"]);
-  const firstBodyImageUrl = getFirstImageUrl(blocks);
+  const thumbnailFileUrl = getThumbnailFileUrl(page.properties.Thumbnail);
   const coverUrl = getCoverUrl(page);
-  const thumbnailUrl = explicitThumbnailUrl || firstBodyImageUrl || coverUrl || DEFAULT_BLOG_THUMBNAIL;
-  const thumbnailSource = explicitThumbnailUrl
-    ? "explicit"
-    : firstBodyImageUrl
-      ? "body-image"
-      : coverUrl
-        ? "cover"
-        : "default";
+  const thumbnailUrl = thumbnailFileUrl || coverUrl || DEFAULT_BLOG_THUMBNAIL;
+  const thumbnailSource = thumbnailFileUrl ? "thumbnail" : coverUrl ? "cover" : "default";
   const warnings = [
     !explicitExcerpt ? "Missing excerpt; using a fallback summary." : null,
-    !explicitThumbnailUrl && !firstBodyImageUrl && !coverUrl
-      ? "Missing Thumbnail URL; using the default branded image."
+    !thumbnailFileUrl && !coverUrl
+      ? "Missing Thumbnail; using the default branded image."
       : null,
     !author ? "Missing author; using Fruitful Vines Schools." : null,
     !category ? "Missing category; using News." : null,
@@ -124,6 +101,7 @@ function mapPageToCard(page: PageObjectResponse, blocks?: BlockObjectResponse[])
     slug,
     excerpt: explicitExcerpt || (blocks ? excerptFromBlocks(blocks) : ""),
     publishedAt: getDate(page.properties["Published Date"]),
+    modifiedAt: page.last_edited_time || null,
     tags: [category || DEFAULT_BLOG_CATEGORY],
     thumbnailUrl,
     author: author || DEFAULT_BLOG_AUTHOR,
@@ -164,7 +142,7 @@ async function queryPublishedPages(): Promise<PageObjectResponse[]> {
   try {
     const results = await queryPagesWithFilter("status");
     return results.filter(isFullPage);
-  } catch (error) {
+  } catch {
     const results = await queryPagesWithFilter("select");
     return results.filter(isFullPage);
   }
@@ -227,7 +205,7 @@ async function listPublishedInternal(includeBlocks = false): Promise<{
 
 export const notionRepository = {
   async listPublishedCards(): Promise<BlogPostCard[]> {
-    const { posts } = await listPublishedInternal(true);
+    const { posts } = await listPublishedInternal(false);
     return posts;
   },
 

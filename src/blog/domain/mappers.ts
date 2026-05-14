@@ -23,6 +23,7 @@ export function mapNotionPageToCard(page: NotionPageMock): BlogPostCard {
         slug,
         excerpt,
         publishedAt,
+        modifiedAt: null,
         tags,
         thumbnailUrl,
         author,

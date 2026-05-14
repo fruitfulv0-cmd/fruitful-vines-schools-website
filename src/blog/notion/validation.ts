@@ -19,18 +19,6 @@ export type ValidationResult<T> =
   | { ok: true; value: T; warnings: string[] }
   | { ok: false; issue: BlogValidationIssue };
 
-function isAllowedThumbnailUrl(url: string): boolean {
-  const publicUrl = process.env.R2_PUBLIC_URL;
-  if (!publicUrl) return true;
-
-  try {
-    const allowedHost = new URL(publicUrl).hostname;
-    return new URL(url).hostname === allowedHost;
-  } catch {
-    return false;
-  }
-}
-
 export function validatePublishedCard(card: BlogPostCard): ValidationResult<BlogPostCard> {
   const problems: string[] = [];
   const warnings = [...(card.warnings || [])];
@@ -45,10 +33,8 @@ export function validatePublishedCard(card: BlogPostCard): ValidationResult<Blog
   if (!card.excerpt && !warnings.includes("Missing excerpt; using a fallback summary.")) {
     warnings.push("Missing excerpt; using a fallback summary.");
   }
-  if ((!card.thumbnailUrl || card.thumbnailUrl === DEFAULT_BLOG_THUMBNAIL) && !warnings.includes("Missing Thumbnail URL; using the default branded image.")) {
-    warnings.push("Missing Thumbnail URL; using the default branded image.");
-  } else if (card.thumbnailUrl && !isAllowedThumbnailUrl(card.thumbnailUrl)) {
-    warnings.push("Thumbnail URL is not hosted on the configured R2 public domain.");
+  if ((!card.thumbnailUrl || card.thumbnailUrl === DEFAULT_BLOG_THUMBNAIL) && !warnings.includes("Missing Thumbnail; using the default branded image.")) {
+    warnings.push("Missing Thumbnail; using the default branded image.");
   }
 
   if (problems.length > 0) {

@@ -9,7 +9,7 @@ export default function OurTeamSection() {
         <div className="relative min-h-[320px] overflow-hidden rounded-3xl shadow-lg">
           <Image
             src={siteMedia.home.ourTeamSectionImage}
-            alt="Fruitful Vines team"
+            alt="Fruitful Vines Schools educators and leadership team"
             fill
             className="object-cover"
           />

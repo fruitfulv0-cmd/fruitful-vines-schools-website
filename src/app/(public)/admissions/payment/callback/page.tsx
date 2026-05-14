@@ -5,6 +5,10 @@ import PaymentCallback from "@/components/marketing/PaymentCallback";
 export const metadata: Metadata = {
   title: "Payment Verification",
   description: "Verifying your application form payment.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function PaymentCallbackPage() {

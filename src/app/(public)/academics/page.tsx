@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { siteMedia } from "@/lib/media/assetLinks";
 import Image from "next/image";
+import { buildPageMetadata } from "@/lib/seo/site";
 
-export const metadata: Metadata = {
-  title: "Academics",
-  description: "Curriculum and learning pathways at Fruitful Vines Schools.",
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: "Academics | Fruitful Vines Schools Ibadan",
+  description:
+    "Explore academics at Fruitful Vines Schools, supporting students with strong learning, character formation, and future-ready education.",
+  path: "/academics",
+});
 
 const TRACKS = [
   {
@@ -45,7 +48,7 @@ export default function AcademicsPage() {
           {TRACKS.map((track) => (
             <article key={track.title} className="grid gap-5 rounded-3xl bg-white p-6 shadow-lg md:grid-cols-[220px_1fr] dark:bg-slate-900">
               <div className="relative h-44 overflow-hidden rounded-2xl md:h-full">
-                <Image src={track.image} alt={track.title} fill className="object-cover" />
+                <Image src={track.image} alt={`${track.title} at Fruitful Vines Schools in Akobo Ibadan`} fill className="object-cover" />
               </div>
               <div>
                 <h2 className="font-display text-2xl font-bold text-navy dark:text-white">{track.title}</h2>

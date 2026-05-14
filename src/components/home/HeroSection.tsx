@@ -9,7 +9,7 @@ export default function HeroSection() {
       <div className="absolute inset-0 -z-10 opacity-20 dark:opacity-25">
         <Image
           src={siteMedia.home.heroSectionBg}
-          alt="Fruitful Vines students"
+          alt="Fruitful Vines Schools students in Ibadan"
           fill
           className="object-cover"
           priority
@@ -23,12 +23,15 @@ export default function HeroSection() {
             Raising positive change agents
           </p>
           <h1 className="font-display text-4xl font-extrabold leading-tight md:text-6xl">
-            A Future-Ready School For
-            <span className="block text-primary dark:text-secondary">Crèche To College</span>
+            Fruitful Vines Schools Ibadan
+            <span className="block text-primary dark:text-secondary">A Future-Ready School From Crèche To College</span>
           </h1>
           <p className="mt-6 max-w-2xl text-base text-navy/80 md:text-lg dark:text-white/85">
-            Fruitful Vines Schools combines academic excellence, Christian values,
-            and modern facilities to help every child grow intellectually, socially, and spiritually.
+            Fruitful Vines Schools is a faith-driven school in Akobo, Ibadan, officially registered as Fruitful Vines Comprehensive College.
+          </p>
+          <p className="mt-4 max-w-2xl text-base text-navy/80 md:text-lg dark:text-white/85">
+            We nurture future-ready students through academic excellence, Christian values,
+            character formation, and modern learning support.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/admissions" className="brand-btn-primary bg-navy text-white dark:bg-secondary dark:text-navy dark:hover:bg-white">

@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import BlogGrid from "@/components/blog/BlogGrid";
 import { blogService } from "@/blog/service/blogService";
+import { buildPageMetadata } from "@/lib/seo/site";
 
-export const metadata: Metadata = {
-  title: "Blog & News",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Blog & News | Fruitful Vines Schools Ibadan",
   description:
-    "School updates, educational resources, and stories from Fruitful Vines Schools.",
-};
+    "School updates, educational resources, and stories from Fruitful Vines Schools in Akobo, Ibadan.",
+  path: "/blog",
+});
 
-export const revalidate = 900;
+export const revalidate = 3600;
 
 export default async function BlogPage() {
   const posts = await blogService.listPublishedCards().catch(() => []);

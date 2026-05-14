@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import { siteMedia } from "@/lib/media/assetLinks";
 import Image from "next/image";
 import Link from "next/link";
+import { buildPageMetadata } from "@/lib/seo/site";
 
-export const metadata: Metadata = {
-  title: "About Us",
-  description: "Learn about the mission and values of Fruitful Vines Schools.",
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: "About Fruitful Vines Schools Ibadan",
+  description:
+    "Learn about Fruitful Vines Schools, officially Fruitful Vines Comprehensive College, a faith-driven school in Akobo, Ibadan.",
+  path: "/about",
+});
 
 const VALUES = [
   {
@@ -45,7 +48,7 @@ export default function AboutPage() {
             </Link>
           </div>
           <div className="relative min-h-[320px] overflow-hidden rounded-3xl shadow-lg">
-            <Image src={siteMedia.about.growingMindsImage} alt="Fruitful Vines students" fill className="object-cover" />
+            <Image src={siteMedia.about.growingMindsImage} alt="Fruitful Vines Schools students learning in Ibadan" fill className="object-cover" />
           </div>
         </div>
       </section>

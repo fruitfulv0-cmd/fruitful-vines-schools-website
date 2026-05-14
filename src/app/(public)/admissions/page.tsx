@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import { Mail, MessageCircle, Phone } from "lucide-react";
 import AdmissionsSteps from "@/components/marketing/AdmissionsSteps";
 import ApplicationFormCards from "@/components/marketing/ApplicationFormCards";
+import { buildPageMetadata } from "@/lib/seo/site";
 
-export const metadata: Metadata = {
-  title: "Admissions",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Admissions at Fruitful Vines Schools Ibadan",
   description:
-    "Pay for and download the Fruitful Vines Schools application form, then submit it by email or WhatsApp.",
-};
+    "Learn about admissions into Fruitful Vines Schools in Akobo, Ibadan, Oyo State.",
+  path: "/admissions",
+});
 
 const WHATSAPP_NUMBER = "2347060449278";
 const PHONE_DISPLAY = "+234 706 044 9278";

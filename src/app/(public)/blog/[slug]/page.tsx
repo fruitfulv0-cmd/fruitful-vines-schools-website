@@ -5,8 +5,9 @@ import { blogService } from "@/blog/service/blogService";
 import NotionRenderer from "@/components/blog/NotionRenderer";
 import type { Metadata } from "next";
 import { shouldBypassImageOptimization } from "@/components/blog/imageHosts";
+import { buildPageMetadata, OG_FALLBACK_IMAGE, SITE_DESCRIPTION, SITE_LOCALE, SITE_NAME } from "@/lib/seo/site";
 
-export const revalidate = 900;
+export const revalidate = 3600;
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -16,10 +17,36 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = await blogService.getPostBySlug(slug).catch(() => null);
   if (!post) return { title: "Not Found" };
+  const description = post.excerpt || SITE_DESCRIPTION;
+  const image = post.thumbnailSource && post.thumbnailSource !== "default" && post.thumbnailUrl
+    ? post.thumbnailUrl
+    : OG_FALLBACK_IMAGE;
+
   return {
-    title: post.title,
-    description: post.excerpt,
-    openGraph: { images: post.thumbnailUrl ? [post.thumbnailUrl] : [] },
+    ...buildPageMetadata({
+      title: `${post.title} | Fruitful Vines Schools`,
+      description,
+      path: `/blog/${post.slug}`,
+      image,
+      type: "article",
+    }),
+    openGraph: {
+      title: `${post.title} | Fruitful Vines Schools`,
+      description,
+      url: `/blog/${post.slug}`,
+      siteName: SITE_NAME,
+      locale: SITE_LOCALE,
+      type: "article",
+      images: [{ url: image }],
+      publishedTime: post.publishedAt || undefined,
+      modifiedTime: post.modifiedAt || post.publishedAt || undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${post.title} | Fruitful Vines Schools`,
+      description,
+      images: [image],
+    },
   };
 }
 
@@ -29,11 +56,9 @@ export default async function BlogPostPage({ params }: Props) {
   if (!post) notFound();
 
   const blocks = post.contentBlocks || [];
-  const skipImageUrl = post.thumbnailSource === "body-image" ? post.thumbnailUrl : null;
-  const skipFirstImage = post.thumbnailSource === "body-image";
 
   return (
-    <article className="container mx-auto px-4 py-16 max-w-3xl">
+    <article className="container mx-auto max-w-4xl px-4 py-16">
       {/* Cover */}
       {post.thumbnailUrl && (
         <div className="relative w-full h-64 md:h-96 rounded-2xl overflow-hidden mb-10 bg-white">
@@ -41,7 +66,7 @@ export default async function BlogPostPage({ params }: Props) {
             src={post.thumbnailUrl}
             alt={post.title}
             fill
-            className={post.thumbnailSource === "explicit" ? "object-cover" : "object-contain p-3"}
+            className="object-cover"
             priority
             unoptimized={shouldBypassImageOptimization(post.thumbnailUrl)}
           />
@@ -78,8 +103,6 @@ export default async function BlogPostPage({ params }: Props) {
       {/* Content */}
       <NotionRenderer
         blocks={blocks}
-        skipImageUrl={skipImageUrl}
-        skipFirstImage={skipFirstImage}
         pageTitle={post.title}
       />
     </article>

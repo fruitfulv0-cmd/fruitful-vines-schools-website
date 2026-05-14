@@ -10,8 +10,8 @@ export default function WelcomeSection() {
           <h2 className="mt-2 font-display text-3xl font-bold text-navy dark:text-white md:text-4xl">A School Built On Purpose</h2>
           <div className="mt-6 space-y-4 text-[15px] leading-relaxed text-muted-light dark:text-gray-300">
             <p>
-              Fruitful Vines Schools is a citadel of learning committed to raising children with
-              strong academics, godly character, and a bold sense of responsibility.
+              Fruitful Vines Schools serves families in Akobo, Ibadan with a purposeful learning environment
+              that blends strong academics, godly character, and a bold sense of responsibility.
             </p>
             <p>
               Every child receives focused support from experienced educators. We blend
@@ -30,10 +30,10 @@ export default function WelcomeSection() {
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-1">
           <div className="relative h-64 overflow-hidden rounded-2xl shadow-lg">
-            <Image src={siteMedia.home.builtOnPurpose1} alt="School team" fill className="object-cover" />
+            <Image src={siteMedia.home.builtOnPurpose1} alt="Fruitful Vines Schools building in Akobo Ibadan" fill className="object-cover" />
           </div>
           <div className="relative h-64 overflow-hidden rounded-2xl shadow-lg">
-            <Image src={siteMedia.home.builtOnPurpose2} alt="Environmental program" fill className="object-cover" />
+            <Image src={siteMedia.home.builtOnPurpose2} alt="Fruitful Vines Schools environmental learning project" fill className="object-cover" />
           </div>
         </div>
       </div>

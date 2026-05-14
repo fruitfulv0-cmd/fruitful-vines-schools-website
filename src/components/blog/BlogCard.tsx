@@ -21,7 +21,7 @@ export default function BlogCard({ post }: BlogCardProps) {
             src={post.thumbnailUrl}
             alt={post.title}
             fill
-            className={`${post.thumbnailSource === "explicit" ? "object-cover group-hover:scale-105" : "object-contain p-2"} transition-transform duration-500`}
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
             sizes="(max-width: 768px) 100vw, 33vw"
             unoptimized={shouldBypassImageOptimization(post.thumbnailUrl)}
           />

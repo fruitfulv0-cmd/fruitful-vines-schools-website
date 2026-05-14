@@ -7,16 +7,25 @@ import OurTeamSection from "@/components/shared/OurTeamSection";
 import BlogPostsSection from "@/components/shared/BlogPostsSection";
 import EnrolCTA from "@/components/shared/EnrolCTA";
 import ContactStrip from "@/components/shared/ContactStrip";
+import { buildHomeSchema, buildPageMetadata, SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo/site";
 
-export const metadata = {
-  title: "Fruitful Vines School - Excellence in Education",
-  description:
-    "A citadel of learning that provides world-class and all-round education with emphasis on academic and moral excellence.",
-};
+export const metadata = buildPageMetadata({
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  path: "/",
+});
 
 export default function HomePage() {
+  const schema = buildHomeSchema();
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(schema).replace(/</g, "\\u003c"),
+        }}
+      />
       <HeroSection />
       <SchoolCards />
       <WelcomeSection />

@@ -12,12 +12,11 @@ This guide is for school staff and maintainers.
 6. Add `Excerpt`.
 7. Set `Published Date`.
 8. Choose `Category`.
-9. Upload the thumbnail to Cloudflare R2.
-10. Paste the R2 public image URL into `Thumbnail URL`.
-11. Write the article inside the Notion page.
-12. When ready, change `Status` to `Published`.
+9. Upload the main blog image in the Notion `Thumbnail` property.
+10. Write the article inside the Notion page.
+11. When ready, change `Status` to `Published`.
 
-The website usually updates quickly through the Notion webhook. If that fails, it refreshes through ISR within about 15 minutes.
+The website usually updates quickly through the Notion webhook. If that fails, it refreshes through ISR within about one hour.
 
 ## Status Meanings
 
@@ -35,7 +34,7 @@ Before setting `Status = Published`, check:
 - Excerpt is filled.
 - Published Date is set.
 - Category is selected.
-- Thumbnail URL opens in the browser.
+- Thumbnail image is uploaded in the `Thumbnail` property.
 - Article body is complete.
 
 ## Unpublishing A Post
@@ -50,7 +49,7 @@ For permanent deletion, use the full deletion order in:
 
 - [DELETE_BLOG_POSTS.md](/Users/temmie/codes-and-scripts/projects/general/fruitful-vines-schools-website/docs/blog/DELETE_BLOG_POSTS.md)
 
-The short rule is: archive in Notion first, confirm the public post is gone, then delete R2 media last only if the images are not shared by another post.
+The short rule is: archive in Notion first, then confirm the public post is gone.
 
 ## Troubleshooting
 
@@ -68,10 +67,9 @@ Check:
 
 Check:
 
-- The image was uploaded to R2.
-- The image URL uses the public custom media domain.
-- The URL opens in a normal browser window.
-- The URL was pasted into `Thumbnail URL`.
+- The image was uploaded in the Notion `Thumbnail` property.
+- If `Thumbnail` is empty, the Notion page cover is set.
+- Body images were uploaded directly inside the Notion page body.
 
 ### Wrong Category
 
@@ -79,7 +77,7 @@ Open the post in Notion and choose the correct `Category`.
 
 ### Old Content Is Still Showing
 
-Wait up to 15 minutes. If the content still does not update, a developer can call the manual revalidation endpoint.
+Wait up to one hour. If the content still does not update, a developer can call the manual revalidation endpoint.
 
 ### Slug Changed After Publishing
 

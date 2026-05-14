@@ -3,16 +3,16 @@ import { MapPin, Phone, Mail } from "lucide-react";
 const CONTACT_ITEMS = [
   {
     title: "Visit Campus",
-    text: "Elewuro Area, Off Akobo-Olorunda Road, Ibadan.",
+    text: "Elewuro, Off Ojurini-Olorunda Road, Akobo, Ibadan, Oyo State, Nigeria",
     icon: MapPin,
     type: "address" as const,
-    href: "https://maps.google.com/?q=Elewuro+Area+Off+Akobo-Olorunda+Road+Ibadan",
+    href: "https://maps.google.com/?q=Elewuro,+Off+Ojurini-Olorunda+Road,+Akobo,+Ibadan,+Oyo+State",
   },
   {
     title: "Call Us",
     items: [
-      { text: "(+234) 706 044 9278", href: "tel:+2347060449278" },
-      { text: "0816 203 1717", href: "tel:08162031717" },
+      { text: "+234 706 044 9278", href: "tel:+2347060449278" },
+      { text: "Additional line: 0816 203 1717", href: "tel:+2348162031717" },
     ],
     icon: Phone,
     type: "phone" as const,
@@ -21,7 +21,7 @@ const CONTACT_ITEMS = [
     title: "Email Us",
     items: [
       { text: "fvcollege@gmail.com", href: "mailto:fvcollege@gmail.com" },
-      { text: "fvineschool@gmail.com", href: "mailto:fvineschool@gmail.com" },
+      { text: "Additional inbox: fvineschool@gmail.com", href: "mailto:fvineschool@gmail.com" },
     ],
     icon: Mail,
     type: "email" as const,

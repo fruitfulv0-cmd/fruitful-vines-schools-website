@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { siteMedia } from "@/lib/media/assetLinks";
 import Image from "next/image";
+import { buildPageMetadata } from "@/lib/seo/site";
 
-export const metadata: Metadata = {
-  title: "Our Schools",
-  description: "Explore Fruitful Vines Schools from Crèche to College.",
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: "Our Schools | Fruitful Vines Schools Ibadan",
+  description:
+    "Explore Fruitful Vines Schools in Akobo, Ibadan from Crèche to College.",
+  path: "/schools",
+});
 
 const PROGRAMS = [
   {
@@ -53,7 +56,7 @@ export default function SchoolsPage() {
           {PROGRAMS.map((program) => (
             <article key={program.title} className="overflow-hidden rounded-3xl bg-white shadow-lg dark:bg-slate-900 dark:border-white/10">
               <div className="relative h-96">
-                <Image src={program.image} alt={program.title} fill className="object-cover" />
+                <Image src={program.image} alt={`${program.title} students at Fruitful Vines Schools in Ibadan`} fill className="object-cover" />
               </div>
               <div className="p-6">
                 <h2 className="font-display text-2xl font-bold text-navy dark:text-white">{program.title}</h2>

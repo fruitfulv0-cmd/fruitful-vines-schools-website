@@ -29,11 +29,11 @@ export default function SiteFooter() {
               </div>
               <div>
                 <p className="font-display text-lg font-bold">Fruitful Vines Schools</p>
-                <p className="text-xs uppercase tracking-[0.15em] text-muted-light dark:text-gray-300">Crèche to College</p>
+                <p className="text-xs uppercase tracking-[0.15em] text-muted-light dark:text-gray-300">Officially Fruitful Vines Comprehensive College</p>
               </div>
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-muted-light dark:text-gray-300">
-              A faith-driven learning community in Ibadan focused on academic excellence,
+              A faith-driven learning community in Akobo, Ibadan focused on academic excellence,
               character formation, and future-ready students.
             </p>
           </div>
@@ -61,15 +61,21 @@ export default function SiteFooter() {
             <div className="space-y-4 text-sm text-muted-light dark:text-gray-300">
               <p className="flex items-start gap-2">
                 <MapPin size={16} className="mt-0.5 text-primary dark:text-secondary" />
-                Elewuro Area, Off Akobo-Olorunda Road, Ibadan, Oyo State.
+                <span>Elewuro, Off Ojurini-Olorunda Road, Akobo, Ibadan, Oyo State, Nigeria</span>
               </p>
               <p className="flex items-start gap-2">
                 <Phone size={16} className="mt-0.5 text-primary dark:text-secondary" />
-                (+234) 706 044 9278, 0816 203 1717
+                <span>
+                  <a href="tel:+2347060449278" className="hover:text-navy dark:hover:text-white">+234 706 044 9278</a>
+                  {" · "}
+                  <span>Additional line: 0816 203 1717</span>
+                </span>
               </p>
               <p className="flex items-start gap-2">
                 <Mail size={16} className="mt-0.5 text-primary dark:text-secondary" />
-                info@fruitfulvines.com
+                <span>
+                  <a href="mailto:fvcollege@gmail.com" className="hover:text-navy dark:hover:text-white">fvcollege@gmail.com</a>
+                </span>
               </p>
             </div>
           </div>

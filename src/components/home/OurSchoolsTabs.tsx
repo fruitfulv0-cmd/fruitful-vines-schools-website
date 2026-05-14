@@ -88,7 +88,7 @@ export default function OurSchoolsTabs() {
 
             <div className="grid gap-6 md:grid-cols-2">
               <div className="relative h-64 overflow-hidden rounded-2xl md:h-full">
-                <Image src={current.image} alt={current.name} fill className="object-cover" />
+                <Image src={current.image} alt={`${current.name} classroom at Fruitful Vines Schools in Akobo Ibadan`} fill className="object-cover" />
               </div>
               <div className="rounded-2xl bg-background-light p-6 dark:bg-slate-800">
                 <h3 className="font-display text-3xl font-bold text-navy dark:text-white">{current.name}</h3>

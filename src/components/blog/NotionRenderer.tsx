@@ -1,6 +1,4 @@
-import Image from "next/image";
 import type { BlogContentBlock } from "@/blog/domain/types";
-import { shouldBypassImageOptimization } from "./imageHosts";
 import { extractStandaloneImageUrl } from "./notionImageUtils";
 
 type RichText = {
@@ -25,8 +23,6 @@ function RichTextContent({ items }: { items: RichText[] }) {
 
 interface NotionRendererProps {
   blocks: BlogContentBlock[];
-  skipImageUrl?: string | null;
-  skipFirstImage?: boolean;
   pageTitle?: string;
 }
 
@@ -34,122 +30,154 @@ function normalizeText(value: string) {
   return value.replace(/\s+/g, " ").trim().toLowerCase();
 }
 
-export default function NotionRenderer({ blocks, skipImageUrl, skipFirstImage = false, pageTitle }: NotionRendererProps) {
-  let hasSkippedImage = false;
+function getBlockImageUrl(block: BlogContentBlock): string | null {
+  if (block.type === "paragraph") {
+    return extractStandaloneImageUrl(block.paragraph.rich_text as unknown as RichText[]);
+  }
+
+  if (block.type === "image") {
+    return block.image.type === "external" ? block.image.external?.url ?? null : block.image.file?.url ?? null;
+  }
+
+  return null;
+}
+
+function renderImageGallery(blocks: BlogContentBlock[], startIndex: number) {
+  const imageBlocks: Array<{ id: string; url: string }> = [];
+  let cursor = startIndex;
+
+  while (cursor < blocks.length) {
+    const imageUrl = getBlockImageUrl(blocks[cursor]);
+    if (!imageUrl) break;
+    imageBlocks.push({ id: blocks[cursor].id, url: imageUrl });
+    cursor += 1;
+  }
+
+  const rowClassName =
+    imageBlocks.length === 1
+      ? "mx-auto grid max-w-4xl grid-cols-1 gap-6"
+      : "mx-auto grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-2";
+
+  return {
+    nextIndex: cursor,
+    node: (
+      <div key={`image-group-${blocks[startIndex].id}`} className={rowClassName}>
+        {imageBlocks.map((image) => (
+          <figure
+            key={image.id}
+            className="flex justify-center overflow-hidden rounded-2xl bg-slate-50 p-2 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-900/60 dark:ring-white/10"
+          >
+            <img
+              src={image.url}
+              alt="Blog image"
+              loading="lazy"
+              className="h-auto max-h-[48rem] w-auto max-w-full rounded-xl object-contain"
+            />
+          </figure>
+        ))}
+      </div>
+    ),
+  };
+}
+
+export default function NotionRenderer({ blocks, pageTitle }: NotionRendererProps) {
   let hasSkippedDuplicateTitle = false;
+  const renderedBlocks: React.ReactNode[] = [];
 
-  return (
-    <div className="notion-content">
-      {blocks.map((block) => {
-        switch (block.type) {
-          case "paragraph":
-            {
-              const richTextItems = block.paragraph.rich_text as unknown as RichText[];
-              const imageUrl = extractStandaloneImageUrl(richTextItems);
+  for (let index = 0; index < blocks.length; ) {
+    const block = blocks[index];
+    const imageUrl = getBlockImageUrl(block);
 
-              if (imageUrl) {
-                if (skipFirstImage && !hasSkippedImage) {
-                  hasSkippedImage = true;
-                  return null;
-                }
+    if (imageUrl) {
+      const gallery = renderImageGallery(blocks, index);
+      renderedBlocks.push(gallery.node);
+      index = gallery.nextIndex;
+      continue;
+    }
 
-                if (skipImageUrl && imageUrl === skipImageUrl) {
-                  return null;
-                }
-
-                return (
-                  <div key={block.id} className="relative w-full h-64 my-6 rounded-xl overflow-hidden bg-white">
-                    <Image src={imageUrl} alt="Blog image" fill className="object-contain" unoptimized={shouldBypassImageOptimization(imageUrl)} />
-                  </div>
-                );
-              }
-
-              return (
-                <p key={block.id}>
-                  <RichTextContent items={richTextItems} />
-                </p>
-              );
-            }
-          case "heading_1":
-            {
-              const headingText = (block.heading_1.rich_text as unknown as RichText[]).map((item) => item.plain_text).join("");
-              if (!hasSkippedDuplicateTitle && pageTitle && normalizeText(headingText) === normalizeText(pageTitle)) {
-                hasSkippedDuplicateTitle = true;
-                return null;
-              }
-            }
-            return (
-              <h1 key={block.id}>
-                <RichTextContent items={block.heading_1.rich_text as unknown as RichText[]} />
-              </h1>
-            );
-          case "heading_2":
-            return (
-              <h2 key={block.id}>
-                <RichTextContent items={block.heading_2.rich_text as unknown as RichText[]} />
-              </h2>
-            );
-          case "heading_3":
-            return (
-              <h3 key={block.id}>
-                <RichTextContent items={block.heading_3.rich_text as unknown as RichText[]} />
-              </h3>
-            );
-          case "bulleted_list_item":
-            return (
-              <ul key={block.id}>
-                <li><RichTextContent items={block.bulleted_list_item.rich_text as unknown as RichText[]} /></li>
-              </ul>
-            );
-          case "numbered_list_item":
-            return (
-              <ol key={block.id}>
-                <li><RichTextContent items={block.numbered_list_item.rich_text as unknown as RichText[]} /></li>
-              </ol>
-            );
-          case "quote":
-            return (
-              <blockquote key={block.id}>
-                <RichTextContent items={block.quote.rich_text as unknown as RichText[]} />
-              </blockquote>
-            );
-          case "callout":
-            return (
-              <aside key={block.id} className="my-5 rounded-lg border border-primary/20 bg-primary/5 p-4 text-gray-700 dark:text-gray-200">
-                <RichTextContent items={block.callout.rich_text as unknown as RichText[]} />
-              </aside>
-            );
-          case "code":
-            return (
-              <pre key={block.id}>
-                <code>
-                  {(block.code.rich_text as unknown as RichText[]).map(r => r.plain_text).join("")}
-                </code>
-              </pre>
-            );
-          case "divider":
-            return <hr key={block.id} className="my-8 border-gray-200 dark:border-gray-700" />;
-          case "image": {
-            const url =
-              block.image.type === "external"
-                ? block.image.external?.url
-                : block.image.file?.url;
-            if (!url) return null;
-            if (skipFirstImage && !hasSkippedImage) {
-              hasSkippedImage = true;
-              return null;
-            }
-            if (skipImageUrl && url === skipImageUrl) return null;
-            return (
-              <div key={block.id} className="relative w-full h-64 my-6 rounded-xl overflow-hidden bg-white">
-                <Image src={url} alt="Blog image" fill className="object-contain" unoptimized={shouldBypassImageOptimization(url)} />
-              </div>
-            );
+    switch (block.type) {
+      case "paragraph":
+        renderedBlocks.push(
+          <p key={block.id}>
+            <RichTextContent items={block.paragraph.rich_text as unknown as RichText[]} />
+          </p>
+        );
+        break;
+      case "heading_1":
+        {
+          const headingText = (block.heading_1.rich_text as unknown as RichText[]).map((item) => item.plain_text).join("");
+          if (!hasSkippedDuplicateTitle && pageTitle && normalizeText(headingText) === normalizeText(pageTitle)) {
+            hasSkippedDuplicateTitle = true;
+            index += 1;
+            continue;
           }
-          default:
-            return null;
         }
-      })}
-    </div>
-  );
+        renderedBlocks.push(
+          <h1 key={block.id}>
+            <RichTextContent items={block.heading_1.rich_text as unknown as RichText[]} />
+          </h1>
+        );
+        break;
+      case "heading_2":
+        renderedBlocks.push(
+          <h2 key={block.id}>
+            <RichTextContent items={block.heading_2.rich_text as unknown as RichText[]} />
+          </h2>
+        );
+        break;
+      case "heading_3":
+        renderedBlocks.push(
+          <h3 key={block.id}>
+            <RichTextContent items={block.heading_3.rich_text as unknown as RichText[]} />
+          </h3>
+        );
+        break;
+      case "bulleted_list_item":
+        renderedBlocks.push(
+          <ul key={block.id}>
+            <li><RichTextContent items={block.bulleted_list_item.rich_text as unknown as RichText[]} /></li>
+          </ul>
+        );
+        break;
+      case "numbered_list_item":
+        renderedBlocks.push(
+          <ol key={block.id}>
+            <li><RichTextContent items={block.numbered_list_item.rich_text as unknown as RichText[]} /></li>
+          </ol>
+        );
+        break;
+      case "quote":
+        renderedBlocks.push(
+          <blockquote key={block.id}>
+            <RichTextContent items={block.quote.rich_text as unknown as RichText[]} />
+          </blockquote>
+        );
+        break;
+      case "callout":
+        renderedBlocks.push(
+          <aside key={block.id} className="my-5 rounded-lg border border-primary/20 bg-primary/5 p-4 text-gray-700 dark:text-gray-200">
+            <RichTextContent items={block.callout.rich_text as unknown as RichText[]} />
+          </aside>
+        );
+        break;
+      case "code":
+        renderedBlocks.push(
+          <pre key={block.id}>
+            <code>
+              {(block.code.rich_text as unknown as RichText[]).map((r) => r.plain_text).join("")}
+            </code>
+          </pre>
+        );
+        break;
+      case "divider":
+        renderedBlocks.push(<hr key={block.id} className="my-8 border-gray-200 dark:border-gray-700" />);
+        break;
+      default:
+        break;
+    }
+
+    index += 1;
+  }
+
+  return <div className="notion-content space-y-5">{renderedBlocks}</div>;
 }
