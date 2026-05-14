@@ -1,10 +1,12 @@
+import { SITE_R2_URL } from "@/lib/seo/site";
+
 /**
  * Single source of truth for all site image URLs, organized by page.
  * Images are served from R2 (media.fruitfulvineschools.org) when NEXT_PUBLIC_R2_URL is set,
  * falling back to local /assets/site/ (public folder) for local dev without R2.
  */
 
-const R2_BASE = process.env.NEXT_PUBLIC_R2_URL ?? "";
+const R2_BASE = process.env.NEXT_PUBLIC_R2_URL ?? SITE_R2_URL;
 
 function r2(sitePath: string): string {
   return R2_BASE ? `${R2_BASE}/site/${sitePath}` : `/assets/site/${sitePath}`;
