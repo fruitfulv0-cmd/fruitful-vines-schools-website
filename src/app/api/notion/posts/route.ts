@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { blogService } from "@/blog/service/blogService";
 
-export const revalidate = 900; // 15 min ISR
+export const revalidate = 3600;
 
 export async function GET() {
   try {

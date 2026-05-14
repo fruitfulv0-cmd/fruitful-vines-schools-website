@@ -1,6 +1,6 @@
 import { BlogPost, BlogPostCard } from "../domain/types";
 import { unstable_cache } from "next/cache";
-import { BLOG_REVALIDATE_TAG } from "../domain/constants";
+import { BLOG_REVALIDATE_SECONDS, BLOG_REVALIDATE_TAG } from "../domain/constants";
 import { notionRepository } from "../notion/notionRepository";
 
 export const blogService = {
@@ -8,7 +8,7 @@ export const blogService = {
     return unstable_cache(
       () => notionRepository.listPublishedCards(),
       ["blog-posts-v2"],
-      { revalidate: 900, tags: [BLOG_REVALIDATE_TAG] }
+      { revalidate: BLOG_REVALIDATE_SECONDS, tags: [BLOG_REVALIDATE_TAG] }
     )();
   },
 
@@ -16,7 +16,7 @@ export const blogService = {
     return unstable_cache(
       () => notionRepository.getPostBySlug(slug),
       ["blog-post", slug],
-      { revalidate: 900, tags: [BLOG_REVALIDATE_TAG, `blog-post:${slug}`] }
+      { revalidate: BLOG_REVALIDATE_SECONDS, tags: [BLOG_REVALIDATE_TAG, `blog-post:${slug}`] }
     )();
   },
 
