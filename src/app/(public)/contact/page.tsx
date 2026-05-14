@@ -1,23 +1,26 @@
 import type { Metadata } from "next";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { buildPageMetadata } from "@/lib/seo/site";
 
-export const metadata: Metadata = {
-  title: "Contact Us",
-  description: "Get in touch with Fruitful Vines Schools admissions and support teams.",
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: "Contact Fruitful Vines Schools Ibadan",
+  description:
+    "Contact Fruitful Vines Schools, officially Fruitful Vines Comprehensive College, at Elewuro, Off Ojurini-Olorunda Road, Akobo, Ibadan.",
+  path: "/contact",
+});
 
 const PHONE_NUMBERS = [
   { display: "+234 706 044 9278", dial: "+2347060449278", whatsapp: "2347060449278" },
-  { display: "0816 203 1717", dial: "+2348162031717", whatsapp: null },
+  { display: "Additional line: 0816 203 1717", dial: "+2348162031717", whatsapp: null },
 ];
 
-const EMAILS = ["fvcollege@gmail.com", "fvineschool@gmail.com"];
+const EMAILS = ["fvcollege@gmail.com", "Additional inbox: fvineschool@gmail.com"];
 
-const ADDRESS = "Elewuro Area, Off Akobo-Olorunda Road, Ibadan, Oyo State.";
+const ADDRESS = "Elewuro, Off Ojurini-Olorunda Road, Akobo, Ibadan, Oyo State, Nigeria";
 const MAPS_EMBED =
   "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3956.270923588241!2d3.952675314775791!3d7.435246994632731!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1039ed458eb5b56f%3A0x6bba6617c0a91176!2sElewura%2C%20Ibadan%2C%20Nigeria!5e0!3m2!1sen!2sus!4v1710000000000!5m2!1sen!2sus";
 const MAPS_DIRECTIONS =
-  "https://maps.google.com/?q=Elewuro+Area,+Off+Akobo-Olorunda+Road,+Ibadan,+Oyo+State";
+  "https://maps.google.com/?q=Elewuro,+Off+Ojurini-Olorunda+Road,+Akobo,+Ibadan,+Oyo+State";
 
 export default function ContactPage() {
   return (
@@ -29,8 +32,8 @@ export default function ContactPage() {
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-secondary">Contact</p>
           <h1 className="mt-2 font-display text-4xl font-extrabold md:text-5xl">Get in Touch</h1>
           <p className="mx-auto mt-4 max-w-2xl text-sm text-navy/80 dark:text-white/85 md:text-base">
-            Have questions about admissions, fees, or student services? Reach out
-            by WhatsApp, phone, or email — we respond quickly.
+            Contact Fruitful Vines Schools, officially Fruitful Vines Comprehensive College,
+            for admissions, fees, campus visits, and student support in Akobo, Ibadan.
           </p>
         </div>
       </section>
@@ -99,7 +102,7 @@ export default function ContactPage() {
               {EMAILS.map((email) => (
                 <a
                   key={email}
-                  href={`mailto:${email}`}
+                  href={`mailto:${email.replace("Additional inbox: ", "")}`}
                   className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white transition hover:bg-primary-light"
                 >
                   <Mail size={15} /> {email}

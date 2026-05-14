@@ -10,6 +10,7 @@ function post(overrides: Partial<BlogPostCard> = {}): BlogPostCard {
     slug: "admission-open-2026",
     excerpt: "Applications are now open.",
     publishedAt: "2026-05-12",
+    modifiedAt: "2026-05-13",
     tags: ["Admissions"],
     thumbnailUrl: "https://media.fruitfulvinesschools.com/blog/2026/05/admission-open-2026/thumbnail.webp",
     author: "Fruitful Vines Schools",
@@ -44,7 +45,7 @@ describe("Notion blog validation", () => {
 
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.warnings).toContain("Missing Thumbnail URL; using the default branded image.");
+      expect(result.warnings).toContain("Missing Thumbnail; using the default branded image.");
     }
   });
 

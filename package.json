@@ -6,8 +6,9 @@
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "test": "bun test",
+    "assets:optimize:site": "bun scripts/optimize-site-assets.ts",
     "migrate:r2:media": "bun migration/notion-r2-blog/scripts/upload-r2-media.ts",
     "migrate:r2:website": "bun migration/website-r2-media/scripts/migrate-website-media.ts",
     "migrate:r2:process": "bun migration/website-r2-media/scripts/process-images.ts"

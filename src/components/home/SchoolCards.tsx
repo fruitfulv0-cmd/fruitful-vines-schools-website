@@ -39,7 +39,7 @@ export default function SchoolCards() {
             style={{ animationDelay: `${100 + index * 80}ms` }}
           >
             <div className="relative h-72">
-              <Image src={card.image} alt={card.name} fill className="object-cover transition duration-500 group-hover:scale-105" />
+              <Image src={card.image} alt={`${card.name} students at Fruitful Vines Schools Ibadan`} fill className="object-cover transition duration-500 group-hover:scale-105" />
               <div className={`absolute inset-0 bg-gradient-to-t ${card.tone} transition duration-500 group-hover:opacity-0 group-hover:translate-y-2`} />
               <h3 className="absolute bottom-4 left-4 font-display text-2xl font-bold text-white transition duration-500 group-hover:opacity-0 group-hover:translate-y-2">{card.name}</h3>
             </div>

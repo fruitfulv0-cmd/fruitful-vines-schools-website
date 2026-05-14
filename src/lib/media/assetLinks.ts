@@ -53,37 +53,37 @@ export const galleryClassifications: Record<number, GalleryCategory> = {
 
 // Map global indices to local file names within each category folder
 // This accounts for files being numbered locally within each folder
-const galleryCategoryIndex: Record<number, string> = {
+const galleryCategoryFileNames: Record<number, string> = {
   // Activities (1-6) → g-01.webp to g-06.webp
-  1: "01",
-  2: "02",
-  3: "03",
-  4: "04",
-  5: "05",
-  6: "06",
-  // School (7-20) → g-01.webp to g-14.webp
-  7: "01",
-  8: "02",
-  9: "03",
-  10: "04",
-  11: "05",
-  12: "06",
-  13: "07",
-  14: "08",
-  15: "09",
-  16: "10",
-  17: "11",
-  18: "12",
-  19: "13",
-  20: "14",
-  // Sport (21-27) → g-01.webp, g-02.webp, g-13.webp, g-14.webp, g-15.webp, g-16.webp, g-23.webp
-  21: "01",
-  22: "02",
-  23: "13",
-  24: "14",
-  25: "15",
-  26: "16",
-  27: "23",
+  1: "g-01.webp",
+  2: "g-02.webp",
+  3: "g-03.webp",
+  4: "g-04.webp",
+  5: "g-05.webp",
+  6: "g-06.webp",
+  // School (7-20)
+  7: "g-01.webp",
+  8: "g-02.webp",
+  9: "g-03-23.webp",
+  10: "g-04-23.webp",
+  11: "g-05-23.webp",
+  12: "g-06-23.webp",
+  13: "g-07.webp",
+  14: "g-08-23.webp",
+  15: "g-09.webp",
+  16: "g-10.webp",
+  17: "g-11-23.webp",
+  18: "g-12.webp",
+  19: "g-13.webp",
+  20: "g-14.webp",
+  // Sport (21-27)
+  21: "g-01.webp",
+  22: "g-02.webp",
+  23: "g-13.webp",
+  24: "g-14.webp",
+  25: "g-15.webp",
+  26: "g-16.webp",
+  27: "g-23.webp",
 };
 
 /** Returns the URL for gallery image n (1-based). */
@@ -93,8 +93,8 @@ export function galleryImage(n: number): string {
   }
 
   const category = getGalleryCategory(n);
-  const localIndex = galleryCategoryIndex[n];
-  return r2(`gallery/${galleryCategoryFolders[category]}/g-${localIndex}.webp`);
+  const fileName = galleryCategoryFileNames[n];
+  return r2(`gallery/${galleryCategoryFolders[category]}/${fileName}`);
 }
 
 /** Returns the category for gallery image n (1-based). */
@@ -119,30 +119,30 @@ export const siteMedia = {
   // Home page  /
   home: {
     heroSectionBg: r2("home/MainHero.webp"),
-    builtOnPurpose1: r2("home/SchoolBuiltonPurpose1.webp"),
-    builtOnPurpose2: r2("home/SchoolBuiltOnPurpose2.webp"),
+    builtOnPurpose1: r2("home/SchoolBuiltOnPurpose1-24.webp"),
+    builtOnPurpose2: r2("home/SchoolBuiltOnPurpose2-23.webp"),
     ourSchoolsTabCrecheImage: r2("home/ChooseRightStageCreche.webp"),
-    ourSchoolsTabNurseryImage: r2("home/ChooseRightStageNursery.webp"),
+    ourSchoolsTabNurseryImage: r2("home/ChooseRightStageNursery-23.webp"),
     ourSchoolsTabPrimaryImage: r2("home/ChooseRightStagePrimary.webp"),
-    ourSchoolsTabCollegeImage: r2("home/ChooseRightStageCollege.webp"),
+    ourSchoolsTabCollegeImage: r2("home/ChooseRightStageCollege-23.webp"),
     schoolCardsCrecheImage: r2("home/HeroCreche.webp"),
     schoolCardsNurseryImage: r2("home/HeroNursery.webp"),
     schoolCardsPrimaryImage: r2("home/HeroPrimary.webp"),
     schoolCardsCollegeImage: r2("home/HeroCollege.webp"),
-    ourTeamSectionImage: r2("home/Team.webp"),
-    enrollCtaSectionBg: r2("home/EnrolYourChild.webp"),
+    ourTeamSectionImage: r2("home/Team-23.webp"),
+    enrollCtaSectionBg: r2("home/EnrolYourChild-23.webp"),
   },
 
   // About page  /about
   about: {
     gallerySpotlight: galleryImage(23),
-    growingMindsImage: r2("about/GrowingMinds.webp"),
+    growingMindsImage: r2("about/GrowingMinds-23.webp"),
   },
 
   // Our Team page  /about/our-team
   ourTeam: {
     heroBanner: r2("team/team-hero.webp"),
-    professionalsGroup: r2("team/team-professionals.webp"),
+    professionalsGroup: r2("team/team-professionals-23.webp"),
     proprietorsPhoto: r2("about/proprietors.webp"),
     // School management
     mgmtPrincipal: r2("team/mrs-titilayo-olukanni.webp"),
@@ -161,14 +161,14 @@ export const siteMedia = {
   // Schools page  /schools
   schools: {
     schoolsPageCrecheCard: r2("programs/creche.webp"),
-    schoolsPageNurseryCard: r2("programs/nursery.webp"),
+    schoolsPageNurseryCard: r2("programs/nursery-23.webp"),
     schoolsPagePrimaryCard: r2("programs/primary.webp"),
     schoolsPageCollegeCard: r2("programs/college.webp"),
   },
 
   // Academics page  /academics
   academics: {
-    academicsPageNurseryCard: r2("programs/nursery.webp"),
+    academicsPageNurseryCard: r2("programs/nursery-23.webp"),
     academicsPagePrimaryCard: r2("programs/primary.webp"),
     academicsPageCollegeCard: r2("programs/college.webp"),
   },
