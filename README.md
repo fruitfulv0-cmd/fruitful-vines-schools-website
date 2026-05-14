@@ -94,4 +94,4 @@ Asset references are managed in:
 
 ## Deployment
 
-Deploy on Vercel with the required Notion and R2 environment variables configured.
+Deployment occurs automatically to Vercel with the required Notion and R2 environment variables configured.
