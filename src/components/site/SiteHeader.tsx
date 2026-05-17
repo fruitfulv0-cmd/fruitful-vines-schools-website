@@ -45,8 +45,8 @@ export default function SiteHeader() {
             />
           </div>
           <div>
-            <p className="font-display text-lg font-bold leading-tight text-navy dark:text-white">Fruitful Vines</p>
-            <p className="text-xs font-medium uppercase tracking-[0.16em] text-muted-light">Schools</p>
+            <p className="font-display text-lg font-extrabold leading-tight" style={{ color: "#972B7C" }}>Fruitful Vines</p>
+            <p className="text-xs font-extrabold uppercase tracking-[0.16em]" style={{ color: "#972B7C" }}>Schools</p>
           </div>
         </Link>
 
@@ -114,7 +114,7 @@ export default function SiteHeader() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="hidden md:flex items-center gap-2">
           <ThemeToggle />
         </div>
 
