@@ -24,6 +24,7 @@ export interface PaymentRecord {
   status: PaymentStatus;
   paystackTransactionId?: number;
   paidAt?: string;
+  receiptSent?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -47,6 +48,7 @@ export function upsertPayment(
     paystackTransactionId:
       patch.paystackTransactionId ?? existing?.paystackTransactionId,
     paidAt: patch.paidAt ?? existing?.paidAt,
+    receiptSent: patch.receiptSent ?? existing?.receiptSent ?? false,
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
   };

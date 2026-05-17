@@ -37,6 +37,17 @@ export default function PaymentCallback() {
     params.get("reference") || params.get("trxref") || "";
   const [state, setState] = useState<VerifyState>({ kind: "loading" });
 
+  // Auto-trigger download once when payment is first confirmed.
+  useEffect(() => {
+    if (state.kind !== "success") return;
+    const a = document.createElement("a");
+    a.href = state.downloadUrl;
+    a.download = "";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }, [state.kind === "success" ? state.downloadUrl : null]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const verify = useCallback(async () => {
     if (!reference) {
       setState({ kind: "error", message: "Missing payment reference." });

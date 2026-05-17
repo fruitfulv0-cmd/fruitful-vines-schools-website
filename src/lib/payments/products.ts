@@ -7,7 +7,10 @@ export interface ApplicationProduct {
   amountKobo: number;
   currency: "NGN";
   formKey: ProductType;
-  formUrl: string;
+  // R2 object key inside R2_FORMS_BUCKET_NAME
+  r2Key: string;
+  // Filename sent to the browser on download
+  downloadFilename: string;
 }
 
 export const APPLICATION_PRODUCTS: Record<ProductType, ApplicationProduct> = {
@@ -18,7 +21,8 @@ export const APPLICATION_PRODUCTS: Record<ProductType, ApplicationProduct> = {
     amountKobo: 1_000_000,
     currency: "NGN",
     formKey: "primary_dorm",
-    formUrl: "/assets/forms/fvs-primary-dorm-application-form.pdf",
+    r2Key: "forms/fvs-primary-dorm-application-form.pdf",
+    downloadFilename: "FVS-Primary-Dorm-Application-Form.pdf",
   },
   secondary: {
     productType: "secondary",
@@ -27,7 +31,8 @@ export const APPLICATION_PRODUCTS: Record<ProductType, ApplicationProduct> = {
     amountKobo: 1_500_000,
     currency: "NGN",
     formKey: "secondary",
-    formUrl: "/assets/forms/fvs-secondary-application-form.pdf",
+    r2Key: "forms/fvs-secondary-application-form.pdf",
+    downloadFilename: "FVS-Secondary-Application-Form.pdf",
   },
 };
 
