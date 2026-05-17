@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyTransaction } from "@/lib/payments/paystack";
 import { APPLICATION_PRODUCTS, isProductType } from "@/lib/payments/products";
 import { upsertPayment } from "@/lib/payments/paymentStore";
+import { getFormPdfStream } from "@/lib/r2/formsClient";
 
 export const runtime = "nodejs";
 
@@ -10,11 +11,7 @@ function parseMetadata(
 ): Record<string, unknown> {
   if (!meta) return {};
   if (typeof meta === "string") {
-    try {
-      return JSON.parse(meta) as Record<string, unknown>;
-    } catch {
-      return {};
-    }
+    try { return JSON.parse(meta) as Record<string, unknown>; } catch { return {}; }
   }
   return meta;
 }
@@ -27,9 +24,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Missing reference" }, { status: 400 });
   }
 
-  // Always re-verify with Paystack at download time — DB state alone is not
-  // authoritative without persistence, and verifying here also blocks anyone
-  // who guesses a stale reference.
+  // Re-verify with Paystack — never trust client-supplied state alone.
   const verify = await verifyTransaction(reference);
   if (!verify.status || !verify.data || verify.data.status !== "success") {
     return NextResponse.json(
@@ -43,27 +38,19 @@ export async function GET(req: NextRequest) {
   const productType = meta.productType as string | undefined;
 
   if (!productType || !isProductType(productType)) {
-    return NextResponse.json(
-      { error: "Payment metadata is invalid" },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: "Payment metadata is invalid" }, { status: 400 });
   }
 
   const product = APPLICATION_PRODUCTS[productType];
 
   if (data.amount !== product.amountKobo || data.currency !== product.currency) {
-    upsertPayment(reference, {
-      productType,
-      amountKobo: product.amountKobo,
-      status: "suspicious",
-    });
+    upsertPayment(reference, { productType, amountKobo: product.amountKobo, status: "suspicious" });
     return NextResponse.json(
       { error: "Amount/currency mismatch — contact the school" },
       { status: 409 },
     );
   }
 
-  // Bind: reference's paid product must match the form the client asked for.
   if (requestedProductType && requestedProductType !== productType) {
     return NextResponse.json(
       { error: "This reference does not unlock that form" },
@@ -79,7 +66,24 @@ export async function GET(req: NextRequest) {
     paidAt: data.paid_at ?? new Date().toISOString(),
   });
 
-  // TODO: when persistence lands, increment downloadCount and serve the PDF
-  // through a streamed/signed URL. For v1, redirect to the static form file.
-  return NextResponse.redirect(new URL(product.formUrl, req.url), 302);
+  // Stream the PDF from private R2 storage.
+  let pdfStream: ReadableStream<Uint8Array>;
+  try {
+    pdfStream = await getFormPdfStream(product.r2Key);
+  } catch (err) {
+    console.error("[admissions/download] R2 fetch failed", err);
+    return NextResponse.json(
+      { error: "Form file could not be retrieved. Contact the school." },
+      { status: 503 },
+    );
+  }
+
+  return new NextResponse(pdfStream, {
+    status: 200,
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `attachment; filename="${product.downloadFilename}"`,
+      "Cache-Control": "no-store",
+    },
+  });
 }

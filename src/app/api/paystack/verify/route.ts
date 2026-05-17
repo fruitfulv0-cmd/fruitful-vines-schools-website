@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyTransaction } from "@/lib/payments/paystack";
 import { APPLICATION_PRODUCTS, isProductType } from "@/lib/payments/products";
 import { getPayment, upsertPayment } from "@/lib/payments/paymentStore";
+import { sendPaymentReceipt } from "@/lib/email/zoho";
 
 export const runtime = "nodejs";
 
@@ -93,7 +94,6 @@ export async function GET(req: NextRequest) {
     });
   }
 
-  // Bind reference to product. If a prior record exists and disagrees, flag it.
   const existing = getPayment(reference);
   if (existing && existing.productType !== productType) {
     upsertPayment(reference, { status: "suspicious" });
@@ -104,13 +104,35 @@ export async function GET(req: NextRequest) {
     });
   }
 
+  const paidAt = data.paid_at ?? new Date().toISOString();
+  const payerEmail = (meta.payerEmail as string | undefined) || data.customer.email;
+  const payerName = (meta.payerName as string | undefined) || existing?.payerName || "Applicant";
+  const payerPhone = (meta.payerPhone as string | undefined) || existing?.payerPhone || "";
+
   upsertPayment(reference, {
     productType,
     amountKobo: product.amountKobo,
+    payerEmail,
+    payerName,
+    payerPhone,
     status: "success",
     paystackTransactionId: data.id,
-    paidAt: data.paid_at ?? new Date().toISOString(),
+    paidAt,
   });
+
+  // Send receipt emails once — fire-and-forget so it doesn't delay the response.
+  if (!existing?.receiptSent) {
+    upsertPayment(reference, { receiptSent: true });
+    sendPaymentReceipt({
+      reference,
+      productLabel: product.label,
+      amountNaira: product.amountNaira,
+      payerName,
+      payerEmail,
+      payerPhone,
+      paidAt,
+    }).catch((err) => console.error("[paystack/verify] receipt email failed", err));
+  }
 
   return NextResponse.json({
     status: "success",

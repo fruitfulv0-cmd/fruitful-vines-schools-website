@@ -19,15 +19,14 @@ export default function HeroSection() {
 
       <div className="section-shell grid items-end gap-10 lg:grid-cols-[1.3fr_1fr]">
         <div className="animate-float-up">
-          <p className="mb-4 inline-flex rounded-full border border-navy/20 px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] dark:border-white/35" style={{ color: "#D10202" }}>
-            Raising positive change agents
-          </p>
-          <h1 className="font-display text-4xl font-extrabold leading-tight md:text-6xl">
-            <span className="block">Welcome to Fruitful Vines School</span>
-            <span className="block text-primary dark:text-secondary">A Home For All Who Desire To Be Great From Creche To College</span>
+          <h1 className="font-display text-4xl font-extrabold leading-tight md:text-5xl">
+            Welcome to Fruitful Vines Schools, a home for all who desire to be great
           </h1>
-          <p className="mt-6 max-w-2xl text-base text-navy/80 md:text-lg dark:text-white/85">
-            Fruitful Vines Schools is a faith-based school in Akobo, Ibadan. A citadel of learning that provides world-class and all-round education with emphasis on academic and moral excellence.
+          <p className="mt-4 text-base font-semibold tracking-wide" style={{ color: "#D10202" }}>
+            Creche • Nursery • Primary • College
+          </p>
+          <p className="mt-4 max-w-2xl text-base text-navy/80 md:text-lg dark:text-white/85">
+            Fruitful Vines Schools is a faith-based academic institution in Akobo, Ibadan. It is a citadel of learning that provides world-class and all-round education with emphasis on academic and moral excellence.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/admissions" className="brand-btn-primary bg-navy text-white dark:bg-secondary dark:text-navy dark:hover:bg-white">

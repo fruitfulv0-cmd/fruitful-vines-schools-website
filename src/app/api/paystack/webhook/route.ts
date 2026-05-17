@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyWebhookSignature } from "@/lib/payments/paystack";
 import { APPLICATION_PRODUCTS, isProductType } from "@/lib/payments/products";
 import { getPayment, upsertPayment } from "@/lib/payments/paymentStore";
+import { sendPaymentReceipt } from "@/lib/email/zoho";
 
 export const runtime = "nodejs";
 
@@ -13,6 +14,7 @@ interface ChargeSuccessData {
   status: string;
   paid_at?: string | null;
   metadata?: Record<string, unknown> | string | null;
+  customer?: { email?: string };
 }
 
 function parseMetadata(
@@ -45,7 +47,6 @@ export async function POST(req: NextRequest) {
   }
 
   if (payload.event !== "charge.success" || !payload.data) {
-    // Acknowledge other events so Paystack stops retrying.
     return NextResponse.json({ received: true });
   }
 
@@ -55,9 +56,7 @@ export async function POST(req: NextRequest) {
 
   if (!productType || !isProductType(productType)) {
     upsertPayment(data.reference, { status: "suspicious" });
-    console.warn("[paystack/webhook] missing/invalid productType", {
-      reference: data.reference,
-    });
+    console.warn("[paystack/webhook] missing/invalid productType", { reference: data.reference });
     return NextResponse.json({ received: true });
   }
 
@@ -78,17 +77,52 @@ export async function POST(req: NextRequest) {
   }
 
   const existing = getPayment(data.reference);
+  const paidAt = data.paid_at ?? new Date().toISOString();
+  const payerEmail = (meta.payerEmail as string | undefined) || data.customer?.email || existing?.payerEmail || "";
+  const payerName = (meta.payerName as string | undefined) || existing?.payerName || "Applicant";
+  const payerPhone = (meta.payerPhone as string | undefined) || existing?.payerPhone || "";
+
+  // Idempotent: skip if already processed
   if (existing?.status === "success") {
+    // Still send receipt if the verify route somehow missed it
+    if (!existing.receiptSent && payerEmail) {
+      upsertPayment(data.reference, { receiptSent: true });
+      sendPaymentReceipt({
+        reference: data.reference,
+        productLabel: product.label,
+        amountNaira: product.amountNaira,
+        payerName,
+        payerEmail,
+        payerPhone,
+        paidAt,
+      }).catch((err) => console.error("[paystack/webhook] receipt email failed", err));
+    }
     return NextResponse.json({ received: true, idempotent: true });
   }
 
   upsertPayment(data.reference, {
     productType,
     amountKobo: product.amountKobo,
+    payerEmail,
+    payerName,
+    payerPhone,
     status: "success",
     paystackTransactionId: data.id,
-    paidAt: data.paid_at ?? new Date().toISOString(),
+    paidAt,
+    receiptSent: true,
   });
+
+  if (payerEmail) {
+    sendPaymentReceipt({
+      reference: data.reference,
+      productLabel: product.label,
+      amountNaira: product.amountNaira,
+      payerName,
+      payerEmail,
+      payerPhone,
+      paidAt,
+    }).catch((err) => console.error("[paystack/webhook] receipt email failed", err));
+  }
 
   return NextResponse.json({ received: true });
 }
