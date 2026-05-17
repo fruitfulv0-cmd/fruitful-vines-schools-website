@@ -19,19 +19,15 @@ export default function HeroSection() {
 
       <div className="section-shell grid items-end gap-10 lg:grid-cols-[1.3fr_1fr]">
         <div className="animate-float-up">
-          <p className="mb-4 inline-flex rounded-full border border-navy/20 px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-navy/90 dark:border-white/35 dark:text-white/90">
+          <p className="mb-4 inline-flex rounded-full border border-navy/20 px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] dark:border-white/35" style={{ color: "#D10202" }}>
             Raising positive change agents
           </p>
           <h1 className="font-display text-4xl font-extrabold leading-tight md:text-6xl">
-            Fruitful Vines Schools Ibadan
-            <span className="block text-primary dark:text-secondary">A Future-Ready School From Crèche To College</span>
+            <span className="block">Welcome to Fruitful Vines School</span>
+            <span className="block text-primary dark:text-secondary">A Home For All Who Desire To Be Great From Creche To College</span>
           </h1>
           <p className="mt-6 max-w-2xl text-base text-navy/80 md:text-lg dark:text-white/85">
-            Fruitful Vines Schools is a faith-driven school in Akobo, Ibadan, officially registered as Fruitful Vines Comprehensive College.
-          </p>
-          <p className="mt-4 max-w-2xl text-base text-navy/80 md:text-lg dark:text-white/85">
-            We nurture future-ready students through academic excellence, Christian values,
-            character formation, and modern learning support.
+            Fruitful Vines Schools is a faith-based school in Akobo, Ibadan. A citadel of learning that provides world-class and all-round education with emphasis on academic and moral excellence.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/admissions" className="brand-btn-primary bg-navy text-white dark:bg-secondary dark:text-navy dark:hover:bg-white">
