@@ -23,11 +23,21 @@ export default function HeroSection() {
             Raising positive change agents
           </p>
           <h1 className="font-display text-4xl font-extrabold leading-tight md:text-6xl">
-            <span className="block">Welcome to Fruitful Vines School</span>
-            <span className="block text-primary dark:text-secondary">A Home For All Who Desire To Be Great From Creche To College</span>
+            <span className="block">Welcome to Fruitful Vines Schools, a home for all who desire to be great</span>
           </h1>
+          <div className="mt-2 mb-2">
+                  <span className="block text-lg font-semibold tracking-wide">
+                    <span style={{ color: '#EE0000' }}>Creche</span>
+                    <span className="mx-1">•</span>
+                    <span style={{ color: '#80340D' }}>Nursery</span>
+                    <span className="mx-1">•</span>
+                    <span style={{ color: '#3A7C22' }}>Primary</span>
+                    <span className="mx-1">•</span>
+                    <span style={{ color: '#77206D' }}>College</span>
+                  </span>
+          </div>
           <p className="mt-6 max-w-2xl text-base text-navy/80 md:text-lg dark:text-white/85">
-            Fruitful Vines Schools is a faith-based school in Akobo, Ibadan. A citadel of learning that provides world-class and all-round education with emphasis on academic and moral excellence.
+            Fruitful Vines Schools is a faith-based academic institution in Akobo, Ibadan. It is a citadel of learning that provides world-class and all-round education with emphasis on academic and moral excellence.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/admissions" className="brand-btn-primary bg-navy text-white dark:bg-secondary dark:text-navy dark:hover:bg-white">

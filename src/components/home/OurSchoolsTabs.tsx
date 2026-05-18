@@ -7,7 +7,7 @@ import Image from "next/image";
 const SCHOOLS = [
   {
     id: "creche",
-    name: "Crèche",
+    name: <span style={{ color: '#EE0000' }}>Crèche</span>,
     image: siteMedia.home.ourSchoolsTabCrecheImage,
     blurb:
       "A nurturing environment where children feel secure, curious, and excited to learn.",
@@ -16,7 +16,7 @@ const SCHOOLS = [
   },
   {
     id: "nursery",
-    name: "Nursery",
+    name: <span style={{ color: '#80340D' }}>Nursery</span>,
     image: siteMedia.home.ourSchoolsTabNurseryImage,
     blurb:
       "Early literacy, numeracy, and confidence-building through structured playful learning.",
@@ -25,7 +25,7 @@ const SCHOOLS = [
   },
   {
     id: "primary",
-    name: "Primary",
+    name: <span style={{ color: '#3A7C22' }}>Primary</span>,
     image: siteMedia.home.ourSchoolsTabPrimaryImage,
     blurb:
       "A balanced curriculum that develops critical thinking, discipline, and leadership.",
@@ -34,7 +34,7 @@ const SCHOOLS = [
   },
   {
     id: "college",
-    name: "College",
+    name: <span style={{ color: '#77206D' }}>College</span>,
     image: siteMedia.home.ourSchoolsTabCollegeImage,
     blurb:
       "Comprehensive secondary education preparing students for excellent exam outcomes.",
