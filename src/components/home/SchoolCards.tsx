@@ -58,16 +58,15 @@ export default function SchoolCards() {
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
         {CARDS.map((card, index) => (
           <article
-            key={card.name}
+            key={index}
             className="group relative overflow-hidden rounded-2xl bg-white shadow-lg transition hover:-translate-y-1.5 dark:border-white/10 dark:bg-slate-900"
             style={{ animationDelay: `${100 + index * 80}ms` }}
           >
             <div className="relative h-72">
               <Image src={card.image} alt={`${card.name} students at Fruitful Vines Schools Ibadan`} fill className="object-cover transition duration-500 group-hover:scale-105" />
-              <div className={`absolute inset-0 bg-gradient-to-t ${card.tone} transition duration-500 group-hover:opacity-0 group-hover:translate-y-2`} />
-              <h3 className="absolute bottom-4 left-4 font-display text-2xl font-bold text-white transition duration-500 group-hover:opacity-0 group-hover:translate-y-2">{card.name}</h3>
             </div>
-            <p className="p-5 text-sm leading-relaxed text-muted-light dark:text-gray-300">{card.desc}</p>
+            <h3 className="p-4 font-display text-xl font-bold text-navy dark:text-white">{card.name}</h3>
+            <p className="px-4 pb-5 text-sm leading-relaxed text-muted-light dark:text-gray-300">{card.desc}</p>
           </article>
         ))}
       </div>

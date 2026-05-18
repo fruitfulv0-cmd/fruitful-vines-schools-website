@@ -35,12 +35,12 @@ export default function SiteHeader() {
     <header className="sticky top-0 z-50 border-b border-primary/15 bg-white/90 backdrop-blur-md dark:border-white/10 dark:bg-slate-950/90">
       <div className="section-shell flex h-20 items-center justify-between">
         <Link href="/" className="flex items-center gap-3">
-          <div className="relative h-12 w-12 overflow-hidden rounded-full border border-primary/15 bg-white shadow-sm">
+          <div className="relative h-20 w-20 overflow-hidden rounded-full border border-primary/15 bg-white shadow-sm">
             <Image
               src={siteMedia.header.logo}
               alt="Fruitful Vines logo"
               fill
-              className="object-contain p-1"
+              className="object-contain p-2"
               priority
             />
           </div>
