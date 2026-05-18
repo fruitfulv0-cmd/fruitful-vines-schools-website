@@ -1,21 +1,41 @@
-import { siteMedia } from "@/lib/media/assetLinks";
-import Link from "next/link";
+
+"use client";
 import Image from "next/image";
+import Link from "next/link";
+import { siteMedia } from "@/lib/media/assetLinks";
+import { useEffect, useState } from "react";
 
 export default function HeroSection() {
+  const [bg, setBg] = useState(siteMedia.home.heroSectionMain);
+
+  useEffect(() => {
+    // Only run on client
+    if (typeof window !== "undefined") {
+      const splashShown = window.localStorage.getItem("fv-hero-splash-shown");
+      if (!splashShown) {
+        setBg(siteMedia.home.heroSectionSplash);
+        const timer = setTimeout(() => {
+          setBg(siteMedia.home.heroSectionMain);
+          window.localStorage.setItem("fv-hero-splash-shown", "1");
+        }, 10000);
+        return () => clearTimeout(timer);
+      }
+    }
+  }, []);
+
   return (
     <header className="relative overflow-hidden pb-20 pt-16 text-navy md:pb-28 md:pt-24 dark:text-white">
-      <div className="absolute inset-0 -z-20 bg-gradient-to-br from-gray-100 via-gray-50 to-violet-100 dark:from-navy dark:via-[#1b365f] dark:to-primary" />
-      <div className="absolute inset-0 -z-10 opacity-20 dark:opacity-25">
+      <div className="absolute inset-0 -z-20 bg-gradient-to-br from-gray-100/60 via-gray-50/40 to-violet-100/30 dark:from-navy/80 dark:via-[#1b365f]/70 dark:to-primary/60" />
+      <div className="absolute inset-0 -z-10 opacity-60 dark:opacity-70">
         <Image
-          src={siteMedia.home.heroSectionBg}
+          src={bg}
           alt="Fruitful Vines Schools students in Ibadan"
           fill
           className="object-cover"
           priority
         />
       </div>
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-white/95 via-white/75 to-transparent dark:from-[#071226]/85 dark:via-[#071226]/45" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-white/80 via-white/40 to-transparent dark:from-[#071226]/60 dark:via-[#071226]/30" />
 
       <div className="section-shell grid items-end gap-10 lg:grid-cols-[1.3fr_1fr]">
         <div className="animate-float-up">

@@ -113,6 +113,7 @@ export const siteMedia = {
   // SiteFooter
   footer: {
     logo: r2("logos/Fruitful-Logo-2-300x240.webp"),
+    logoPrep: r2("logos/Logo_FVPS_Logo-view.webp"),
     favicon: r2("logos/favicon.webp"),
     fav: r2("logos/fav.webp"),
     logoAlt: r2("logos/Fruitful-Logo-1-300x240.webp"),
@@ -121,6 +122,8 @@ export const siteMedia = {
   // Home page  /
   home: {
     heroSectionBg: r2("home/MainHero.webp"),
+    heroSectionSplash: r2("home/result.webp"),
+    heroSectionMain: r2("home/Hero-image.webp"),
     builtOnPurpose1: r2("home/SchoolBuiltOnPurpose1-24.webp"),
     builtOnPurpose2: r2("home/SchoolBuiltOnPurpose2-23.webp"),
     ourSchoolsTabCrecheImage: r2("home/ChooseRightStageCreche.webp"),
