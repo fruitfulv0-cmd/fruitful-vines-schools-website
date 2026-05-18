@@ -42,13 +42,10 @@ export default function SiteFooter() {
                 />
               </div>
               <div>
-                <p className="font-display text-lg font-bold">Fruitful Vines Preparatory <br />NP School</p>
+                <p className="font-display text-lg font-bold">Fruitful Vines Preparatory <br />School</p>
               </div>
             </div>
-            <p className="max-w-sm text-sm leading-relaxed text-muted-light dark:text-gray-300">
-              A faith-based learning community in Akobo, Ibadan focused on academic excellence,
-              character formation, and future-ready students.
-            </p>
+            
           </div>
 
           <div>
