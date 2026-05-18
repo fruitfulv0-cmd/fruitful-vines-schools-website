@@ -56,7 +56,7 @@ export default function HeroSection() {
                     <span style={{ color: '#77206D' }}>College</span>
                   </span>
           </div>
-          <p className="mt-6 max-w-2xl text-base text-navy/80 md:text-lg dark:text-white/85">
+          <p className="mt-6 max-w-2xl text-lg font-semibold text-navy md:text-xl dark:text-white">
             Fruitful Vines Schools is a faith-based academic institution in Akobo, Ibadan. It is a citadel of learning that provides world-class and all-round education with emphasis on academic and moral excellence.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">

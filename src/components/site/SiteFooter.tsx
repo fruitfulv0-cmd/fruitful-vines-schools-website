@@ -28,8 +28,8 @@ export default function SiteFooter() {
                 />
               </div>
               <div>
-                <p className="font-display text-lg font-bold">Fruitful Vines Schools</p>
-                <p className="text-xs uppercase tracking-[0.15em] text-muted-light dark:text-gray-300">Officially Fruitful Vines Comprehensive College</p>
+                <p className="font-display text-lg font-bold">Fruitful Vines College</p>
+                
               </div>
             </div>
             <div className="mb-4 flex items-center gap-3">
@@ -42,13 +42,10 @@ export default function SiteFooter() {
                 />
               </div>
               <div>
-                <p className="font-display text-lg font-bold">Fruitful Vines Preparatory <br />NP School</p>
+                <p className="font-display text-lg font-bold">Fruitful Vines Preparatory <br />School</p>
               </div>
             </div>
-            <p className="max-w-sm text-sm leading-relaxed text-muted-light dark:text-gray-300">
-              A faith-based learning community in Akobo, Ibadan focused on academic excellence,
-              character formation, and future-ready students.
-            </p>
+            
           </div>
 
           <div>
