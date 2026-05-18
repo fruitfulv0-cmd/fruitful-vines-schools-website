@@ -58,7 +58,7 @@ export default function SchoolCards() {
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
         {CARDS.map((card, index) => (
           <article
-            key={card.name}
+            key={index}
             className="group relative overflow-hidden rounded-2xl bg-white shadow-lg transition hover:-translate-y-1.5 dark:border-white/10 dark:bg-slate-900"
             style={{ animationDelay: `${100 + index * 80}ms` }}
           >
