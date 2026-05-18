@@ -33,7 +33,7 @@ export default function SiteFooter() {
               </div>
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-muted-light dark:text-gray-300">
-              A faith-driven learning community in Akobo, Ibadan focused on academic excellence,
+              A faith-based learning community in Akobo, Ibadan focused on academic excellence,
               character formation, and future-ready students.
             </p>
           </div>
@@ -61,7 +61,7 @@ export default function SiteFooter() {
             <div className="space-y-4 text-sm text-muted-light dark:text-gray-300">
               <p className="flex items-start gap-2">
                 <MapPin size={16} className="mt-0.5 text-primary dark:text-secondary" />
-                <span>Elewuro, Off Ojurini-Olorunda Road, Akobo, Ibadan, Oyo State, Nigeria</span>
+                <span>Elewuro, Off Ojurin-Olorunda Road, Akobo, Ibadan, Oyo State, Nigeria</span>
               </p>
               <p className="flex items-start gap-2">
                 <Phone size={16} className="mt-0.5 text-primary dark:text-secondary" />
