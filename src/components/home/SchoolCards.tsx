@@ -26,6 +26,30 @@ const CARDS = [
     image: siteMedia.home.schoolCardsCollegeImage,
     tone: "from-brand-yellow/95 to-brand-yellow/60",
   },
+  {
+    name: <span style={{ color: '#EE0000' }}>Crèche</span>,
+    desc: "Safe early-child care with structured play, learning, and social development.",
+    image: siteMedia.home.schoolCardsCrecheImage,
+    tone: "from-brand-blue/90 to-brand-blue/55",
+  },
+  {
+    name: <span style={{ color: '#80340D' }}>Nursery</span>,
+    desc: "Strong literacy and numeracy foundation delivered through joyful classroom routines.",
+    image: siteMedia.home.schoolCardsNurseryImage,
+    tone: "from-brand-green/90 to-brand-green/55",
+  },
+  {
+    name: <span style={{ color: '#3A7C22' }}>Primary</span>,
+    desc: "Balanced academics, discipline, and confidence-building co-curricular activities.",
+    image: siteMedia.home.schoolCardsPrimaryImage,
+    tone: "from-brand-red/90 to-brand-red/55",
+  },
+  {
+    name: <span style={{ color: '#77206D' }}>College</span>,
+    desc: "Rigorous college preparation with mentorship and modern learning resources.",
+    image: siteMedia.home.schoolCardsCollegeImage,
+    tone: "from-brand-yellow/95 to-brand-yellow/60",
+  },
 ];
 
 export default function SchoolCards() {
