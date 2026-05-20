@@ -6,6 +6,8 @@ import {
   initializeTransaction,
 } from "@/lib/payments/paystack";
 import { upsertPayment } from "@/lib/payments/paymentStore";
+import { hasValidMx } from "@/lib/validation/emailMx";
+
 
 export const runtime = "nodejs";
 
@@ -31,6 +33,15 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json(
       { error: "Invalid request payload" },
+      { status: 400 },
+    );
+  }
+
+  // Backend MX record validation for payerEmail
+  const mxOk = await hasValidMx(parsed.payerEmail);
+  if (!mxOk) {
+    return NextResponse.json(
+      { error: "The email domain cannot receive mail. Please use a valid email address." },
       { status: 400 },
     );
   }
