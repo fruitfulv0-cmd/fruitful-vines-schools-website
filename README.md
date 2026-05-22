@@ -1,6 +1,6 @@
 # Fruitful Vines Schools Website
 
-Public website for Fruitful Vines Schools / Fruitful Vines Comprehensive College. <br> [https://fruitfulvineschools.org](https://fruitfulvineschools.org)
+Public website for Fruitful Vines Schools / Fruitful Vines Comprehensive College.<br> [https://fruitfulvineschools.org](https://fruitfulvineschools.org)
 
 ## What’s in this repo
 
