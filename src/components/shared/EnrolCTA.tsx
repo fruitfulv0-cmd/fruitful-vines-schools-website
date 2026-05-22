@@ -17,7 +17,7 @@ export default function EnrolCTA() {
           </div>
 
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary dark:text-secondary">Admissions Open</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#972B7C] dark:text-[#972B7C]">Admissions Open</p>
             <h2 className="mt-2 font-display text-3xl font-bold md:text-4xl">Enrol Your Child Today</h2>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-navy/80 dark:text-white/85">
               Join a community that combines strong academics, digital readiness, and character formation.

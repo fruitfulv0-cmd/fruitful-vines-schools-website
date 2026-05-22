@@ -21,6 +21,61 @@ function RichTextContent({ items }: { items: RichText[] }) {
   return <>{items.map((rt, i) => <RichTextSpan key={i} rt={rt} />)}</>;
 }
 
+function renderTable(block: BlogContentBlock) {
+  const rows = Array.isArray((block as { children?: BlogContentBlock[] }).children)
+    ? ((block as { children?: BlogContentBlock[] }).children ?? []).filter((child) => child.type === "table_row")
+    : [];
+
+  if (rows.length === 0 || block.type !== "table") {
+    return null;
+  }
+
+  const hasColumnHeader = Boolean(block.table?.has_column_header);
+  const headerRow = hasColumnHeader ? rows[0] : null;
+  const bodyRows = hasColumnHeader ? rows.slice(1) : rows;
+
+  const renderCells = (row: BlogContentBlock, cellTag: "td" | "th") =>
+    row.table_row.cells.map((cell: RichText[], index: number) => {
+      const content = <RichTextContent items={cell as RichText[]} />;
+      const alignmentClass = index === 0 ? "text-center" : index === row.table_row.cells.length - 1 ? "text-center" : "text-left";
+      const className =
+        cellTag === "th"
+          ? `px-5 py-4 text-sm font-semibold text-navy dark:text-white ${alignmentClass}`
+          : `px-5 py-4 align-top text-sm text-gray-700 dark:text-gray-300 ${alignmentClass}`;
+
+      return cellTag === "th" ? (
+        <th key={index} className={className}>
+          {content}
+        </th>
+      ) : (
+        <td key={index} className={className}>
+          {content}
+        </td>
+      );
+    });
+
+  return (
+    <div key={block.id} className="my-10 flex justify-center">
+      <div className="w-full max-w-4xl overflow-x-auto rounded-[1.75rem] border border-slate-200 bg-white shadow-[0_18px_45px_rgba(15,23,42,0.08)] dark:border-white/10 dark:bg-slate-900/70 dark:shadow-[0_22px_54px_rgba(0,0,0,0.28)]">
+        <table className="mx-auto min-w-[38rem] border-collapse">
+          {headerRow ? (
+            <thead className="border-b border-slate-200 bg-slate-50/90 dark:border-white/10 dark:bg-white/5">
+              <tr>{renderCells(headerRow, "th")}</tr>
+            </thead>
+          ) : null}
+          <tbody>
+            {bodyRows.map((row) => (
+              <tr key={row.id} className="border-b border-slate-100/90 last:border-b-0 dark:border-white/10">
+                {renderCells(row, "td")}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 interface NotionRendererProps {
   blocks: BlogContentBlock[];
   pageTitle?: string;
@@ -171,6 +226,14 @@ export default function NotionRenderer({ blocks, pageTitle }: NotionRendererProp
         break;
       case "divider":
         renderedBlocks.push(<hr key={block.id} className="my-8 border-gray-200 dark:border-gray-700" />);
+        break;
+      case "table":
+        {
+          const table = renderTable(block);
+          if (table) {
+            renderedBlocks.push(table);
+          }
+        }
         break;
       default:
         break;

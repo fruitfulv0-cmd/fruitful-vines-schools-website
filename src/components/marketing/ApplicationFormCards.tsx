@@ -77,7 +77,7 @@ export default function ApplicationFormCards() {
               {card.title}
             </h3>
             <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">{card.blurb}</p>
-            <p className="mt-4 text-3xl font-extrabold text-primary">
+            <p className="mt-4 text-3xl font-extrabold text-primary dark:text-secondary">
               {formatNaira(card.priceNaira)}
             </p>
             <button
@@ -112,7 +112,7 @@ export default function ApplicationFormCards() {
                 <h4 className="font-display text-lg font-bold text-navy dark:text-white">
                   {selected.title}
                 </h4>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
+                <p className="text-sm text-gray-500 dark:text-secondary">
                   {formatNaira(selected.priceNaira)}
                 </p>
               </div>

@@ -32,7 +32,7 @@ export default function AboutPage() {
       <section className="section-shell py-16">
         <div className="grid gap-7 lg:grid-cols-[1.2fr_1fr]">
           <div className="rounded-3xl bg-white p-8 shadow-lg md:p-10 dark:bg-slate-900">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">About Fruitful Vines</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#972B7C]">About Fruitful Vines</p>
             <h1 className="mt-2 font-display text-4xl font-extrabold text-navy dark:text-white">Growing Minds, Shaping Character</h1>
             <p className="mt-5 text-sm leading-relaxed text-muted-light dark:text-gray-300">
               Fruitful Vines Schools provides holistic education that combines faith, strong academics,

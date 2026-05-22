@@ -33,7 +33,7 @@ export default function FaqPage() {
     <>
       <section className="section-shell py-16">
         <div className="rounded-3xl bg-white p-8 shadow-lg md:p-10 dark:bg-slate-900">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Support</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#972B7C]">Support</p>
           <h1 className="mt-2 font-display text-4xl font-extrabold text-navy dark:text-white">Frequently Asked Questions</h1>
           <p className="mt-4 max-w-3xl text-sm text-muted-light dark:text-gray-300">
             Answers to common questions from parents and guardians.

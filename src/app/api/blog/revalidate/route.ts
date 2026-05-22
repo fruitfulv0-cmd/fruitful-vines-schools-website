@@ -20,12 +20,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  revalidatePath("/blog", "layout");
+  revalidatePath("/");
+  revalidatePath("/blog");
+  revalidatePath("/blog/[slug]", "page");
   revalidateTag(BLOG_REVALIDATE_TAG, "max");
 
   return NextResponse.json({
     revalidated: true,
-    paths: ["/blog/*"],
+    paths: ["/", "/blog", "/blog/[slug]"],
     tags: [BLOG_REVALIDATE_TAG],
   });
 }

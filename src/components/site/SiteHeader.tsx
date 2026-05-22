@@ -32,21 +32,28 @@ export default function SiteHeader() {
   const isAboutActive = pathname.startsWith("/about");
 
   return (
-    <header className="sticky top-0 z-50 border-b border-primary/15 bg-white/90 backdrop-blur-md dark:border-white/10 dark:bg-slate-950/90">
+    <header className="sticky top-0 z-50 border-b border-primary/15 bg-white/90 backdrop-blur-md dark:border-white/10 dark:bg-[rgba(7,13,30,0.82)]">
       <div className="section-shell flex h-20 items-center justify-between">
         <Link href="/" className="flex items-center gap-3">
-          <div className="relative h-20 w-20 overflow-hidden rounded-full border border-primary/15 bg-white shadow-sm">
+          <div className="relative h-20 w-20 overflow-hidden">
             <Image
               src={siteMedia.header.logo}
               alt="Fruitful Vines logo"
               fill
-              className="object-contain p-2"
+              className="object-contain dark:hidden"
+              priority
+            />
+            <Image
+              src={siteMedia.header.logoDark}
+              alt="Fruitful Vines logo"
+              fill
+              className="hidden object-contain dark:block"
               priority
             />
           </div>
           <div>
-            <p className="font-display text-lg font-extrabold leading-tight" style={{ color: "#972B7C" }}>Fruitful Vines</p>
-            <p className="text-xs font-extrabold uppercase tracking-[0.16em]" style={{ color: "#972B7C" }}>Schools</p>
+            <p className="font-display text-lg font-extrabold leading-tight text-primary dark:text-white">Fruitful Vines</p>
+            <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-primary dark:text-primary-darkMode">Schools</p>
           </div>
         </Link>
 
@@ -55,7 +62,7 @@ export default function SiteHeader() {
             href="/"
             className={cn(
               "rounded-full px-4 py-2 text-sm font-semibold transition",
-              pathname === "/" ? "bg-navy text-white" : "text-navy hover:bg-navy/10 dark:text-white dark:hover:bg-white/10"
+              pathname === "/" ? "bg-navy text-white dark:bg-white dark:text-[#07111F]" : "text-navy hover:bg-navy/10 dark:text-[#E5E7EB] dark:hover:bg-white/10"
             )}
           >
             Home
@@ -69,7 +76,7 @@ export default function SiteHeader() {
             <button
               className={cn(
                 "inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm font-semibold transition",
-                isAboutActive ? "bg-navy text-white" : "text-navy hover:bg-navy/10 dark:text-white dark:hover:bg-white/10"
+                isAboutActive ? "bg-navy text-white dark:bg-white dark:text-[#07111F]" : "text-navy hover:bg-navy/10 dark:text-[#E5E7EB] dark:hover:bg-white/10"
               )}
               aria-expanded={aboutOpen}
               aria-haspopup="true"
@@ -80,7 +87,7 @@ export default function SiteHeader() {
             <div className="absolute left-0 top-full w-44 pt-1">
               <div
                 className={cn(
-                  "rounded-xl border border-primary/15 bg-white p-1 shadow-xl transition dark:border-white/10 dark:bg-slate-900",
+                  "rounded-xl border border-primary/15 bg-white p-1 shadow-xl transition dark:border-white/10 dark:bg-[#0f172a]",
                   aboutOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
                 )}
               >
@@ -90,7 +97,7 @@ export default function SiteHeader() {
                     href={item.href}
                     className={cn(
                       "block rounded-lg px-3 py-2 text-sm font-medium transition",
-                      pathname === item.href ? "bg-navy text-white" : "text-navy hover:bg-navy/5 dark:text-white dark:hover:bg-white/10"
+                      pathname === item.href ? "bg-navy text-white dark:bg-white dark:text-[#07111F]" : "text-navy hover:bg-navy/5 dark:text-[#E5E7EB] dark:hover:bg-white/10"
                     )}
                   >
                     {item.label}
@@ -106,7 +113,7 @@ export default function SiteHeader() {
               href={link.href}
               className={cn(
                 "rounded-full px-4 py-2 text-sm font-semibold transition",
-                pathname === link.href ? "bg-navy text-white" : "text-navy hover:bg-navy/10 dark:text-white dark:hover:bg-white/10"
+                pathname === link.href ? "bg-navy text-white dark:bg-white dark:text-[#07111F]" : "text-navy hover:bg-navy/10 dark:text-[#E5E7EB] dark:hover:bg-white/10"
               )}
             >
               {link.label}
@@ -119,7 +126,7 @@ export default function SiteHeader() {
         </div>
 
         <div className="hidden md:block">
-          <Link href="/portal/login" className="brand-btn-primary px-5 py-2.5 text-sm">
+          <Link href="/portal/login" className="brand-btn-primary px-5 py-2.5 text-sm dark:bg-white dark:text-[#07111F] dark:hover:bg-primary-darkMode dark:hover:text-white">
             School Portal
           </Link>
         </div>
