@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { BlogContentBlock } from "@/blog/domain/types";
 import { extractStandaloneImageUrl } from "./notionImageUtils";
 
@@ -5,6 +6,21 @@ type RichText = {
   plain_text: string;
   annotations?: { bold?: boolean; italic?: boolean; code?: boolean; strikethrough?: boolean };
   href?: string | null;
+};
+
+type TableRowBlock = BlogContentBlock & {
+  type: "table_row";
+  table_row: {
+    cells: RichText[][];
+  };
+};
+
+type TableBlock = BlogContentBlock & {
+  type: "table";
+  table?: {
+    has_column_header?: boolean;
+  };
+  children?: BlogContentBlock[];
 };
 
 function RichTextSpan({ rt }: { rt: RichText }) {
@@ -22,19 +38,24 @@ function RichTextContent({ items }: { items: RichText[] }) {
 }
 
 function renderTable(block: BlogContentBlock) {
-  const rows = Array.isArray((block as { children?: BlogContentBlock[] }).children)
-    ? ((block as { children?: BlogContentBlock[] }).children ?? []).filter((child) => child.type === "table_row")
-    : [];
-
-  if (rows.length === 0 || block.type !== "table") {
+  if (block.type !== "table") {
     return null;
   }
 
-  const hasColumnHeader = Boolean(block.table?.has_column_header);
+  const tableBlock = block as TableBlock;
+  const rows: TableRowBlock[] = Array.isArray(tableBlock.children)
+    ? tableBlock.children.filter((child): child is TableRowBlock => child.type === "table_row")
+    : [];
+
+  if (rows.length === 0) {
+    return null;
+  }
+
+  const hasColumnHeader = Boolean(tableBlock.table?.has_column_header);
   const headerRow = hasColumnHeader ? rows[0] : null;
   const bodyRows = hasColumnHeader ? rows.slice(1) : rows;
 
-  const renderCells = (row: BlogContentBlock, cellTag: "td" | "th") =>
+  const renderCells = (row: TableRowBlock, cellTag: "td" | "th") =>
     row.table_row.cells.map((cell: RichText[], index: number) => {
       const content = <RichTextContent items={cell as RichText[]} />;
       const alignmentClass = index === 0 ? "text-center" : index === row.table_row.cells.length - 1 ? "text-center" : "text-left";
@@ -122,12 +143,16 @@ function renderImageGallery(blocks: BlogContentBlock[], startIndex: number) {
             key={image.id}
             className="flex justify-center overflow-hidden rounded-2xl bg-slate-50 p-2 shadow-sm ring-1 ring-slate-200/70 dark:bg-slate-900/60 dark:ring-white/10"
           >
-            <img
-              src={image.url}
-              alt="Blog image"
-              loading="lazy"
-              className="h-auto max-h-[48rem] w-auto max-w-full rounded-xl object-contain"
-            />
+            <div className="relative w-full max-w-full overflow-hidden rounded-xl">
+              <Image
+                src={image.url}
+                alt="Blog image"
+                width={1600}
+                height={1200}
+                unoptimized
+                className="h-auto max-h-[48rem] w-auto max-w-full object-contain"
+              />
+            </div>
           </figure>
         ))}
       </div>
