@@ -19,7 +19,9 @@ function verifyNotionSignature(rawBody: string, signature: string | null): boole
 }
 
 function revalidateBlogSurfaces() {
-  revalidatePath("/blog", "layout");
+  revalidatePath("/");
+  revalidatePath("/blog");
+  revalidatePath("/blog/[slug]", "page");
   revalidateTag(BLOG_REVALIDATE_TAG, "max");
 }
 
@@ -54,7 +56,7 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({
     received: true,
     revalidated: true,
-    paths: ["/blog/*"],
+    paths: ["/", "/blog", "/blog/[slug]"],
     tags: [BLOG_REVALIDATE_TAG],
   });
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -36,17 +36,21 @@ export default function PaymentCallback() {
   const reference =
     params.get("reference") || params.get("trxref") || "";
   const [state, setState] = useState<VerifyState>({ kind: "loading" });
+  const lastDownloadedUrl = useRef<string | null>(null);
 
   // Auto-trigger download once when payment is first confirmed.
   useEffect(() => {
     if (state.kind !== "success") return;
+    if (lastDownloadedUrl.current === state.downloadUrl) return;
+
+    lastDownloadedUrl.current = state.downloadUrl;
     const a = document.createElement("a");
     a.href = state.downloadUrl;
     a.download = "";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-  }, [state.kind === "success" ? state.downloadUrl : null]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [state]);
 
   const verify = useCallback(async () => {
     if (!reference) {

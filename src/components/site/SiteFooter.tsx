@@ -49,7 +49,7 @@ export default function SiteFooter() {
           </div>
 
           <div>
-            <h4 className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-primary dark:text-secondary">Navigate</h4>
+            <h4 className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-[#972B7C] dark:text-[#972B7C]">Navigate</h4>
             <ul className="space-y-2">
               {QUICK_LINKS.map((link) => (
                 <li key={link.href}>
@@ -67,7 +67,7 @@ export default function SiteFooter() {
           </div>
 
           <div>
-            <h4 className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-primary dark:text-secondary">Contact</h4>
+            <h4 className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-[#972B7C] dark:text-[#972B7C]">Contact</h4>
             <div className="space-y-4 text-sm text-muted-light dark:text-gray-300">
               <p className="flex items-start gap-2">
                 <MapPin size={16} className="mt-0.5 text-primary dark:text-secondary" />

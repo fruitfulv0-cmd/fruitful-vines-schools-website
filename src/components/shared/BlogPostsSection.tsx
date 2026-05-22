@@ -15,7 +15,7 @@ export default async function BlogPostsSection() {
       <div className="section-shell">
         <div className="mb-8 flex items-end justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary dark:text-primary-darkMode">From Our Blog</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#972B7C] dark:text-[#972B7C]">From Our Blog</p>
             <h2 className="mt-2 font-display text-3xl font-bold text-navy dark:text-white md:text-4xl">Latest Updates</h2>
           </div>
           <Link href="/blog" className="hidden text-sm font-semibold text-navy hover:text-primary dark:text-white dark:hover:text-secondary md:inline">

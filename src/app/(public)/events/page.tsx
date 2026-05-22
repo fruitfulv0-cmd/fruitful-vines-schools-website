@@ -25,7 +25,7 @@ export default function EventsPage() {
     <>
       <section className="section-shell py-16">
         <div className="rounded-3xl bg-white p-8 shadow-lg md:p-10 dark:bg-slate-900">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">School Life</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#972B7C]">School Life</p>
           <h1 className="mt-2 font-display text-4xl font-extrabold text-navy dark:text-white">Events & Activities</h1>
           <p className="mt-4 max-w-3xl text-sm text-muted-light dark:text-gray-300">
             Keep up with our academic events, family engagement sessions, and student-centered activities.
@@ -38,7 +38,7 @@ export default function EventsPage() {
         <div className="grid gap-4 md:grid-cols-3">
           {UPCOMING.map((event) => (
             <article key={event.title} className="rounded-2xl bg-white p-5 shadow-md dark:bg-slate-900">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">{event.date}</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#972B7C]">{event.date}</p>
               <h3 className="mt-2 font-display text-xl font-bold text-navy dark:text-white">{event.title}</h3>
               <p className="mt-2 text-sm text-muted-light dark:text-gray-300">Venue: {event.venue}</p>
             </article>

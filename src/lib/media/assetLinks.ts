@@ -107,12 +107,13 @@ export function getGalleryCategory(n: number): GalleryCategory {
 export const siteMedia = {
   // SiteHeader
   header: {
-    logo: r2("logos/Fruitful-Logo-2-300x240.webp"),
+    logo: r2("logos/Fruitful-Logo-2-300x240-v2.webp"),
+    logoDark: r2("logos/Fruitful-Logo-2-300x240-darkmode.webp"),
   },
 
   // SiteFooter
   footer: {
-    logo: r2("logos/Fruitful-Logo-2-300x240.webp"),
+    logo: r2("logos/Fruitful-Logo-2-300x240-v2.webp"),
     logoPrep: r2("logos/Logo_FVPS_Logo-view.webp"),
     favicon: r2("logos/favicon.webp"),
     fav: r2("logos/fav.webp"),

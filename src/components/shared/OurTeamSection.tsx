@@ -17,7 +17,7 @@ export default function OurTeamSection() {
         </div>
 
         <div className="rounded-3xl bg-white p-8 shadow-lg dark:bg-slate-900 dark:border-white/10">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary dark:text-primary-darkMode">Our People</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#972B7C] dark:text-[#972B7C]">Our People</p>
           <h2 className="mt-2 font-display text-3xl font-bold text-navy dark:text-white md:text-4xl">Guided By Dedicated Educators</h2>
           <p className="mt-5 text-sm leading-relaxed text-muted-light dark:text-gray-300">
             Our governing board, school leaders, and academic staff bring years of classroom

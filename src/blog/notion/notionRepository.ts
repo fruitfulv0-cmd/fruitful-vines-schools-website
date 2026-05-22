@@ -163,7 +163,19 @@ async function fetchBlocks(pageId: string): Promise<BlockObjectResponse[]> {
     start_cursor = response.next_cursor || undefined;
   } while (start_cursor);
 
-  return blocks;
+  return Promise.all(
+    blocks.map(async (block) => {
+      if (!("has_children" in block) || !block.has_children) {
+        return block;
+      }
+
+      const children = await fetchBlocks(block.id);
+      return {
+        ...block,
+        children,
+      };
+    })
+  );
 }
 
 async function listPublishedInternal(includeBlocks = false): Promise<{

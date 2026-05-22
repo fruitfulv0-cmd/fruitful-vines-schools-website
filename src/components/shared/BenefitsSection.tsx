@@ -33,7 +33,7 @@ export default function BenefitsSection() {
     <section className="bg-gradient-to-br from-white via-gray-50 to-[#f4eefc] py-20 text-navy dark:from-slate-950 dark:to-slate-900 dark:text-white">
       <div className="section-shell">
         <div className="mb-12 text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary dark:text-secondary">Why Parents Choose Us</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#972B7C] dark:text-[#972B7C]">Why Parents Choose Us</p>
           <h2 className="mt-2 font-display text-3xl font-bold md:text-4xl">Benefits At Fruitful Vines</h2>
         </div>
 
