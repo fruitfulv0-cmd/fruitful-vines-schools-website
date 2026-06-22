@@ -12,13 +12,15 @@ function r2(sitePath: string): string {
   return R2_BASE ? `${R2_BASE}/site/${sitePath}` : `/assets/site/${sitePath}`;
 }
 
-export type GalleryCategory = "School" | "Sports" | "Activities";
+export type GalleryCategory = "School" | "Sports" | "Activities" | "Other Activities" | "Videos";
 export const GALLERY_IMAGE_COUNT = 27;
 
 const galleryCategoryFolders: Record<GalleryCategory, string> = {
   School: "school",
   Sports: "sport",
   Activities: "activities",
+  "Other Activities": "other-activities",
+  Videos: "videos",
 };
 
 // Gallery image classifications based on subfolder organization

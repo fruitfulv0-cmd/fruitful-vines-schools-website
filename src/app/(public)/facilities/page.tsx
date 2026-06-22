@@ -11,7 +11,7 @@ import Image from "next/image";
 import GalleryLightbox from "@/components/shared/GalleryLightbox";
 import { cn } from "@/lib/utils";
 
-const CATEGORIES: (GalleryCategory | "All")[] = ["All", "School", "Sports", "Activities"];
+const CATEGORIES: (GalleryCategory | "All")[] = ["All", "School", "Sports", "Other Activities", "Videos"];
 
 const GALLERY_DATA = Array.from({ length: GALLERY_IMAGE_COUNT }, (_, i) => ({
   src: galleryImage(i + 1),
@@ -61,7 +61,7 @@ export default function FacilitiesPage() {
         <div className="absolute inset-0 -z-20 bg-gradient-to-br from-white via-gray-50 to-[#f4eefc] dark:from-navy dark:to-primary" />
         <div className="section-shell text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-secondary">Campus Experience</p>
-          <h1 className="mt-2 font-display text-4xl font-extrabold md:text-5xl">Facilities & Gallery</h1>
+          <h1 className="mt-2 font-display text-4xl font-extrabold md:text-5xl">Gallery</h1>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-muted-light dark:text-gray-300 md:text-base">
             From modern classrooms and science labs to vibrant sports fields, explore the
             learning environment that fosters excellence at Fruitful Vines.

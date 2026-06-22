@@ -1,4 +1,3 @@
-
 "use client";
 import Image from "next/image";
 import Link from "next/link";
@@ -68,7 +67,7 @@ export default function HeroSection() {
         </div>
 
         <div className="animate-float-up mt-14 self-start lg:mt-24 lg:justify-self-end [animation-delay:180ms]">
-          <div className="relative max-w-[24rem] overflow-hidden rounded-[1.5rem] border border-primary/10 bg-white/92 shadow-[0_20px_54px_rgba(11,31,58,0.14)] backdrop-blur dark:w-full dark:max-w-[24rem] dark:border-[rgba(255,255,255,0.14)] dark:bg-[rgba(15,23,42,0.78)] dark:shadow-[0_20px_64px_rgba(0,0,0,0.45)]">
+          <div className="relative max-w-[24rem] overflow-hidden rounded-[1.5rem] border border-primary/10 bg-white shadow-[0_20px_54px_rgba(11,31,58,0.14)] backdrop-blur dark:w-full dark:max-w-[24rem] dark:border-[rgba(255,255,255,0.14)] dark:bg-[rgba(15,23,42,0.95)] dark:shadow-[0_20px_64px_rgba(0,0,0,0.45)]">
             <div className="absolute left-0 top-0 h-full w-16 bg-primary dark:w-[66px] dark:bg-[linear-gradient(180deg,#7E22CE,#4C1D95)]" />
             <div className="absolute left-0 top-0 h-full w-16 [clip-path:polygon(0_0,100%_0,100%_84%,50%_100%,0_84%)] bg-primary dark:w-[66px] dark:bg-[linear-gradient(180deg,#7E22CE,#4C1D95)]" />
             <div className="relative grid min-h-[220px] grid-cols-[64px_1fr] dark:min-h-[240px] dark:grid-cols-[66px_1fr] max-sm:grid-cols-1">
