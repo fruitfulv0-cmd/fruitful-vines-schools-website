@@ -9,7 +9,7 @@ const MANAGEMENT = [
     },
     {
         name: "Mr Oluwole Ikusanu",
-        role: "Vice Principal, FVC",
+        role: "Vice Principal 1, FVC",
         img: siteMedia.ourTeam.mgmtDeputy,
     },
     {
@@ -24,7 +24,7 @@ const MANAGEMENT = [
     },
     {
         name: "Mrs Adedigba",
-        role: "Asst. Administrator, Love Estate",
+        role: "Asst. Administrator, FVPS",
         img: siteMedia.ourTeam.mgmtMrsAdedigba,
     },
 ];

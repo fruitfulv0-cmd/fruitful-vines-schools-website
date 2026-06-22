@@ -11,7 +11,7 @@ import Image from "next/image";
 import GalleryLightbox from "@/components/shared/GalleryLightbox";
 import { cn } from "@/lib/utils";
 
-const CATEGORIES: (GalleryCategory | "All")[] = ["All", "School", "Sports", "Activities"];
+const CATEGORIES: (GalleryCategory | "All")[] = ["All", "School", "Sports", "Other Activities", "Videos"];
 
 const GALLERY_DATA = Array.from({ length: GALLERY_IMAGE_COUNT }, (_, i) => ({
   src: galleryImage(i + 1),

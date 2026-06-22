@@ -17,7 +17,7 @@ const ABOUT_DROPDOWN = [
 const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/schools", label: "Our Schools" },
-  { href: "/facilities", label: "Facilities" },
+  { href: "/facilities", label: "Gallery" },
   { href: "/admissions", label: "Admissions" },
   { href: "/blog", label: "Blog" },
   { href: "/contact", label: "Contact" },
